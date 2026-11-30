@@ -89,8 +89,8 @@ export default function Welcome() {
       </header>
 
       <main>
-        <section className="grid gap-6 lg:grid-cols-[minmax(0,760px)_minmax(0,1fr)] lg:min-h-[calc(100dvh-108px)]">
-          <div className="flex flex-col justify-center rounded-xl border border-line-subtle bg-surface p-8 shadow-card md:p-14">
+        <section className="grid gap-4 md:gap-6 xl:min-h-[calc(100dvh-108px)] xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div className="flex flex-col justify-center rounded-xl border border-line-subtle bg-surface p-6 shadow-card sm:p-8 md:p-14">
             <p className="inline-flex items-center gap-2 self-start rounded-full border border-line-peach bg-tint-peach px-3 py-1 text-label-s font-medium text-ink-accent">
               <Icon name="magic-star" size={16} className="text-icon-accent" />
               Your AI book studio
@@ -120,7 +120,7 @@ export default function Welcome() {
             </ul>
           </div>
 
-          <div className="relative min-h-[520px] overflow-hidden rounded-xl">
+          <div className="relative min-h-[440px] overflow-hidden rounded-xl md:min-h-[520px]">
             <Image
               src="/images/hero-writer.jpg"
               alt="Illustration: a woman writing in a notebook at a sunny desk"

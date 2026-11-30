@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { SubmitHint } from "@/components/ui/kbd";
 import { cn } from "@/lib/cn";
 
@@ -55,8 +56,9 @@ export function StepCard({
   return (
     <section
       className={cn(
-        "mx-auto flex w-full max-w-[800px] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card md:p-10 md:pt-6",
-        "min-h-[calc(100dvh-112px)]",
+        "mx-auto flex w-full max-w-[800px] flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-10 md:pt-6",
+        // A full-height card only where the screen is tall enough to hold it; phones scroll naturally.
+        "md:min-h-[calc(100dvh-112px)]",
         className,
       )}
     >
@@ -66,7 +68,7 @@ export function StepCard({
           {artLabel}
         </span>
       </div>
-      <div className="mt-8 flex items-start justify-between gap-4">
+      <div className="mt-6 flex flex-wrap items-start justify-between gap-4 sm:mt-8">
         <div>
           <h1 className="text-h1 font-semibold text-ink">{title}</h1>
           {lead && <p className="mt-2 text-body text-ink-2">{lead}</p>}
@@ -74,26 +76,45 @@ export function StepCard({
         {aside}
       </div>
       <div className="mt-6 flex flex-1 flex-col">{children}</div>
-      <footer className="mt-10 flex items-center gap-3">
-        {onBack && (
-          <Button variant="secondary" onClick={onBack}>
-            Back
-          </Button>
-        )}
+      <footer className={cn("mt-10 flex items-center gap-3", stickyActions)}>
+        {onBack && <BackButton onClick={onBack} />}
         {footerNote}
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-3 max-sm:flex-1 max-sm:justify-end">
           {onSkip && (
             <Button variant="ghost" onClick={onSkip}>
               Skip for now
             </Button>
           )}
           <SubmitHint />
-          <Button onClick={onNext} disabled={nextDisabled} iconRight="arrow-right" aria-keyshortcuts="Control+Enter Meta+Enter">
+          <Button
+            onClick={onNext}
+            disabled={nextDisabled}
+            iconRight="arrow-right"
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            className="max-sm:flex-1"
+          >
             {nextLabel}
           </Button>
         </div>
       </footer>
     </section>
+  );
+}
+
+/**
+ * Phones: the step's actions stick to the bottom of the screen, so "Continue" is always one tap away.
+ * The negative margins match the card padding (p-5 / sm:p-6) so the bar spans the card edge to edge.
+ */
+export const stickyActions =
+  "max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 max-md:-mb-5 max-md:rounded-b-xl max-md:border-t max-md:border-line-subtle max-md:bg-surface/95 max-md:px-5 max-md:py-3 max-md:backdrop-blur sm:max-md:-mx-6 sm:max-md:-mb-6 sm:max-md:px-6";
+
+/** "Back" — an arrow on phones to leave room for the main action. */
+export function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Button variant="secondary" onClick={onClick} aria-label="Back" className="max-sm:w-11 max-sm:px-0">
+      <Icon name="arrow-left" size={20} soft="light" className="sm:hidden" />
+      <span className="max-sm:hidden">Back</span>
+    </Button>
   );
 }
 

@@ -18,6 +18,7 @@ import { alternativeOutline, getBook, LENGTHS, parseOutline, type OutlineChapter
 import { kickerOf, uid, useDraft, useEdit, type Draft } from "@/lib/store";
 import type { BookStyle } from "@/lib/types";
 import { useStepNav } from "../nav";
+import { BackButton, stickyActions } from "../step-card";
 import { StylePicker } from "../style-picker";
 
 export function startWriting(d: Draft) {
@@ -174,9 +175,9 @@ export function OutlineStep() {
     .join(" · ");
 
   return (
-    <div className="mx-auto grid w-full max-w-[1296px] gap-4 lg:grid-cols-[minmax(0,500px)_minmax(0,1fr)]">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[880px] gap-4 xl:max-w-[1296px] xl:grid-cols-[minmax(0,500px)_minmax(0,1fr)]">
       {/* calm visual on the left, the work on the right (v3 change #17) */}
-      <aside className="relative hidden h-[calc(100dvh-112px)] overflow-hidden rounded-xl lg:sticky lg:top-[88px] lg:block">
+      <aside className="relative hidden h-[calc(100dvh-112px)] overflow-hidden rounded-xl xl:sticky xl:top-[88px] xl:block">
         <Image src="/images/step-outline.jpg" alt="" fill sizes="500px" priority className="object-cover" />
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -202,8 +203,8 @@ export function OutlineStep() {
         </motion.div>
       </aside>
 
-      <section className="flex min-h-[calc(100dvh-112px)] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card md:px-10 md:py-8">
-        <div className="flex items-baseline justify-between gap-4">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:min-h-[calc(100dvh-112px)] md:px-10 md:py-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-h1 font-semibold text-ink">Check your chapters</h1>
           <p className="text-body-s text-ink-3">Fixing the structure now is free</p>
         </div>
@@ -279,13 +280,17 @@ export function OutlineStep() {
           <Banner tone="success" icon="timer">
             Next: pick your cover, then chapters are written one by one — read each as soon as it&apos;s ready.
           </Banner>
-          <footer className="mt-5 flex items-center gap-3">
-            <Button variant="secondary" onClick={back}>
-              Back
-            </Button>
-            <div className="ml-auto flex items-center gap-3">
+          <footer className={cn("mt-5 flex items-center gap-3", stickyActions)}>
+            <BackButton onClick={back} />
+            <div className="ml-auto flex items-center gap-3 max-sm:flex-1 max-sm:justify-end">
               <SubmitHint />
-              <Button onClick={write} disabled={tooFew} iconRight="arrow-right" aria-keyshortcuts="Control+Enter Meta+Enter">
+              <Button
+                onClick={write}
+                disabled={tooFew}
+                iconRight="arrow-right"
+                aria-keyshortcuts="Control+Enter Meta+Enter"
+                className="max-sm:flex-1"
+              >
                 Write my book
               </Button>
             </div>

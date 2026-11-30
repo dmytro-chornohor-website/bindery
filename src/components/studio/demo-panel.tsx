@@ -49,7 +49,7 @@ export function DemoPanel() {
   const phase = useStore((s) => s.draft?.phase);
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+    <div className="fixed bottom-[88px] right-3 z-40 flex flex-col items-end gap-2 lg:bottom-4 lg:right-4">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -97,12 +97,14 @@ export function DemoPanel() {
         aria-expanded={open}
         aria-controls="demo-panel"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface/90 px-3.5 text-label-s font-medium text-ink-2 shadow-soft backdrop-blur hover:text-ink"
+        aria-label="Demo"
+        className="inline-flex h-9 items-center justify-center gap-2 rounded-full border border-line bg-surface/90 text-label-s font-medium text-ink-2 shadow-soft backdrop-blur hover:text-ink max-sm:w-9 sm:px-3.5"
       >
         <span
           className={cn("size-2 rounded-full", Object.values(demo).some((v) => v === true) ? "bg-accent" : "bg-line-strong")}
         />
-        Demo
+        {/* Phones: just the dot, so the control doesn't cover content. */}
+        <span className="max-sm:hidden">Demo</span>
       </button>
     </div>
   );

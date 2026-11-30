@@ -361,3 +361,16 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - Screenshots after every screen caught what type-checks never will (invisible text, wrong numbers). Machine checks plus a look at the result, every time.
+
+### Responsive pass
+
+**My decisions**
+- I opened the prototype and said it simply: there is no responsiveness. The brief asks for desktop, but reviewers will open the link on a laptop or a phone.
+
+**What Claude did**
+- Measured first: every screen at 375, 390, 834 and 1024 px. Found sideways scrolling on three phone screens, a header that content slid under, the chapter chat stranded below a long chapter, full-screen-height blocks leaving empty space, and two-column layouts squeezed at 1024 (truncated chapter names, style cards breaking letter by letter, a thin hero picture).
+- Fixed it with rules, not per-width patches: full-height cards only from tablet up; two-column work screens only where both columns fit (book and cover from 1024, outline's picture column and the Welcome split from 1280); single-column grids that can shrink; a blurred backing behind the sticky header; on phones the step actions stick to the bottom, "Back" becomes an arrow, and the chapter editor becomes a bottom sheet.
+- Added browser tests: no sideways scroll at 375 / 768 / 1024 / 1280 px, and the bottom sheet opening on a phone.
+
+**Learned**
+- The root cause of most overflow was one CSS default (a grid column won't shrink below its content). Finding the cause fixed three screens at once.

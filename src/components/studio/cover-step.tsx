@@ -57,13 +57,13 @@ export function CoverStep() {
   const settingsKey = `${c.variant}-${c.brightness}-${c.titleScale}-${c.seed}`;
 
   return (
-    <div className="mx-auto grid w-full max-w-[1296px] gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <section className="flex min-h-[calc(100dvh-112px)] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card md:p-8">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[880px] gap-4 lg:max-w-[1296px] lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-8 lg:min-h-[calc(100dvh-112px)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-h1 font-semibold text-ink">Choose your cover</h1>
             <p className="mt-1 text-body text-ink-2">
-              Three takes on {MOODS[a.mood].label}. Pick one, or describe what you want on the right.
+              Three takes on {MOODS[a.mood].label}. Pick one, or describe what you want in the chat.
             </p>
           </div>
           <Button
@@ -144,7 +144,7 @@ export function CoverStep() {
         </div>
       </section>
 
-      <aside className="flex min-h-[calc(100dvh-112px)] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card lg:max-h-[calc(100dvh-112px)]">
+      <aside className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 lg:h-[calc(100dvh-112px)]">
         <h2 className="text-h2 font-semibold text-ink">Describe your cover</h2>
         <p className="mt-1 text-body-s text-ink-2">Type or talk — “brighter”, “darker”, “bigger title”.</p>
         <ChatPanel

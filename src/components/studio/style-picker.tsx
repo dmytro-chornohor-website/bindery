@@ -34,7 +34,7 @@ function MiniPage({ style }: { style: BookStyle }) {
 /** Book style with page previews (Outline step). */
 export function StylePicker({ value, onChange }: { value: BookStyle; onChange: (s: BookStyle) => void }) {
   return (
-    <div role="radiogroup" aria-label="Book style" className="grid gap-3 sm:grid-cols-3">
+    <div role="radiogroup" aria-label="Book style" className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3">
       {STYLES.map((s) => {
         const on = value === s.id;
         return (

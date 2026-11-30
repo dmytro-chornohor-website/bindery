@@ -19,7 +19,7 @@ export function SavedIndicator({ savedAt, visible }: { savedAt: number; visible:
             className="inline-flex items-center gap-1.5 text-body-s text-ink-2"
           >
             <Icon name="tick-circle" size={16} className="text-icon-success" />
-            Saved
+            <span className="max-sm:sr-only">Saved</span>
           </motion.span>
         )}
       </AnimatePresence>

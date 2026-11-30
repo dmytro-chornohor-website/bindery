@@ -91,14 +91,14 @@ export function DoneStep() {
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-[1296px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="relative flex min-h-[calc(100dvh-112px)] flex-col items-center justify-center overflow-hidden rounded-xl bg-[#fbf3e8] p-10">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[880px] gap-4 lg:max-w-[1296px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <section className="relative flex flex-col items-center justify-center overflow-hidden rounded-xl bg-[#fbf3e8] px-6 py-10 lg:min-h-[calc(100dvh-112px)] lg:p-10">
         <Image src="/images/done-book.jpg" alt="" fill sizes="640px" className="object-cover opacity-50" />
         <motion.div
           initial={{ opacity: 0, y: 24, rotate: -3 }}
           animate={{ opacity: 1, y: 0, rotate: -2 }}
           transition={{ duration: DUR.slow * 1.5, ease: EASE_OUT }}
-          className="relative w-[min(300px,70%)]"
+          className="relative w-[min(300px,56%)] lg:w-[min(300px,70%)]"
         >
           <Cover
             className="shadow-cover"
@@ -116,7 +116,7 @@ export function DoneStep() {
             priority
           />
         </motion.div>
-        <div className="relative mt-8 flex gap-2 text-label-s">
+        <div className="relative mt-8 flex flex-wrap justify-center gap-2 whitespace-nowrap text-label-s">
           <span className="rounded-full bg-surface/90 px-3 py-1.5 font-medium text-ink shadow-soft">
             {shared.chapters.length} chapters
           </span>
@@ -127,7 +127,7 @@ export function DoneStep() {
         </div>
       </section>
 
-      <section className="flex min-h-[calc(100dvh-112px)] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card md:p-10">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-10 lg:min-h-[calc(100dvh-112px)]">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -137,7 +137,9 @@ export function DoneStep() {
             <Icon name="tick-circle" size={16} className="text-icon-success" />
             Your book is ready
           </p>
-          <h1 className="mt-4 text-[40px] font-semibold leading-[46px] tracking-[-0.02em] text-ink">{shared.title}</h1>
+          <h1 className="mt-4 text-[clamp(30px,4vw,40px)] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+            {shared.title}
+          </h1>
           <p className="mt-2 text-body-l text-ink-2">
             Download it, or send a link that opens on any phone — no app or account needed.
           </p>

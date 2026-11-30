@@ -16,6 +16,7 @@ import { DUR, EASE_OUT, SPRING } from "@/lib/motion";
 import { applyEdit, getBook, type OutlineChapter } from "@/lib/sim";
 import { kickerOf, uid, useDraft, useEdit, useOnline, useStore, type Draft } from "@/lib/store";
 import type { Block, BookStyle } from "@/lib/types";
+import { useMediaQuery, WIDE } from "@/lib/use-media";
 import { ChatPanel } from "./chat-panel";
 import { StyleToggle } from "./style-picker";
 
@@ -230,6 +231,8 @@ export function BookStep() {
   const [editingFor, setEditingFor] = useState<string | null>(null);
   const [compare, setCompare] = useState<{ id: string; v: "after" | "before" } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const wide = useMediaQuery(WIDE);
+  const [sheet, setSheet] = useState(false);
   const a = draft.answers;
   const book = getBook(draft.baseId);
   const view = draft.activeChapter ?? draft.outline[0]?.id ?? "cover";
@@ -242,7 +245,9 @@ export function BookStep() {
   const setCompareView = (v: "after" | "before") => setCompare({ id: view, v });
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0 });
+    // Wide screens scroll inside the reader; narrow screens scroll the page.
+    if (window.matchMedia(WIDE).matches) scrollRef.current?.scrollTo({ top: 0 });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
   }, [view]);
 
   const onView = (id: string) =>
@@ -286,6 +291,8 @@ export function BookStep() {
           illustration: ILLUSTRATIONS[d.baseId] ?? MOODS[d.answers.mood].image,
         });
         if (res.ok) {
+          // On small screens close the sheet so Before / After is in view.
+          setSheet(false);
           s.pending = { blocks: res.blocks, request: text };
           s.chat.push({ id: uid(), from: "ai", text: `${res.reply} Compare on the left and keep the version you like.` });
         } else {
@@ -359,9 +366,9 @@ export function BookStep() {
             : undefined;
 
   return (
-    <div className="mx-auto grid w-full max-w-[1296px] gap-4 lg:grid-cols-[minmax(0,1fr)_440px]">
-      <section className="flex min-h-[calc(100dvh-112px)] flex-col overflow-hidden rounded-xl border border-line-subtle bg-surface shadow-card lg:h-[calc(100dvh-112px)]">
-        <div className="flex flex-wrap items-center gap-3 border-b border-line-subtle px-6 py-4">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[1296px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,440px)]">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface shadow-card max-lg:mb-16 lg:h-[calc(100dvh-112px)] lg:overflow-hidden">
+        <div className="flex flex-wrap items-center gap-3 border-b border-line-subtle px-4 py-3 sm:px-6 sm:py-4">
           <ChapterPills draft={draft} view={view} onView={onView} />
           {(() => {
             const failedIdx = draft.outline.findIndex((c) => draft.chapters[c.id]?.status === "failed");
@@ -398,7 +405,7 @@ export function BookStep() {
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: DUR.base, ease: EASE_OUT }}
-              className="overflow-hidden px-6"
+              className="overflow-hidden px-4 sm:px-6"
             >
               <Banner tone="warning" icon="cloud-cross" role="status" className="mt-4">
                 You&apos;re offline. We paused writing and saved everything. It picks up again when you&apos;re back.
@@ -408,7 +415,7 @@ export function BookStep() {
         </AnimatePresence>
 
         {comparing && (
-          <div className="flex flex-wrap items-center gap-3 border-b border-line-subtle bg-tint-sky px-6 py-3">
+          <div className="z-10 flex flex-wrap items-center gap-3 border-b border-line-subtle bg-tint-sky px-4 py-3 max-lg:sticky max-lg:top-[60px] sm:px-6">
             <Icon name="refresh-2" size={20} className="text-icon-sky" />
             <p className="text-body-s text-ink">
               <span className="font-medium">Your change:</span> “{state!.pending!.request}”
@@ -450,7 +457,7 @@ export function BookStep() {
           </div>
         )}
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-10 md:px-12">
+        <div ref={scrollRef} className="flex-1 px-5 py-8 sm:px-8 md:px-12 md:py-10 lg:overflow-y-auto">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${view}-${comparing ? compareView : "x"}-${editingText}`}
@@ -544,49 +551,110 @@ export function BookStep() {
         </div>
       </section>
 
-      <aside className="flex min-h-[560px] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card lg:h-[calc(100dvh-112px)]">
-        <h2 className="text-h2 font-semibold text-ink">{chapter ? `Chapter ${index + 1} editor` : "Chapter editor"}</h2>
-        <p className="mt-1 text-body-s text-ink-2">Talk or type — changes only this chapter. Thumbs tell us what you like.</p>
-        <div className="mt-3 flex gap-2">
-          <Chip
-            icon="like"
-            tone="white"
-            selected={state?.rating === "up"}
-            disabled={state?.status !== "ready"}
-            onClick={() => rate("up")}
-            className="disabled:opacity-50"
+      {/* Below 1024px the editor is a bottom sheet: the chat stays one tap away however long the chapter is. */}
+      <AnimatePresence>
+        {!wide && sheet && (
+          <motion.button
+            type="button"
+            aria-label="Close the chapter editor"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: DUR.base }}
+            onClick={() => setSheet(false)}
+            className="fixed inset-0 z-30 bg-[rgb(20_20_19/0.28)]"
+          />
+        )}
+      </AnimatePresence>
+      <motion.aside
+        aria-label={`Chapter ${index + 1} editor`}
+        initial={false}
+        animate={{ y: wide || sheet ? 0 : "calc(100% - 64px)" }}
+        transition={{ duration: DUR.slow, ease: EASE_OUT }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && !wide) setSheet(false);
+        }}
+        className={cn(
+          "flex flex-col border border-line-subtle bg-surface shadow-card",
+          "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:h-[min(82dvh,680px)] max-lg:rounded-t-2xl max-lg:px-5 max-lg:pb-5 max-lg:shadow-raised",
+          "lg:h-[calc(100dvh-112px)] lg:rounded-xl lg:p-6",
+        )}
+      >
+        <button
+          type="button"
+          aria-expanded={sheet}
+          onClick={() => setSheet((v) => !v)}
+          className="flex h-16 shrink-0 items-center gap-3 text-left lg:hidden"
+        >
+          <span aria-hidden className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-line-strong" />
+          <span className="grid size-9 place-items-center rounded-full bg-tint-peach text-icon-accent">
+            <Icon name="magic-star" size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-label font-medium text-ink">
+              {chapter ? `Chapter ${index + 1} editor` : "Chapter editor"}
+            </span>
+            <span className="block truncate text-body-s text-ink-3">
+              {sheet ? "Talk or type — changes only this chapter" : "Ask for a change"}
+            </span>
+          </span>
+          <motion.span
+            animate={{ rotate: sheet ? 180 : 0 }}
+            transition={{ duration: DUR.base }}
+            className="text-ink-3"
+            aria-hidden
           >
-            I like it
-          </Chip>
-          <Chip
-            icon="dislike"
-            tone="white"
-            selected={state?.rating === "down"}
-            disabled={state?.status !== "ready"}
-            onClick={() => rate("down")}
-            className="disabled:opacity-50"
-          >
-            Not quite
-          </Chip>
+            ▴
+          </motion.span>
+        </button>
+        <div className="flex min-h-0 flex-1 flex-col" inert={!wide && !sheet ? true : undefined}>
+          <h2 className="text-h2 font-semibold text-ink max-lg:hidden">
+            {chapter ? `Chapter ${index + 1} editor` : "Chapter editor"}
+          </h2>
+          <p className="mt-1 text-body-s text-ink-2 max-lg:hidden">
+            Talk or type — changes only this chapter. Thumbs tell us what you like.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Chip
+              icon="like"
+              tone="white"
+              selected={state?.rating === "up"}
+              disabled={state?.status !== "ready"}
+              onClick={() => rate("up")}
+              className="disabled:opacity-50"
+            >
+              I like it
+            </Chip>
+            <Chip
+              icon="dislike"
+              tone="white"
+              selected={state?.rating === "down"}
+              disabled={state?.status !== "ready"}
+              onClick={() => rate("down")}
+              className="disabled:opacity-50"
+            >
+              Not quite
+            </Chip>
+          </div>
+          <ChatPanel
+            key={chapter?.id ?? "none"}
+            label={`Chapter ${index + 1} chat`}
+            className="mt-4 flex-1"
+            messages={state?.chat ?? []}
+            onSend={sendEdit}
+            busy={busy}
+            lockedReason={lockedReason}
+            placeholder="Ask for a change…"
+            quickReplies={[
+              { label: "Shorter", icon: "minus" },
+              { label: "Simpler", icon: "magicpen" },
+              { label: "More examples", icon: "lamp-on" },
+              { label: "Add an illustration", icon: "gallery" },
+            ]}
+            footer={<p className="mt-3 text-caption text-ink-3">AI can make mistakes — check facts before you share.</p>}
+          />
         </div>
-        <ChatPanel
-          key={chapter?.id ?? "none"}
-          label={`Chapter ${index + 1} chat`}
-          className="mt-4 flex-1"
-          messages={state?.chat ?? []}
-          onSend={sendEdit}
-          busy={busy}
-          lockedReason={lockedReason}
-          placeholder="Ask for a change…"
-          quickReplies={[
-            { label: "Shorter", icon: "minus" },
-            { label: "Simpler", icon: "magicpen" },
-            { label: "More examples", icon: "lamp-on" },
-            { label: "Add an illustration", icon: "gallery" },
-          ]}
-          footer={<p className="mt-3 text-caption text-ink-3">AI can make mistakes — check facts before you share.</p>}
-        />
-      </aside>
+      </motion.aside>
     </div>
   );
 }

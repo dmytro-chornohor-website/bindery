@@ -19,5 +19,5 @@ export async function toBook(page: Page, chip = "Quick family dinners") {
   await page.getByRole("button", { name: "Write my book" }).click();
   await expect(page.getByRole("heading", { name: "Choose your cover" })).toBeVisible();
   await page.getByRole("button", { name: "Use this cover" }).click();
-  await expect(page.getByRole("heading", { name: /Chapter \d editor/ })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: /Chapter \d editor/ })).toBeVisible();
 }

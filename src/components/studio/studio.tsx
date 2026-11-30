@@ -93,6 +93,7 @@ function FinishButton({ draft, onFinish }: { draft: Draft; onFinish: () => void 
         variant={blocked ? "secondary" : "primary"}
         iconRight={blocked ? "lock" : "arrow-right"}
         aria-disabled={blocked}
+        aria-label="Finish book"
         aria-describedby={blocked ? "finish-hint" : undefined}
         className={blocked ? "cursor-not-allowed text-ink-3" : undefined}
         onClick={() => {
@@ -104,7 +105,8 @@ function FinishButton({ draft, onFinish }: { draft: Draft; onFinish: () => void 
           onFinish();
         }}
       >
-        Finish book
+        <span className="max-sm:hidden">Finish book</span>
+        <span className="sm:hidden">Finish</span>
       </Button>
       {blocked && (
         <p
@@ -210,7 +212,12 @@ export function Studio() {
   return (
     <div className="min-h-dvh lg:pl-[88px]">
       <Rail onHelp={() => setHelp(true)} onExamples={() => setExamples(true)} />
-      <header className="sticky top-0 z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-4 lg:px-6">
+      <header className="sticky top-0 z-20 grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 sm:grid-cols-[1fr_auto_1fr] sm:py-4 lg:px-6">
+        {/* Content scrolls under the header: a blurred backing that fades out keeps the stepper readable. */}
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-[rgb(246_243_239/0.55)] backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
+        />
         <div>
           <Link
             href="/"
@@ -220,18 +227,20 @@ export function Studio() {
             <LogoMark size={20} />
           </Link>
         </div>
-        {draft.phase === "interview" ? (
-          <InterviewStepper draft={draft} />
-        ) : (
-          <Stepper label="Writing progress" steps={writingSteps(draft, edit)} />
-        )}
-        <div className="flex items-center justify-end gap-4">
+        <div className="justify-self-center">
+          {draft.phase === "interview" ? (
+            <InterviewStepper draft={draft} />
+          ) : (
+            <Stepper label="Writing progress" steps={writingSteps(draft, edit)} />
+          )}
+        </div>
+        <div className="flex items-center justify-end gap-3 sm:gap-4">
           <SavedIndicator savedAt={draft.savedAt} visible={!!draft.answers.idea.trim() && draft.savedAt > 0} />
           {draft.phase === "book" && <FinishButton draft={draft} onFinish={finish} />}
         </div>
       </header>
 
-      <main className="px-4 pb-6 lg:pr-6 lg:pl-0">
+      <main className="px-3 pb-6 sm:px-4 lg:pr-6 lg:pl-0">
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div
             key={viewKey}
