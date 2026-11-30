@@ -1,0 +1,170 @@
+import { describe, expect, it } from "vitest";
+import { EXAMPLE_BOOKS, TEMPLATES } from "@/content/books";
+import {
+  applyCoverEdit,
+  applyEdit,
+  buildOutline,
+  chapterBlocks,
+  detectKind,
+  fill,
+  findBaseBook,
+  isVague,
+  parseOutline,
+  titleOptions,
+  titleTopic,
+  topicFrom,
+  type Answers,
+} from "@/lib/sim";
+import type { Block } from "@/lib/types";
+
+const base: Answers = {
+  idea: "Starting a vegetable garden on a small balcony",
+  kind: "guide",
+  kindOverridden: false,
+  audience: "Busy parents",
+  outcome: "grow their own tomatoes",
+  genre: "",
+  hero: "",
+  readerAge: "adults",
+  mood: "fresh",
+  length: "short",
+  touch: "",
+  include: [],
+  exclude: [],
+  title: "",
+  subtitle: "",
+  author: "",
+};
+
+describe("book type detection", () => {
+  it.each([
+    ["A novel set in a lighthouse", "story"],
+    ["A bedtime story for my kid", "story"],
+    ["How to start running after 40", "guide"],
+    ["Money basics for freelancers", "guide"],
+  ])("%s → %s", (idea, kind) => {
+    expect(detectKind(idea).kind).toBe(kind);
+  });
+
+  it("falls back to a guide without claiming confidence", () => {
+    expect(detectKind("Lisbon")).toEqual({ kind: "guide", confident: false });
+  });
+
+  it("flags one- or two-word ideas as vague", () => {
+    expect(isVague("cooking")).toBe(true);
+    expect(isVague("quick dinners for busy parents")).toBe(false);
+  });
+});
+
+describe("base book", () => {
+  it("uses the written example for an example chip", () => {
+    for (const b of EXAMPLE_BOOKS) expect(findBaseBook(b.idea, b.kind).id).toBe(b.id);
+  });
+
+  it("uses the template for an unknown topic", () => {
+    expect(findBaseBook("Learning to sketch", "guide").template).toBe(true);
+    expect(findBaseBook("A robot who bakes bread", "story").id).toBe(TEMPLATES.story.id);
+  });
+});
+
+describe("filling the user's words", () => {
+  it("extracts the topic from the idea", () => {
+    expect(topicFrom("Starting a vegetable garden — for small balconies")).toBe("starting a vegetable garden");
+    expect(topicFrom("A book about learning to sketch")).toBe("learning to sketch");
+    expect(titleTopic("Starting a vegetable garden on a small balcony")).toBe("starting a vegetable garden");
+  });
+
+  it("leaves no placeholders in any template text", () => {
+    for (const t of [TEMPLATES.guide, TEMPLATES.story]) {
+      const a = { ...base, kind: t.kind, hero: "Ana, a retired sailor" };
+      const outline = buildOutline(t, { ...a, length: "long" });
+      outline.forEach((ch, i) => {
+        const text = JSON.stringify(chapterBlocks(t, ch, i, a)) + ch.title + ch.summary;
+        expect(text).not.toMatch(/\{[a-zA-Z]+\}/);
+      });
+      for (const o of titleOptions(t, a)) expect(o.title + o.subtitle).not.toMatch(/[{}]/);
+    }
+  });
+
+  it("puts the user's story into the book verbatim", () => {
+    const book = EXAMPLE_BOOKS[0];
+    const a = { ...base, idea: book.idea, touch: "My grandma's soup.", include: [] };
+    const outline = buildOutline(book, a);
+    const all = outline.flatMap((ch, i) => chapterBlocks(book, ch, i, a));
+    expect(all.filter((b) => b.type === "author")).toEqual([{ type: "author", text: "My grandma's soup." }]);
+  });
+
+  it("keeps example titles as written", () => {
+    expect(titleOptions(EXAMPLE_BOOKS[0], base)[0].title).toBe("Dinner in Twenty");
+    expect(fill("{Topic} for {audience}", base)).toBe("Starting a vegetable garden on a small balcony for busy parents");
+  });
+});
+
+describe("outline", () => {
+  it("short books skip optional chapters, longer ones include them", () => {
+    const book = EXAMPLE_BOOKS[0];
+    expect(buildOutline(book, base)).toHaveLength(book.chapters.filter((c) => !c.optional).length);
+    expect(buildOutline(book, { ...base, length: "medium" })).toHaveLength(book.chapters.length);
+  });
+
+  it("parses a pasted outline, one chapter per line", () => {
+    const out = parseOutline("1. Why I started — the spark\n- The first month\n\n• What I'd change", TEMPLATES.guide);
+    expect(out.map((c) => c.title)).toEqual(["Why I started", "The first month", "What I'd change"]);
+    expect(out[0].summary).toBe("the spark");
+  });
+});
+
+describe("chapter editor", () => {
+  const blocks: Block[] = [
+    { type: "p", text: "One." },
+    { type: "p", text: "Two about freezers." },
+    { type: "p", text: "Three." },
+    { type: "p", text: "Four." },
+    { type: "list", items: ["a", "b"] },
+  ];
+  const ctx = {
+    source: { extraExample: { type: "p", text: "For example, this." } as Block, simplerOpening: "Simple one." },
+    touch: "My story.",
+    illustration: "/images/mood-warm.jpg",
+  };
+
+  it("coaches instead of guessing on vague requests", () => {
+    const r = applyEdit(blocks, "make it better", ctx);
+    expect(r.ok).toBe(false);
+  });
+
+  it("shorter keeps the first paragraph and drops some others", () => {
+    const r = applyEdit(blocks, "Shorter", ctx);
+    if (!r.ok) throw new Error("expected ok");
+    expect(r.blocks.filter((b) => b.type === "p").length).toBeLessThan(4);
+    expect(r.blocks[0]).toEqual({ type: "p", text: "One." });
+  });
+
+  it("handles a combined request: add my story and drop the freezer bit", () => {
+    const r = applyEdit(blocks, "Add my grandma's soup story here and drop the bit about freezers", ctx);
+    if (!r.ok) throw new Error("expected ok");
+    expect(r.blocks.some((b) => b.type === "author")).toBe(true);
+    expect(JSON.stringify(r.blocks)).not.toContain("freezers");
+  });
+
+  it("never changes the original blocks", () => {
+    const copy = JSON.stringify(blocks);
+    applyEdit(blocks, "Shorter and more examples", ctx);
+    expect(JSON.stringify(blocks)).toBe(copy);
+  });
+});
+
+describe("cover editor", () => {
+  const c = { variant: 0, brightness: 0, titleScale: 1, seed: 0 };
+  it("understands brighter + bigger title", () => {
+    const r = applyCoverEdit(c, "Make it brighter and put the title a bit bigger", 3);
+    expect(r.ok && r.next).toMatchObject({ brightness: 1, titleScale: 1.12 });
+  });
+  it("cycles to a different design", () => {
+    const r = applyCoverEdit({ ...c, variant: 2 }, "Different picture", 3);
+    expect(r.ok && r.next.variant).toBe(0);
+  });
+  it("coaches on unknown requests", () => {
+    expect(applyCoverEdit(c, "add a dragon", 3).ok).toBe(false);
+  });
+});

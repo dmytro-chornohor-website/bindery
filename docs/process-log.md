@@ -1,0 +1,363 @@
+# Process log — how I worked with AI
+
+A running log, kept from day one, of how this project moved from brief to working product. Every entry separates four things:
+
+- **My decisions** — what I chose, and why.
+- **What Claude did** — the work I delegated to AI (Claude Code, with my own rule plugin `studio`).
+- **Corrections** — where I pushed back, changed or rejected AI output.
+- **Learned** — what the step taught us and what it changed.
+
+Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own Claude Code plugin that encodes how I work: stages (research → strategy → design → build → QA), design and quality checklists, and independent review agents (product designer, product critic, QA) · Figma for research boards and UI · Next.js + TypeScript on Vercel.
+
+---
+
+## Day 1 — 2026-11-30
+
+### Kickoff and setup
+
+**My decisions**
+- Treat the brief as a real client project: the stakeholder is the stakeholder, so questions go to him early, not at the end.
+- Rule set for this project: base workflow, web interface, product thinking, client delivery, licences only. No backend/security or marketing rules — the prototype has no server, login or public SEO pages.
+- Stack: Next.js + TypeScript on Vercel — native to the required host, one URL per step so the browser Back button works.
+- Research and design are done in Figma first; every finding is mirrored into Markdown in this repo so the reasoning is reviewable.
+
+**What Claude did**
+- Read the brief, saved it verbatim (`docs/brief/assignment.md`), set up the project folder and the Figma file structure.
+- Proposed the rule set and stack with pros and cons; I picked from the options.
+
+**Corrections**
+- —
+
+**Learned**
+- —
+
+### Scope decisions (answered myself instead of asking the stakeholder)
+
+**My decisions**
+- **User:** someone who wants to write a book but isn't a writer — I'm that user myself, so I used my own expectations as the first test.
+- **Length is the user's choice:** a step in the flow asks how long the book should be — from a short guide to a full novel. I might want to write a novel; the tool shouldn't assume a lead-magnet PDF.
+- **PDF only:** as a non-technical user I'd only know PDF. EPUB would be a choice most people can't make, so I cut it.
+- **Own brand:** the product is fictional, so we name it and design its identity ourselves.
+- **Public repo:** reviewers get read access with no friction.
+
+**What Claude did**
+- Drafted six clarifying questions for the stakeholder; I turned them into decisions instead (`docs/questions-for-stakeholder.md`).
+
+**Corrections**
+- Claude assumed a typical lead-magnet length; I widened it to any length, including fiction — this means the flow must handle both a novel (characters, plot) and a practical guide (chapters, how-to).
+
+**Learned**
+- Letting users pick length makes generation time vary a lot — the waiting experience must scale from seconds to "this will take a while".
+
+### Research — started
+
+**My decisions**
+- Research scope: competitors, waiting-for-AI patterns, control over AI output, error recovery, cover design, target users, export/share.
+
+**What Claude did**
+- Ran desk research in a background agent: 9 tools, review sites, NN/g, Google PAIR, Microsoft HAX, Apple HIG, CHI papers (`docs/research.md`, every claim linked, facts separated from inferences).
+- Built a research board in Figma (page "01 Research") from a reusable card component.
+
+**Corrections**
+- Research pointed to short lead-magnet guides and EPUB as a second format. Both conflict with my scope decisions (any length; PDF only). I kept my decisions and logged the conflict openly on the board instead of hiding it.
+
+**Learned**
+- Where AI fell short: it cannot test tools hands-on (no accounts), and G2 / Canva blocked fetches — those claims are marked second-hand.
+- Biggest takeaway: no verified tool combines AI writing and real design in one guided flow — that is our opening.
+
+### EPUB — research changed my mind (partly)
+
+**My decisions**
+- I had cut EPUB. Research showed that people who want to publish on Kindle need it. I kept PDF as the main download and agreed to hide EPUB behind "Publishing on Kindle / Apple Books?" — beginners never see a format choice, publishers don't hit a wall.
+
+**What Claude did**
+- Flagged that the research contradicted my decision and proposed the hidden-option compromise.
+
+### Personas, job stories and three approaches
+
+**My decisions**
+- The primary user is the beginner the brief describes. I asked whether we still serve people who've done this before — yes, through shortcuts in the same flow (progressive disclosure), not a separate expert mode.
+
+**What Claude did**
+- Wrote proto-personas (two primary archetypes: non-fiction "I know something worth sharing" and fiction "I've always wanted to write a story", plus a secondary experienced creator), 7 job stories, and three different flow approaches with a recommendation (`docs/personas.md`, `docs/product.md`, Figma page "02 Flow & IA").
+
+**Corrections**
+- Two primary archetypes instead of one: my "any length, up to a novel" decision means a guide and a novel need different questions, so the flow branches early.
+
+**Learned**
+- Proto-personas are assumptions until tested; every claim is marked fact or assumption so reviewers can see what is evidence and what is a bet.
+
+### Flow — approach B chosen
+
+**My decisions**
+- Picked approach B, "interview + live book": one question at a time on the left, the book building live on the right. It turns the wait into part of the experience and shows value from the first answer.
+- Asked a basic scoping question — is this a website, web app or mobile app? Answer from the brief: a desktop web app; only the shared book page must work on phones.
+
+**What Claude did**
+- Mapped the full flow: 13 steps, branches, shortcuts, and an error table where every failure has a way forward (`docs/flow.md`, Figma "02 Flow & IA").
+- Proposed a clearly labelled demo panel so reviewers can trigger failures on demand.
+- Sent the flow to an independent product-designer review agent (fresh context, no access to my reasoning).
+
+### Independent review → flow v2
+
+**What Claude did**
+- An independent `product-designer` agent reviewed the flow with fresh context: 1 Critical, 2 High, 6 Medium, 3 Low findings (full list in `docs/flow.md`, "Review log").
+
+**My decisions**
+- **Critical — share link:** with no server, a link to browser-only data would open as "not available" for anyone else — exactly where reviewers would test it. I chose to encode the book in the link itself; the shared page rebuilds it on any device.
+- **High — too many screens:** cut 7 screens before the book to 5 (book type moves to the Start screen; theme, mood and length go into one Details step, Short by default).
+- Approved the rest: "Theme & mood" named in the UI (the brief asks for theme), Writing and Review merged into one Book screen, Finish became a confirmation panel, one rollback mechanism, simulation timing, memoir hint, small contradictions removed.
+
+**Learned**
+- A self-review would have missed the share-link problem: it only shows up when you imagine someone *else* opening the link. Fresh-eyes review earns its place.
+
+### How the "AI" answers any topic without an API
+
+**My decisions**
+- I asked the key question myself: if the reviewer types their own topic, does the tool simulate *that* book — and doesn't that require an API? Yes: either pre-written text (no API) or a real AI (API). I chose simulation: 4 fully written books for the example chips, and the user's own words in the title, cover, chapter names and introduction for any other topic. We say so honestly in the video.
+
+**What Claude did**
+- Explained the trade-off (real AI = key, costs, abuse protection, timeline risk) and recommended simulation.
+
+### Name, direction and references
+
+**My decisions**
+- Name: **Bindery**. I rejected the metaphor concept Claude proposed (a "bindery workshop" with a spine that grows per chapter) — it didn't add anything for the user. The visual language follows my reference directly.
+- References: a dashboard shot for its spacing and clarity; Linear for product craft (though its look is too plain — no colour, no visual elements); Animate UI as the component base.
+
+**What Claude did**
+- Proposed three directions built from product facts (`docs/direction.md`), analysed my references into "take / don't take" (`docs/references.md`), checked the component library's licence and requirements on npm and GitHub, and checked the name.
+
+**Corrections**
+- Claude called my dashboard reference a generic "Dribbble" look; I disagreed — its spacing and clarity are exactly what I want, and we follow it. My Linear critique set the rule: the interface stays calm, colour lives in the book (covers, spine, chapter openers).
+
+**Learned**
+- "Bindery" is already used by several products, including a paid EPUB/PDF tool for writers — acceptable for a fictional test, worth knowing for a real launch.
+
+### Design system — foundations
+
+**What Claude did**
+- Created 78 Figma variables: primitives (warm neutrals, one orange accent, status colours), semantic colour tokens aliased to them, spacing scale with relationship tokens taken from my reference's rhythm (panel gap 16, panel padding 24), and radii. Every variable has a scope and a CSS name for code.
+- Built a specimen with two type pairings (UI sans + book serif) on real content for me to choose (`docs/design-system.md`).
+- Checked text contrast: lighter greys are reserved for disabled states so body text passes WCAG AA.
+
+### Type, spacing rule and core components
+
+**My decisions**
+- Type: Plus Jakarta Sans + Newsreader (option 2).
+- The spacing rule is the most important one: things that belong together must sit *visibly* closer than things from the next block. A tiny technical difference (12 vs 16) doesn't count — the eye won't see it.
+
+**What Claude did**
+- Turned my rule into tokens: a 4 → 8 → 16 → 32 ladder (each step about ×2), plus panel padding 24, and a demo board in Figma that shows the ladder on a real interview panel.
+- Created 16 text styles and 6 components with states, all bound to variables: Button (15 variants), Icon button, Chip, Text field, Chapter status, Banner.
+
+**Corrections**
+- First pass of the demo panel showed the field label duplicating the question ("Who is this book for?" twice) — added a "Show label" switch and hid it there.
+- "Writing" and "Failed" chapter rows were both tinted and looked alike — Writing now stays white with an orange icon.
+
+### Icons and the first key screen
+
+**My decisions**
+- Icon set: Vuesax / Iconsax "Bulk" (two-tone). Claude swapped every icon in the components to it.
+
+**What Claude did**
+- Built the main Studio screen (Step 2 — Details) entirely from components and tokens: interview panel on the left, live book on the right with the cover reacting to the chosen mood (`docs/screens.md`).
+- Checked the icon licence (free for commercial use, no resale).
+
+**Corrections**
+- The Bulk set has no plain arrow — the button arrow uses the in-circle arrow from the same set.
+- First render overflowed the interview panel and collapsed the summary column; widened the panel to 580 px so chips and length options fit on one line.
+
+### Key screens and covers
+
+**What Claude did**
+- Built Start, Book (writing + review as one screen), Book — compare before/after, and Done, all from components; four cover components, one per mood, used on Start and Done (`docs/screens.md`, PNG exports in `docs/screens/`).
+- Sent the screens to an independent product-designer review.
+
+**Corrections (Claude's own checks)**
+- Scaled covers broke their type (text boxes scaled, fonts didn't) — switched to proportional rescale.
+- Two covers had art overlapping titles (lighthouse tower, kite) — moved the art.
+- Cover thumbnails overflowed their card — tightened the gap and sized them to fit.
+
+### Screen review → fixes
+
+**What Claude did**
+- Independent product-designer review of the screens: 2 High, 7 Medium, 2 Low findings.
+- Fixed without needing my call: the cover can now be seen large while writing (new "Cover view" state); "Finish book" is secondary until the last chapter is ready; the Adjust panel dims during compare; a "replace your draft?" dialog when starting a new book over a saved one; example chips under the hardest question ("After reading, they'll be able to…"); spacing fixes on Start (caption 8 / grid 32) and Done (share group 8, aligned left); EPUB became a real button; the share field shows a long encoded link truncated, as it really will be; removed the duplicate step counter.
+
+**My decisions (after the review)**
+- Own-topic covers are abstract, built from the mood (palette, typeface, three layouts); story art stays only on the four example books — a dragon story must never get a lighthouse.
+- Trimmed the "Taking shape" column to what the tool derived (length, chapters) plus answers from earlier steps — no repeating the fields on the left.
+- Start screen: mini covers instead of generic icon circles on the Guide / Story cards; a more concrete headline: "Bring an idea. Leave with a book."
+
+### Visual v2 — my critique
+
+**My decisions**
+- I rejected the v1 look: apart from the Start screen it was monotone and colourless, like generic AI output. My reference has much more visual: a soft gradient background, sub-blocks tinted light blue rather than grey, accent colours, illustrations and images breaking up the text. More visuals, less text.
+- I allowed Claude to spend Figma AI credits on generated illustrations.
+
+**What Claude did**
+- Archived v1 screens (Figma "Archive" page + PNGs in `docs/screens/`).
+- System: canvas gradient style, grey surfaces repointed to light sky tones, five accent tint families, new components — Mood card (palette swatches instead of text chips) and Stat tile (big number on a tinted tile, like my reference).
+- Generated 8 illustrations in one consistent style (editorial, risograph grain, warm peach + sky palette): Start hero, four example-cover artworks, a "your reader" step banner, a Done illustration, a chapter opener. Originals saved in `assets/generated/`.
+- Rebuilt the Studio screen as a v2 sample: icon rail, illustrated step header, mood swatches, tinted stat tiles next to an illustrated cover — before redoing the rest.
+
+**Learned**
+- Where AI fell short: its first pass followed "calm interface, colour only in the book" too literally and produced a sterile UI. My eye caught it; the reference showed the fix.
+
+### Visual v2 — rolled out to every screen
+
+**My decisions**
+- Approved the Studio v2 direction and asked for perfection down to the smallest details.
+
+**What Claude did**
+- Detail pass on Studio: one left edge for illustration and text (they were 8 px apart), a single "selected" language (black — outline + check on mood swatches, fill on options, chips and steps), equal group-label sizes, example chips tinted sky so they never look like inputs, rail cleaned (Settings removed — nothing to set) and icons recoloured.
+- Rebuilt Start, Book (writing, compare, cover view), Done and the replace-draft dialog in the v2 shell: gradient, icon rail, illustrations (hero, chapter opener, celebration), tinted stat tiles for progress, tinted share and publishing blocks.
+- Added a research-backed detail to Cover view: "How it looks in a store" at 100 and 64 px (Apple Books' thumbnail guidance).
+
+**Corrections (Claude's own checks)**
+- Reader text column overflowed the narrower reader after the rail was added → fills the column now.
+- Compare: the long "Before" text pushed "Keep original" off-screen → trimmed the sample.
+- Done: the footer was cut off → shorter illustration banner, tighter rhythm.
+- Re-scaled cover instances compounded their font scaling → recreated them cleanly.
+
+### Completeness pass — missing steps and details
+
+**My decisions**
+- Asked Claude to find what was still missing — steps, icons, small details — and build it.
+
+**What Claude did**
+- Listed the gaps by priority and built them: the three missing interview steps (Idea, Title, Outline), an errors state (failed chapter + offline), the finish confirmation, the shared reader page (desktop and mobile), keyboard hints, icons on step tabs, example chips and adjust presets, and a link preview on Done. Two new components (Outline row, Title option), plus Chip with an optional icon and a Kbd hint. Three more illustrations for the step banners.
+
+**Corrections (Claude's own checks)**
+- Outline and Done overflowed their panels → shorter copy and tighter rows.
+- The offline banner pushed the panels down and hid "Stop writing" → moved into the top bar.
+- A chapter row lost its label when its component was swapped → read the label before swapping.
+
+### Senior detail pass + logo
+
+**My decisions**
+- Asked for even more attention to detail on every screen — as a senior designer would — a logo generated in Figma, and more thought about usability.
+- (Claude's pick, open to my veto) Logo option A — a B with a ribbon bookmark.
+
+**What Claude did**
+- Generated two logo marks in Figma, rejected the sparkle option as an AI cliché, built Mark + Lockup components and placed them on all 14 screens.
+- Usability details grounded in the research: honest status ("Saved · just now", "Edited 2 hours ago"), an anxiety-reducing line on Start, a time expectation right before the long run, "Edit text" so the user can always take over, share targets, hover and tooltip affordances, keyboard hints.
+
+**Corrections (Claude's own checks)**
+- New elements pushed Outline and Done actions off-screen → removed a redundant hint line; merged the link field into the preview card (one block, one Copy button).
+
+### Product: from constructor to *my* book
+
+**My decisions**
+- I noticed the flow felt like a constructor — every book would look alike, with nowhere to add what makes it mine. I wanted to talk to the tool, dictate my thoughts, say which chapter I like or don't, what to add and what to leave out. I asked whether we should add a chat.
+- Agreed with Claude's narrower version: an optional "Your touch" step and a per-chapter editor chat, both with voice — not a general chat.
+
+**What Claude did**
+- Argued against a whole-book chat (a ChatGPT clone the simulation can't sustain) and found the honest trick: the author's own stories go into the chapters verbatim as "From the author" notes, so personalisation is real even with simulated AI. Checked that voice input works natively in the browser with no backend.
+
+**Learned**
+- My product instinct caught what the research had already named: "generic" is the top complaint. The fix wasn't more AI — it was giving the author's own words a place in the book.
+
+### The last 5% + personal touch, built
+
+**My decisions**
+- Asked for the last 5%: soft shadows and hairline strokes on blocks, a nicer "Your book, live" panel without empty space, a soft background on completed steps, icons back on the Guide / Story cards (I preferred them to mini covers), and a way to read the book from the live panel.
+
+**What Claude did**
+- Three shadow styles (soft / card / raised) and hairline strokes applied across all 15 screens; mint completed steps.
+- Rebuilt the live panel: cover with stat tiles and an idea card, plus a full-width first-page preview with "Read sample".
+- Designed and built the new step "Your touch" (dictation, include / leave-out lists, live "From the author" preview) and the Chapter editor chat on all Book screens, with new components (Chat bubble, Mic button, Tag). One more generated illustration for the new step.
+
+**Corrections (Claude's own checks)**
+- The editor's thumbs were clipped in the narrow tools column → column widened to 372 px, shorter placeholder.
+- The live panel overflowed its stage on first try → stacked layout (cover + spec on top, first page below).
+- A text node named "Idea" was matched instead of the card frame → lookups now filter by frame type.
+
+### Tinted blocks: stroke in the same hue + icons
+
+**My decisions**
+- Pointed at the stat tiles: tinted blocks need a stroke in the right colour, and probably icons.
+
+**What Claude did**
+- Turned it into a system rule: six tint-border tokens (one step darker per hue), applied to every tinted block on all screens (37 blocks), Tag variants and Stat tiles; Stat tiles got an icon slot coloured in their hue and icons chosen by meaning on all 28 tile instances.
+
+**Corrections (Claude's own checks)**
+- Icon next to the value squeezed narrow tiles ("Gui-de") → icon moved above the value.
+- Taller tiles pushed "Stop writing" off the Book contents panel → tighter chapter rows.
+
+### Buttons and icon colours — one system
+
+**My decisions**
+- Pointed at two top-bar buttons: different colours, and the chat (help) icon's colours didn't work.
+
+**What Claude did**
+- Found the root cause: the Bulk icon library had a hard-coded grey (#919EAB), and every icon swap fell back to it. Bound all 3,418 icon fills to the `icon/primary` token (old value logged), compared five tone options side by side and picked "black glyph on an 18 % back layer" for buttons (30 % on dark).
+- Re-toned 76 icon buttons and 18 button arrows on every screen; unified in-context tools into one sky "tool pill" family; documented the five button roles.
+
+### Stakeholder reply and a product-thinking audit
+
+**Context**
+- the stakeholder replied: treat the submission as the final product — design quality, micro-interactions and animations included; priorities are ours (`docs/brief/client-messages.md`).
+
+**My decisions**
+- I wasn't sure our research and product thinking were strong enough and asked Claude for an honest check.
+- Primary user stays as the brief defines it (anyone without writing or design skills); guide and story stay equal.
+- No user interviews within the timeline — stated openly as a limitation.
+
+**What Claude did**
+- Named three gaps: research was desk-only with no visible line from insight to decision; the focus on a primary user looked blurry; no problem statement, success metrics, assumptions or explicit prioritisation.
+- Wrote `docs/product-strategy.md` (problem statement, user, six success metrics with events the prototype will log, seven assumptions with cheap tests, prioritisation table, ethics) and `docs/insights-to-decisions.md` (18 rows: insight → decision → screen, plus research limitations). Russian board in Figma.
+
+**Corrections**
+- Claude recommended making the guide the primary scenario; I kept the brief's definition of the user — the product serves anyone without the skills, whatever they write.
+
+**Learned**
+- Where AI fell short: it couldn't do a hands-on competitor teardown in this session (the browser extension wasn't connected), so that evidence stays second-hand.
+
+### Product v3 — my walkthrough found the holes
+
+**My decisions**
+- I walked through every screen as a first-time user and dictated what didn't work (`docs/product-v3.md`): no welcome; a Guide/Story choice before I'd said anything; "Continue" a book that doesn't exist; dishonest "5 minutes" and a weak "No sign-up"; the live book panel stealing attention and showing a cover long before it's chosen; abstract colour moods; dictated text hard to reread; a weak title selector; the cover repeated on the Book screen; duplicated progress; "Finish" before anything is finished; a chat that must be the main editing tool; no control over how rich the book is.
+- New ideas of mine: the author's signature and photo, a cover step with a chat to describe the cover, and a "book style" choice (rich / classic / plain).
+- Accepted three of Claude's proposals: detect guide vs story from the idea, one focused column for the interview, book style on the Outline step.
+
+**What Claude did**
+- Turned the dictation into 17 numbered changes and a "what we move away from" list, flagged the three open points as questions with a recommendation each.
+
+**Learned**
+- The approach B signature — a live book from the first answer — looked great on paper and distracted in practice. Walking the flow as a user beat reviewing screens one by one.
+
+### v3 screens built
+
+**What Claude did**
+- Built the v3 flow on a new Figma page (v2 kept as history): Welcome (+ returning state), the interview as one focused column with no live book panel, book type detected from the idea, six generated mood pictures instead of colour swatches, length with icons, a dictation state with live transcript plus an expanded transcript editor that flags low-confidence words, title cards with the author's mark (signature + photo), Outline as calm visual + work with a Book style choice, a new Cover step (variants, describe-in-chat, regenerate), and the Book screen as reader + large chapter chat with a collapsed chapter stepper and a locked Finish that explains itself.
+
+**Corrections (Claude's own checks)**
+- A cloned step tab rendered black because its bound colour hadn't resolved in the copy → paints are now created with the token's resolved value as the base colour.
+- Details overflowed with mood pictures → smaller banners on all interview steps.
+
+### Code — the prototype, end to end
+
+**My decisions**
+- Stop designing and go straight to code: v3 in Figma was enough to build from.
+- Build on Animate UI primitives (or other libraries where they serve better) so the micro-interactions the stakeholder asked for come from a solid base, not hand-rolled effects.
+
+**What Claude did**
+- Mirrored the Figma tokens into CSS (colours, the 4/8/16/32 spacing ladder, radii, shadows, type scale, three durations and two curves) and built the components on top: buttons in the five design-system roles, Bulk icons exported from our Figma library, chips, option and mood cards, tag lists, dialogs (Animate UI on Radix), a mic button, a chat panel shared by the cover and the chapter editor.
+- Built every v3 screen as one app: Welcome with a returning-visitor state, the five-step interview, cover choice with chat, the Book screen (reader + chapter editor, chapter pills with live progress, Rich / Classic / Plain toggle, Before / After compare, editing text by hand), the finish check, Done (PDF built in the browser, share link with the whole book inside it), and the reader page friends open.
+- Wrote the simulation as plain, tested functions: book type detection, filling the user's words into template books, outlines, chapter edits and cover edits. A separate agent wrote the six books (four examples, two templates checked against three very different topics each).
+- Added demo controls for reviewers and console analytics events for the metrics in `product-strategy.md`.
+- Tests: 24 unit tests (simulation, share link) and 12 browser tests (happy path, chapter editor, failed chapter, offline, failed PDF, autosave, axe accessibility on four screens, the reader on a phone). CI from my studio plugin's template, adapted.
+
+**Corrections (found by Claude's own screenshots and tests)**
+- Text on black buttons vanished and chips had the wrong size: the class-merging library didn't know our custom type scale and dropped classes → taught it the scale.
+- Double focus rings: base styles sat outside a CSS layer and beat the utilities → moved into the base layer.
+- “Finish book” explained nothing when clicked — tooltips close on click → replaced with a hint that also shows on click.
+- A title built from a long idea (“Starting a Vegetable Garden on a Small Balcony, Made Simple”) was too long for a cover → titles use the core of the topic.
+- The Done screen said “~7 pages” after promising “~20 pages” → pages are now counted the way the A5 PDF comes out (≈21 for a short book).
+- The PDF cover ignored the chosen design and hyphenated the title → the book now carries its cover layout; no hyphenation.
+- Grey helper text failed contrast on tinted backgrounds (axe) → tertiary and success text tokens darkened slightly.
+
+**Learned**
+- Screenshots after every screen caught what type-checks never will (invisible text, wrong numbers). Machine checks plus a look at the result, every time.

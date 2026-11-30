@@ -1,0 +1,168 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import { useRef, useState } from "react";
+import { Cover, coverLayouts, LAYOUT_NAMES } from "@/components/book/cover";
+import { Button } from "@/components/ui/button";
+import { MOODS } from "@/content/catalog";
+import { track } from "@/lib/analytics";
+import { cn } from "@/lib/cn";
+import { DUR, EASE_OUT, SPRING } from "@/lib/motion";
+import { applyCoverEdit, getBook } from "@/lib/sim";
+import { kickerOf, uid, useDraft, useEdit } from "@/lib/store";
+import { ChatPanel } from "./chat-panel";
+
+export function CoverStep() {
+  const draft = useDraft()!;
+  const edit = useEdit();
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const a = draft.answers;
+  const book = getBook(draft.baseId);
+  const layouts = coverLayouts(!!book.coverArt);
+  const c = draft.cover;
+  const coverProps = {
+    title: a.title,
+    subtitle: a.subtitle,
+    kicker: kickerOf(draft),
+    author: a.author,
+    mood: a.mood,
+    art: book.coverArt,
+  };
+
+  const reply = (userText: string, meta: string) => {
+    edit((d) => {
+      d.coverChat.push({ id: uid(), from: "user", text: userText, meta });
+    });
+    setBusy(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setBusy(false);
+      edit((d) => {
+        const res = applyCoverEdit(d.cover, userText, layouts.length);
+        if (res.ok) d.cover = res.next;
+        d.coverChat.push({ id: uid(), from: "ai", text: res.ok ? res.reply : res.coach });
+      });
+    }, 900);
+  };
+
+  const useCover = () => {
+    track("cover_selected", { layout: layouts[c.variant], brightness: c.brightness, titleScale: c.titleScale });
+    track("writing_started", { chapters: draft.outline.length, length: a.length, style: draft.style });
+    edit((d) => {
+      d.phase = "book";
+    });
+  };
+
+  const settingsKey = `${c.variant}-${c.brightness}-${c.titleScale}-${c.seed}`;
+
+  return (
+    <div className="mx-auto grid w-full max-w-[1296px] gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <section className="flex min-h-[calc(100dvh-112px)] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card md:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-h1 font-semibold text-ink">Choose your cover</h1>
+            <p className="mt-1 text-body text-ink-2">
+              Three takes on {MOODS[a.mood].label}. Pick one, or describe what you want on the right.
+            </p>
+          </div>
+          <Button
+            variant="tool"
+            size="sm"
+            icon="refresh-2"
+            onClick={() =>
+              edit((d) => {
+                d.cover.seed += 1;
+                d.coverChat.push({ id: uid(), from: "ai", text: "Here are three new takes — same mood, new arrangements." });
+              })
+            }
+          >
+            3 new covers
+          </Button>
+        </div>
+
+        <div className="mt-6 flex flex-1 flex-col items-center justify-center gap-8 rounded-lg bg-muted p-6 md:flex-row md:gap-12 md:p-10">
+          <div className="w-full max-w-[340px]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={settingsKey}
+                initial={{ opacity: 0, scale: 0.97, rotate: -0.6 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: DUR.base, ease: EASE_OUT }}
+              >
+                <Cover
+                  {...coverProps}
+                  layout={layouts[c.variant]}
+                  brightness={c.brightness}
+                  titleScale={c.titleScale}
+                  seed={c.seed}
+                  priority
+                  sizes="340px"
+                  className="shadow-cover"
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <div role="radiogroup" aria-label="Cover designs" className="flex w-full max-w-[220px] flex-col gap-3">
+            {layouts.map((layout, i) => {
+              const on = c.variant === i;
+              return (
+                <button
+                  key={layout}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() =>
+                    edit((d) => {
+                      d.cover.variant = i;
+                    })
+                  }
+                  className={cn(
+                    "relative flex items-center gap-3 rounded-lg border bg-surface p-2 text-left transition-[border-color,box-shadow] duration-[var(--dur-fast)]",
+                    on ? "border-transparent" : "border-line hover:border-line-strong hover:shadow-card",
+                  )}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="cover-ring"
+                      transition={SPRING}
+                      className="absolute -inset-px rounded-lg border-2 border-line-selected"
+                    />
+                  )}
+                  <Cover {...coverProps} layout={layout} seed={c.seed} compact className="w-14 shrink-0" sizes="56px" />
+                  <span>
+                    <span className="block text-label font-medium text-ink">{LAYOUT_NAMES[layout].name}</span>
+                    <span className={cn("block text-body-s", on ? "text-ink-success" : "text-ink-3")}>
+                      {on ? "Selected" : LAYOUT_NAMES[layout].hint}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <aside className="flex min-h-[calc(100dvh-112px)] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card lg:max-h-[calc(100dvh-112px)]">
+        <h2 className="text-h2 font-semibold text-ink">Describe your cover</h2>
+        <p className="mt-1 text-body-s text-ink-2">Type or talk — “brighter”, “darker”, “bigger title”.</p>
+        <ChatPanel
+          label="Cover chat"
+          className="mt-4 flex-1"
+          messages={draft.coverChat}
+          onSend={reply}
+          busy={busy}
+          busyText="Redrawing the cover…"
+          placeholder="Describe a change…"
+          quickReplies={[{ label: "Brighter" }, { label: "Darker" }, { label: "Bigger title" }, { label: "Different picture" }]}
+          footer={
+            <Button size="lg" className="mt-4 w-full" iconRight="arrow-right" onClick={useCover} disabled={busy}>
+              Use this cover
+            </Button>
+          }
+        />
+      </aside>
+    </div>
+  );
+}

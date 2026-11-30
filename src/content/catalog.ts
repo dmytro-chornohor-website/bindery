@@ -1,0 +1,106 @@
+import type { IconName } from "@/components/ui/icon-paths";
+import type { BookKind, MoodId, ReaderAge } from "@/lib/types";
+
+export interface Mood {
+  id: MoodId;
+  label: string;
+  image: string;
+  /** Cover palette for the abstract layouts. */
+  palette: { bg: string; paper: string; ink: string; a: string; b: string; c: string };
+}
+
+export const MOODS: Record<MoodId, Mood> = {
+  warm: {
+    id: "warm",
+    label: "Warm & homely",
+    image: "/images/mood-warm.jpg",
+    palette: { bg: "#3b2418", paper: "#f6ecdf", ink: "#2a1a12", a: "#d9692f", b: "#eaa53c", c: "#c4553b" },
+  },
+  fresh: {
+    id: "fresh",
+    label: "Fresh & bright",
+    image: "/images/mood-fresh.jpg",
+    palette: { bg: "#1d4a37", paper: "#eef6ec", ink: "#163527", a: "#52b07c", b: "#f2c94c", c: "#2e8b5a" },
+  },
+  bold: {
+    id: "bold",
+    label: "Bold & punchy",
+    image: "/images/mood-bold.jpg",
+    palette: { bg: "#141413", paper: "#fff4ec", ink: "#141413", a: "#ff3b1f", b: "#ffd23f", c: "#e5341c" },
+  },
+  calm: {
+    id: "calm",
+    label: "Calm & minimal",
+    image: "/images/mood-calm.jpg",
+    palette: { bg: "#e8e5de", paper: "#f6f4ef", ink: "#2c3133", a: "#8aa29e", b: "#cdb99a", c: "#5f7f7a" },
+  },
+  playful: {
+    id: "playful",
+    label: "Playful",
+    image: "/images/mood-playful.jpg",
+    palette: { bg: "#27378a", paper: "#fdf6e3", ink: "#1c255e", a: "#ff8fab", b: "#ffd166", c: "#4cc9f0" },
+  },
+  dark: {
+    id: "dark",
+    label: "Dark & moody",
+    image: "/images/mood-dark.jpg",
+    palette: { bg: "#0f1b2d", paper: "#e9eef4", ink: "#0f1b2d", a: "#e9b44c", b: "#5b7aa6", c: "#c9d6e6" },
+  },
+};
+
+export const MOODS_BY_KIND: Record<BookKind, MoodId[]> = {
+  guide: ["warm", "fresh", "bold", "calm"],
+  story: ["warm", "playful", "dark", "calm"],
+};
+
+export interface ExampleChip {
+  label: string;
+  idea: string;
+  icon: IconName;
+}
+
+/** The first four have fully written books; the garden one shows how a custom topic is handled. */
+export const EXAMPLE_CHIPS: ExampleChip[] = [
+  {
+    label: "Quick family dinners",
+    idea: "Healthy weeknight dinners for busy families — quick, cheap and kid-approved",
+    icon: "cake",
+  },
+  {
+    label: "Money basics for freelancers",
+    idea: "Money basics for freelancers — taxes, savings and getting paid on time",
+    icon: "wallet-money",
+  },
+  {
+    label: "A novel set in a lighthouse",
+    idea: "A novel set in a lighthouse — a keeper, a storm and a letter that arrives forty years late",
+    icon: "moon",
+  },
+  { label: "A bedtime story for my kid", idea: "A bedtime story for my kid — a small girl, a kite and the moon", icon: "star" },
+  { label: "Starting a vegetable garden", idea: "Starting a vegetable garden on a small balcony", icon: "tree" },
+];
+
+export const AUDIENCE_CHIPS = ["Complete beginners", "Busy parents", "Students on a budget", "People over 60"];
+export const OUTCOME_CHIPS = ["get started this week", "avoid the common mistakes", "do it on a small budget"];
+export const GENRE_CHIPS = ["Literary fiction", "Mystery", "Fantasy", "Romance", "Bedtime story"];
+export const HERO_CHIPS = ["A retired sailor", "A shy ten-year-old", "A baker who can't sleep"];
+
+export const READER_AGES: { id: ReaderAge; label: string; hint: string; icon: IconName }[] = [
+  { id: "adults", label: "Adults", hint: "Full chapters", icon: "profile-2user" },
+  { id: "teens", label: "Teens", hint: "Fast-paced", icon: "star" },
+  { id: "kids", label: "Kids", hint: "Read aloud", icon: "moon" },
+];
+
+/** Cover illustrations: which text colour reads on top of each picture. */
+export const ART_TONE: Record<string, "light" | "dark"> = {
+  "/images/cover-dinner.jpg": "dark",
+  "/images/cover-freelance.jpg": "dark",
+  "/images/cover-lighthouse.jpg": "light",
+  "/images/cover-kite.jpg": "light",
+};
+
+export const SAMPLE_COVERS = [
+  { title: "Dinner in Twenty", src: "/images/cover-dinner.jpg" },
+  { title: "The Last Lighthouse", src: "/images/cover-lighthouse.jpg" },
+  { title: "Pip and the Moon Kite", src: "/images/cover-kite.jpg" },
+];

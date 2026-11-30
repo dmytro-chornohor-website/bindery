@@ -1,0 +1,129 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { SubmitHint } from "@/components/ui/kbd";
+import { cn } from "@/lib/cn";
+
+interface StepCardProps {
+  art: string;
+  artLabel: string;
+  title: ReactNode;
+  lead?: ReactNode;
+  aside?: ReactNode;
+  children: ReactNode;
+  onBack?: () => void;
+  onNext: () => void;
+  nextLabel?: string;
+  nextDisabled?: boolean;
+  onSkip?: () => void;
+  footerNote?: ReactNode;
+  className?: string;
+}
+
+/**
+ * One interview question per screen: illustration strip, question, answer, footer actions.
+ * ⌘/Ctrl + Enter continues from anywhere on the step.
+ */
+export function StepCard({
+  art,
+  artLabel,
+  title,
+  lead,
+  aside,
+  children,
+  onBack,
+  onNext,
+  nextLabel = "Continue",
+  nextDisabled,
+  onSkip,
+  footerNote,
+  className,
+}: StepCardProps) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !nextDisabled) {
+        e.preventDefault();
+        onNext();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onNext, nextDisabled]);
+
+  return (
+    <section
+      className={cn(
+        "mx-auto flex w-full max-w-[800px] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card md:p-10 md:pt-6",
+        "min-h-[calc(100dvh-112px)]",
+        className,
+      )}
+    >
+      <div className="relative h-[100px] overflow-hidden rounded-lg bg-muted">
+        <Image src={art} alt="" fill sizes="720px" priority className="object-cover" />
+        <span className="absolute left-3.5 top-3.5 rounded-full bg-surface px-3 py-1 text-label-s font-medium text-ink shadow-soft">
+          {artLabel}
+        </span>
+      </div>
+      <div className="mt-8 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-h1 font-semibold text-ink">{title}</h1>
+          {lead && <p className="mt-2 text-body text-ink-2">{lead}</p>}
+        </div>
+        {aside}
+      </div>
+      <div className="mt-6 flex flex-1 flex-col">{children}</div>
+      <footer className="mt-10 flex items-center gap-3">
+        {onBack && (
+          <Button variant="secondary" onClick={onBack}>
+            Back
+          </Button>
+        )}
+        {footerNote}
+        <div className="ml-auto flex items-center gap-3">
+          {onSkip && (
+            <Button variant="ghost" onClick={onSkip}>
+              Skip for now
+            </Button>
+          )}
+          <SubmitHint />
+          <Button onClick={onNext} disabled={nextDisabled} iconRight="arrow-right" aria-keyshortcuts="Control+Enter Meta+Enter">
+            {nextLabel}
+          </Button>
+        </div>
+      </footer>
+    </section>
+  );
+}
+
+/** Label above a group of controls, with an optional quiet hint. */
+export function FieldLabel({
+  children,
+  hint,
+  htmlFor,
+  id,
+}: {
+  children: ReactNode;
+  hint?: string;
+  htmlFor?: string;
+  id?: string;
+}) {
+  return (
+    <div className="mb-2 flex items-baseline gap-2">
+      {htmlFor ? (
+        <label htmlFor={htmlFor} id={id} className="text-label font-medium text-ink">
+          {children}
+        </label>
+      ) : (
+        <p id={id} className="text-label font-medium text-ink">
+          {children}
+        </p>
+      )}
+      {hint && <span className="text-body-s text-ink-3">{hint}</span>}
+    </div>
+  );
+}
+
+export const inputCls =
+  "w-full rounded-lg border border-line bg-surface px-4 text-body-l text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] duration-[var(--dur-fast)] hover:border-line-strong focus:border-line-focus focus:outline-none focus:ring-4 focus:ring-[var(--orange-50)]";

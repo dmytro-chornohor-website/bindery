@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+/*
+  Bindery design tokens — mirrored from the Figma variables (page "03 Design system").
+  Primitives are not used directly in components; components use the semantic layer.
+*/
+:root {
+  /* primitives */
+  --neutral-0: #ffffff;
+  --neutral-400: #9d9d96;
+  --neutral-500: #73736d;
+  --neutral-600: #5a5a55;
+  --neutral-800: #262624;
+  --neutral-900: #141413;
+  --sky-25: #f4f7fb;
+  --sky-50: #eaf1f9;
+  --sky-100: #dce6f2;
+  --sky-200: #c9d6e6;
+  --sky-600: #2f6fdb;
+  --sky-700: #2459b8;
+  --orange-50: #fff1ea;
+  --orange-100: #ffdccb;
+  --orange-500: #ff6b35;
+  --orange-600: #e8551f;
+  --orange-700: #b8410f;
+  --peach-50: #fdede3;
+  --mint-50: #e3f5ec;
+  --mint-100: #c8ebd6;
+  --green-600: #1f8a4c;
+  --green-700: #1a7a43;
+  --lilac-50: #efeafc;
+  --lilac-100: #ded5fb;
+  --lilac-600: #6a4fd1;
+  --butter-50: #fff5d6;
+  --butter-100: #fbe6a6;
+  --butter-600: #a87b00;
+  --amber-700: #995c00;
+  --red-50: #fdeceb;
+  --red-100: #f8d3d0;
+  --red-600: #d92d20;
+  --red-700: #b42318;
+
+  /* semantic — background */
+  --bg-canvas-gradient: linear-gradient(135deg, #fce9de 0%, #f6f3ef 45%, #dfeaf7 100%);
+  --bg-surface: var(--neutral-0);
+  --bg-subtle: var(--sky-25);
+  --bg-muted: var(--sky-50);
+  --bg-muted-hover: var(--sky-100);
+  --bg-inverse: var(--neutral-900);
+  --bg-inverse-hover: var(--neutral-800);
+  --bg-accent: var(--orange-500);
+  --tint-peach: var(--peach-50);
+  --tint-sky: var(--sky-50);
+  --tint-mint: var(--mint-50);
+  --tint-lilac: var(--lilac-50);
+  --tint-butter: var(--butter-50);
+  --tint-danger: var(--red-50);
+
+  /* semantic — text */
+  --text-primary: var(--neutral-900);
+  --text-secondary: var(--neutral-600);
+  /* darker than neutral-500 so it passes 4.5:1 on sky tints too (axe, 2026-11-30) */
+  --text-tertiary: #65655f;
+  --text-disabled: var(--neutral-400);
+  --text-inverse: var(--neutral-0);
+  --text-accent: var(--orange-700);
+  --text-sky: var(--sky-700);
+  --text-success: #176b3b;
+  --text-warning: var(--amber-700);
+  --text-danger: var(--red-700);
+
+  /* semantic — border */
+  --border-subtle: var(--sky-50);
+  --border-default: var(--sky-100);
+  --border-strong: var(--sky-200);
+  --border-focus: var(--orange-500);
+  --border-selected: var(--neutral-900);
+  --border-peach: var(--orange-100);
+  --border-sky: var(--sky-100);
+  --border-mint: var(--mint-100);
+  --border-lilac: var(--lilac-100);
+  --border-butter: var(--butter-100);
+  --border-danger: var(--red-100);
+
+  /* semantic — icon */
+  --icon-primary: var(--neutral-900);
+  --icon-secondary: var(--neutral-500);
+  --icon-accent: var(--orange-600);
+  --icon-sky: var(--sky-600);
+  --icon-success: var(--green-600);
+  --icon-lilac: var(--lilac-600);
+  --icon-butter: var(--butter-600);
+  --icon-danger: var(--red-600);
+
+  /* spacing — the owner's ladder: things that belong together sit visibly closer */
+  --gap-tight: 4px;
+  --gap-close: 8px;
+  --gap-related: 16px;
+  --gap-group: 32px;
+  --panel-gap: 16px;
+  --panel-padding: 24px;
+
+  /* radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+
+  /* shadows */
+  --shadow-soft: 0 1px 2px rgb(23 33 56 / 0.04), 0 8px 24px -4px rgb(23 33 56 / 0.05);
+  --shadow-card: 0 1px 2px rgb(23 33 56 / 0.05), 0 4px 12px -2px rgb(23 33 56 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(23 33 56 / 0.06), 0 16px 40px -8px rgb(23 33 56 / 0.1);
+  --shadow-cover: 0 24px 48px -12px rgb(26 38 77 / 0.24), 0 2px 4px rgb(26 38 77 / 0.08);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+}
+
+@theme inline {
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-book), Georgia, serif;
+
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-muted: var(--bg-muted);
+  --color-muted-hover: var(--bg-muted-hover);
+  --color-inverse: var(--bg-inverse);
+  --color-inverse-hover: var(--bg-inverse-hover);
+  --color-accent: var(--bg-accent);
+  --color-tint-peach: var(--tint-peach);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-lilac: var(--tint-lilac);
+  --color-tint-butter: var(--tint-butter);
+  --color-tint-danger: var(--tint-danger);
+
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-tertiary);
+  --color-ink-disabled: var(--text-disabled);
+  --color-ink-inverse: var(--text-inverse);
+  --color-ink-accent: var(--text-accent);
+  --color-ink-sky: var(--text-sky);
+  --color-ink-success: var(--text-success);
+  --color-ink-warning: var(--text-warning);
+  --color-ink-danger: var(--text-danger);
+
+  --color-line-subtle: var(--border-subtle);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-line-focus: var(--border-focus);
+  --color-line-selected: var(--border-selected);
+  --color-line-peach: var(--border-peach);
+  --color-line-sky: var(--border-sky);
+  --color-line-mint: var(--border-mint);
+  --color-line-lilac: var(--border-lilac);
+  --color-line-butter: var(--border-butter);
+  --color-line-danger: var(--border-danger);
+
+  --color-icon: var(--icon-primary);
+  --color-icon-2: var(--icon-secondary);
+  --color-icon-accent: var(--icon-accent);
+  --color-icon-sky: var(--icon-sky);
+  --color-icon-success: var(--icon-success);
+  --color-icon-lilac: var(--icon-lilac);
+  --color-icon-butter: var(--icon-butter);
+  --color-icon-danger: var(--icon-danger);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+
+  --shadow-soft: var(--shadow-soft);
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-cover: var(--shadow-cover);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+
+  /* type scale (UI/* and Book/* text styles) */
+  --text-display: 56px;
+  --text-display--line-height: 62px;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: 32px;
+  --text-h1--line-height: 40px;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: 24px;
+  --text-h2--line-height: 30px;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: 18px;
+  --text-h3--line-height: 24px;
+  --text-h3--letter-spacing: -0.01em;
+  --text-body-l: 17px;
+  --text-body-l--line-height: 26px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-body-s: 13px;
+  --text-body-s--line-height: 18px;
+  --text-label: 15px;
+  --text-label--line-height: 20px;
+  --text-label-s: 13px;
+  --text-label-s--line-height: 16px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-overline: 11px;
+  --text-overline--line-height: 14px;
+  --text-overline--letter-spacing: 0.1em;
+  --text-book-title: 40px;
+  --text-book-title--line-height: 46px;
+  --text-book-chapter: 28px;
+  --text-book-chapter--line-height: 34px;
+  --text-book-body: 17px;
+  --text-book-body--line-height: 28px;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background: var(--bg-canvas-gradient) fixed;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--orange-100);
+  }
+}
+
+/* Bulk icons: the back layer is lighter inside buttons (owner's rule: 18% on light, 30% on dark) */
+.icon-soft [opacity] {
+  opacity: 0.18;
+}
+.icon-soft-dark [opacity] {
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}

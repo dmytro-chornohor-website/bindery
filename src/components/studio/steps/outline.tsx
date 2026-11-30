@@ -1,0 +1,338 @@
+"use client";
+
+import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { Cover, coverLayouts } from "@/components/book/cover";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
+import { SubmitHint } from "@/components/ui/kbd";
+import { MOODS } from "@/content/catalog";
+import { track } from "@/lib/analytics";
+import { cn } from "@/lib/cn";
+import { DUR, EASE_OUT } from "@/lib/motion";
+import { alternativeOutline, getBook, LENGTHS, parseOutline, type OutlineChapter } from "@/lib/sim";
+import { kickerOf, uid, useDraft, useEdit, type Draft } from "@/lib/store";
+import type { BookStyle } from "@/lib/types";
+import { useStepNav } from "../nav";
+import { StylePicker } from "../style-picker";
+
+export function startWriting(d: Draft) {
+  d.phase = "cover";
+  d.chapters = Object.fromEntries(
+    d.outline.map((c) => [
+      c.id,
+      d.chapters[c.id] && d.chapters[c.id].status === "ready"
+        ? d.chapters[c.id]
+        : { status: "waiting" as const, progress: 0, blocks: [], chat: [] },
+    ]),
+  );
+  d.activeChapter = d.outline[0]?.id ?? null;
+  if (!d.coverChat.length) {
+    d.coverChat = [
+      {
+        id: uid(),
+        from: "ai",
+        text: `Here are three covers for “${d.answers.title}”. Want anything different?`,
+      },
+    ];
+  }
+}
+
+function ChapterRow({
+  ch,
+  index,
+  onRename,
+  onDelete,
+  canDelete,
+}: {
+  ch: OutlineChapter;
+  index: number;
+  onRename: (title: string) => void;
+  onDelete: () => void;
+  canDelete: boolean;
+}) {
+  const controls = useDragControls();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(ch.title);
+  const save = () => {
+    const v = value.trim();
+    if (v) onRename(v);
+    else setValue(ch.title);
+    setEditing(false);
+  };
+  return (
+    <Reorder.Item
+      value={ch}
+      dragListener={false}
+      dragControls={controls}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -12 }}
+      transition={{ duration: DUR.base, ease: EASE_OUT }}
+      whileDrag={{ scale: 1.01, boxShadow: "var(--shadow-raised)" }}
+      className="group flex items-center gap-3 rounded-lg border border-line-sky bg-subtle py-2 pl-2 pr-2.5 hover:border-line-strong hover:bg-surface focus-within:bg-surface"
+    >
+      <button
+        type="button"
+        aria-label={`Drag to reorder chapter ${index + 1}`}
+        onPointerDown={(e) => controls.start(e)}
+        className="grid h-9 w-6 cursor-grab touch-none place-items-center text-icon-2 active:cursor-grabbing"
+      >
+        <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden>
+          {[3, 8, 13].flatMap((y) => [2, 8].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill="currentColor" />))}
+        </svg>
+      </button>
+      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-tint-peach text-icon-accent">
+        <Icon name={ch.icon} size={20} />
+      </span>
+      <div className="min-w-0 flex-1">
+        {editing ? (
+          <input
+            autoFocus
+            value={value}
+            maxLength={80}
+            aria-label={`Rename chapter ${index + 1}`}
+            onChange={(e) => setValue(e.target.value)}
+            onBlur={save}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") save();
+              if (e.key === "Escape") {
+                setValue(ch.title);
+                setEditing(false);
+              }
+            }}
+            className="w-full rounded-sm border border-line-focus bg-surface px-2 py-0.5 text-label font-medium text-ink focus:outline-none"
+          />
+        ) : (
+          <p className="truncate text-label font-medium text-ink">
+            {index + 1}. {ch.title}
+          </p>
+        )}
+        {ch.summary && <p className="truncate text-body-s text-ink-2">{ch.summary}</p>}
+      </div>
+      <div className="flex opacity-60 transition-opacity duration-[var(--dur-fast)] group-hover:opacity-100 group-focus-within:opacity-100">
+        <IconButton
+          icon="edit-2"
+          label={`Rename “${ch.title}”`}
+          tone="plain"
+          size="sm"
+          onClick={() => {
+            setValue(ch.title);
+            setEditing(true);
+          }}
+        />
+        <IconButton icon="trash" label={`Delete “${ch.title}”`} tone="plain" size="sm" disabled={!canDelete} onClick={onDelete} />
+      </div>
+    </Reorder.Item>
+  );
+}
+
+export function OutlineStep() {
+  const draft = useDraft()!;
+  const edit = useEdit();
+  const { back } = useStepNav();
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasted, setPasted] = useState("");
+  const a = draft.answers;
+  const book = getBook(draft.baseId);
+  const tooFew = draft.outline.length < 3;
+
+  const setOutline = (outline: OutlineChapter[]) =>
+    edit((d) => {
+      d.outline = outline;
+      d.outlineDirty = true;
+    });
+
+  const write = () => {
+    if (tooFew) return;
+    track("outline_edited", { chapters: draft.outline.length, dirty: draft.outlineDirty });
+    edit(startWriting);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        write();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const meta = [
+    a.kind === "guide" ? "Guide" : "Story",
+    a.kind === "guide" && a.audience ? `for ${a.audience.toLowerCase()}` : a.genre,
+    MOODS[a.mood].label.toLowerCase(),
+    LENGTHS[a.length].label.toLowerCase(),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <div className="mx-auto grid w-full max-w-[1296px] gap-4 lg:grid-cols-[minmax(0,500px)_minmax(0,1fr)]">
+      {/* calm visual on the left, the work on the right (v3 change #17) */}
+      <aside className="relative hidden h-[calc(100dvh-112px)] overflow-hidden rounded-xl lg:sticky lg:top-[88px] lg:block">
+        <Image src="/images/step-outline.jpg" alt="" fill sizes="500px" priority className="object-cover" />
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DUR.slow, ease: EASE_OUT, delay: 0.1 }}
+          className="absolute inset-x-5 bottom-5 flex items-center gap-4 rounded-lg bg-surface p-4 shadow-raised"
+        >
+          <Cover
+            className="w-14 shrink-0 shadow-card"
+            compact
+            title={a.title}
+            kicker={kickerOf(draft)}
+            author={a.author}
+            mood={a.mood}
+            layout={coverLayouts(!!book.coverArt)[0]}
+            art={book.coverArt}
+            sizes="56px"
+          />
+          <div className="min-w-0">
+            <p className="truncate font-serif text-[22px] font-semibold leading-7 text-ink">{a.title}</p>
+            <p className="truncate text-body-s text-ink-2">{meta}</p>
+          </div>
+        </motion.div>
+      </aside>
+
+      <section className="flex min-h-[calc(100dvh-112px)] flex-col rounded-xl border border-line-subtle bg-surface p-6 shadow-card md:px-10 md:py-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <h1 className="text-h1 font-semibold text-ink">Check your chapters</h1>
+          <p className="text-body-s text-ink-3">Fixing the structure now is free</p>
+        </div>
+        <Reorder.Group axis="y" values={draft.outline} onReorder={setOutline} className="mt-5 flex flex-col gap-2">
+          <AnimatePresence initial={false}>
+            {draft.outline.map((ch, i) => (
+              <ChapterRow
+                key={ch.id}
+                ch={ch}
+                index={i}
+                canDelete={draft.outline.length > 3}
+                onRename={(title) => setOutline(draft.outline.map((c) => (c.id === ch.id ? { ...c, title } : c)))}
+                onDelete={() => setOutline(draft.outline.filter((c) => c.id !== ch.id))}
+              />
+            ))}
+          </AnimatePresence>
+        </Reorder.Group>
+        {tooFew && (
+          <p role="alert" className="mt-2 text-body-s text-ink-danger">
+            A book needs at least 3 chapters. Add one or try another outline.
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button
+            variant="tool"
+            size="sm"
+            icon="add-circle"
+            disabled={draft.outline.length >= 20}
+            onClick={() =>
+              setOutline([
+                ...draft.outline,
+                {
+                  id: `own-${uid()}`,
+                  title: "New chapter",
+                  summary: "",
+                  icon: "note-2",
+                  sourceId: null,
+                },
+              ])
+            }
+          >
+            Add chapter
+          </Button>
+          <Button
+            variant="tool"
+            size="sm"
+            icon="refresh-2"
+            onClick={() => setOutline(alternativeOutline(book, a, draft.outline))}
+          >
+            Another outline
+          </Button>
+          <Button variant="tool" size="sm" icon="task-square" onClick={() => setPasteOpen(true)}>
+            Paste my own
+          </Button>
+        </div>
+
+        <div className="mt-6">
+          <div className="mb-3 flex items-baseline gap-2">
+            <p className="text-label font-medium text-ink">Book style</p>
+            <span className="text-body-s text-ink-3">change any time</span>
+          </div>
+          <StylePicker
+            value={draft.style}
+            onChange={(style: BookStyle) =>
+              edit((d) => {
+                d.style = style;
+              })
+            }
+          />
+        </div>
+
+        <div className="mt-auto pt-6">
+          <Banner tone="success" icon="timer">
+            Next: pick your cover, then chapters are written one by one — read each as soon as it&apos;s ready.
+          </Banner>
+          <footer className="mt-5 flex items-center gap-3">
+            <Button variant="secondary" onClick={back}>
+              Back
+            </Button>
+            <div className="ml-auto flex items-center gap-3">
+              <SubmitHint />
+              <Button onClick={write} disabled={tooFew} iconRight="arrow-right" aria-keyshortcuts="Control+Enter Meta+Enter">
+                Write my book
+              </Button>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <Dialog
+        open={pasteOpen}
+        onOpenChange={setPasteOpen}
+        title="Paste your own outline"
+        description="One chapter per line. Add a short note after a dash if you like: “Pantry basics — what to buy once”."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPasteOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={parseOutline(pasted, book).length < 3}
+              onClick={() => {
+                setOutline(parseOutline(pasted, book));
+                setPasteOpen(false);
+                setPasted("");
+              }}
+            >
+              Use this outline
+            </Button>
+          </>
+        }
+      >
+        <label htmlFor="paste-outline" className="sr-only">
+          Your outline
+        </label>
+        <textarea
+          id="paste-outline"
+          autoFocus
+          value={pasted}
+          onChange={(e) => setPasted(e.target.value)}
+          placeholder={"1. Why I started\n2. The first month\n3. What I'd do differently"}
+          className="block min-h-[220px] w-full resize-y rounded-lg border border-line bg-subtle p-4 text-body-l text-ink focus:border-line-focus focus:outline-none"
+        />
+        <p
+          className={cn("mt-2 text-caption", pasted && parseOutline(pasted, book).length < 3 ? "text-ink-danger" : "text-ink-3")}
+        >
+          {parseOutline(pasted, book).length} chapters · at least 3 needed
+        </p>
+      </Dialog>
+    </div>
+  );
+}

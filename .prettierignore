@@ -1,0 +1,7 @@
+node_modules
+.next
+docs
+assets
+public
+*.md
+package-lock.json

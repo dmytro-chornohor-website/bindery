@@ -1,0 +1,434 @@
+/**
+ * The simulated "AI". Pure functions only — no timers, no storage — so everything here is unit-tested.
+ * Real product: these calls would go to a language model. The prototype uses fully written books
+ * (src/content/books) and fills the user's own words into them.
+ */
+import { EXAMPLE_BOOKS, TEMPLATES } from "@/content/books";
+import type { IconName } from "@/components/ui/icon-paths";
+import type { Block, BookKind, LengthId, MoodId, ReaderAge, SourceBook, TitleOption } from "./types";
+
+export interface Answers {
+  idea: string;
+  kind: BookKind;
+  kindOverridden: boolean;
+  audience: string;
+  outcome: string;
+  genre: string;
+  hero: string;
+  readerAge: ReaderAge;
+  mood: MoodId;
+  length: LengthId;
+  touch: string;
+  include: string[];
+  exclude: string[];
+  title: string;
+  subtitle: string;
+  author: string;
+}
+
+// ---------------------------------------------------------------- book type
+
+const STORY_WORDS =
+  /\b(story|stories|novel|novella|tale|fairy|bedtime|fable|mystery|romance|thriller|fantasy|adventure|sci-?fi|saga|poem|poems|plot|character|detective|dragon|princess|wizard|ghost|once upon)\b/i;
+const GUIDE_WORDS =
+  /\b(how|guide|tips|basics|learn|learning|beginners?|recipes?|plan|planning|start|starting|manual|handbook|course|steps|ways|money|budget|habits?|workout|garden|gardening|cook|cooking|business|career|skills?|lessons|explained)\b/i;
+
+export interface KindGuess {
+  kind: BookKind;
+  /** True when the idea gives a clear signal; otherwise we still guess "guide" but don't claim it loudly. */
+  confident: boolean;
+}
+
+export function detectKind(idea: string): KindGuess {
+  const text = idea.trim();
+  if (!text) return { kind: "guide", confident: false };
+  const story = STORY_WORDS.test(text);
+  const guide = GUIDE_WORDS.test(text);
+  if (story && !guide) return { kind: "story", confident: true };
+  if (guide && !story) return { kind: "guide", confident: true };
+  if (story && guide) {
+    // "a story about learning to cook" — the noun that comes first usually wins.
+    const s = text.search(STORY_WORDS);
+    const g = text.search(GUIDE_WORDS);
+    return { kind: s <= g ? "story" : "guide", confident: false };
+  }
+  return { kind: "guide", confident: false };
+}
+
+/** "cooking" is too vague to make a good book — coach, don't block. */
+export function isVague(idea: string) {
+  const words = idea.trim().split(/\s+/).filter(Boolean);
+  return words.length > 0 && words.length < 3;
+}
+
+// ---------------------------------------------------------------- base book
+
+const EXAMPLE_HINTS: Record<string, RegExp> = {
+  dinner: /\b(weeknight|dinners?)\b/i,
+  freelance: /\bfreelanc/i,
+  lighthouse: /\blighthouse/i,
+  kite: /\bkite\b/i,
+};
+
+export function findBaseBook(idea: string, kind: BookKind): SourceBook {
+  const text = idea.trim().toLowerCase();
+  const exact = EXAMPLE_BOOKS.find((b) => b.idea.toLowerCase() === text);
+  if (exact) return exact;
+  const hinted = EXAMPLE_BOOKS.find((b) => b.kind === kind && EXAMPLE_HINTS[b.id]?.test(text));
+  return hinted ?? TEMPLATES[kind];
+}
+
+export function getBook(id: string): SourceBook {
+  return EXAMPLE_BOOKS.find((b) => b.id === id) ?? (id === "story-template" ? TEMPLATES.story : TEMPLATES.guide);
+}
+
+// ---------------------------------------------------------------- filling the user's words
+
+/** "Starting a vegetable garden — for small balconies" → "starting a vegetable garden" */
+export function topicFrom(idea: string) {
+  let t = idea.trim().split(/\s+[—–-]\s+|[:;.!?\n]/)[0] ?? "";
+  t = t.replace(/^(a |an )?(book|guide|novel|story)\s+(about|on)\s+/i, "");
+  t = t.replace(/^(i want to write |i'd like to write |write )/i, "");
+  t = t.replace(/^how to\s+/i, "");
+  t = t.replace(/\s+/g, " ").trim();
+  if (!t) return "your idea";
+  // keep acronyms and proper nouns (e.g. "AI", "Lisbon"), lowercase only the first letter of a normal word
+  return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+}
+
+const SMALL_WORDS = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "with"]);
+
+export function titleCase(s: string) {
+  return s
+    .split(" ")
+    .map((w, i) => (i > 0 && SMALL_WORDS.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+}
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** For titles only: "starting a vegetable garden on a small balcony" → "starting a vegetable garden". */
+export function titleTopic(idea: string) {
+  const topic = topicFrom(idea);
+  const cut = topic.split(/\s+(?:on|for|in|with|at|when|while|without|using)\s+/i)[0];
+  return cut.split(/\s+/).length >= 2 ? cut : topic;
+}
+
+export function fill(text: string, a: Pick<Answers, "idea" | "audience" | "outcome" | "hero">) {
+  const topic = topicFrom(a.idea);
+  const audience = a.audience.trim() ? a.audience.trim().replace(/^./, (c) => c.toLowerCase()) : "beginners";
+  const outcome = a.outcome.trim() ? a.outcome.trim().replace(/^./, (c) => c.toLowerCase()) : "get started with confidence";
+  const hero = a.hero.trim() || "Nora";
+  return text
+    .replaceAll("{Topic}", capitalize(topic))
+    .replaceAll("{topic}", topic)
+    .replaceAll("{audience}", audience)
+    .replaceAll("{outcome}", outcome)
+    .replaceAll("{hero}", hero)
+    .replaceAll("{Hero}", capitalize(hero));
+}
+
+export function fillBlock(block: Block, a: Answers): Block {
+  switch (block.type) {
+    case "p":
+    case "h":
+    case "quote":
+    case "author":
+      return { ...block, text: fill(block.text, a) };
+    case "tip":
+      return { ...block, title: fill(block.title, a), text: fill(block.text, a) };
+    case "list":
+      return { ...block, items: block.items.map((i) => fill(i, a)) };
+    default:
+      return block;
+  }
+}
+
+// ---------------------------------------------------------------- titles
+
+export function titleOptions(book: SourceBook, a: Answers): TitleOption[] {
+  // Titles use the short core of the topic, so they stay cover-length.
+  const short = { ...a, idea: titleTopic(a.idea) };
+  return book.titleOptions.map((o) => ({
+    title: book.template ? titleCase(fill(o.title, short)) : o.title,
+    subtitle: fill(o.subtitle, a),
+  }));
+}
+
+export function kickerFor(book: SourceBook, a: Answers) {
+  if (!book.template) return book.kicker;
+  if (a.kind === "story" && a.readerAge === "kids") return "A bedtime story";
+  if (a.kind === "story" && a.genre.trim()) return `A ${a.genre.trim().toLowerCase()} story`.replace("story story", "story");
+  return book.kicker;
+}
+
+// ---------------------------------------------------------------- outline
+
+export interface OutlineChapter {
+  id: string;
+  title: string;
+  summary: string;
+  icon: IconName;
+  /** Source chapter the text comes from; null for a chapter the user added. */
+  sourceId: string | null;
+}
+
+export const LENGTHS: Record<LengthId, { label: string; pages: string; minutes: string; icon: IconName }> = {
+  short: { label: "Short", pages: "~20 pages", minutes: "about 1 min to write", icon: "note-2" },
+  medium: { label: "Medium", pages: "~60 pages", minutes: "about 2 min to write", icon: "book" },
+  long: { label: "Long", pages: "~200 pages · novel", minutes: "first chapters in 2 min", icon: "book-saved" },
+};
+
+export function buildOutline(book: SourceBook, a: Answers): OutlineChapter[] {
+  return book.chapters
+    .filter((c) => a.length !== "short" || !c.optional)
+    .map((c) => ({
+      id: c.id,
+      title: fill(c.title, a),
+      summary: fill(c.summary, a),
+      icon: c.icon,
+      sourceId: c.id,
+    }));
+}
+
+/** "Another outline": same chapters, a different angle — reorders the middle and swaps in the optional ones. */
+export function alternativeOutline(book: SourceBook, a: Answers, current: OutlineChapter[]): OutlineChapter[] {
+  const all = book.chapters.map((c) => ({
+    id: c.id,
+    title: fill(c.title, a),
+    summary: fill(c.summary, a),
+    icon: c.icon,
+    sourceId: c.id,
+  }));
+  const used = new Set(current.map((c) => c.sourceId));
+  const unused = all.filter((c) => !used.has(c.sourceId));
+  const first = current[0];
+  const last = current[current.length - 1];
+  const middle = current.slice(1, -1).reverse();
+  if (unused.length) middle.splice(Math.min(1, middle.length), 1, unused[0]);
+  return [first, ...middle, last].filter(Boolean);
+}
+
+/** Paste my own outline: one chapter per non-empty line ("1. Title — summary" works too). */
+export function parseOutline(text: string, book: SourceBook): OutlineChapter[] {
+  const icons = book.chapters.map((c) => c.icon);
+  return text
+    .split("\n")
+    .map((l) => l.replace(/^\s*(\d+[.)]|[-*•])\s*/, "").trim())
+    .filter(Boolean)
+    .slice(0, 20)
+    .map((line, i) => {
+      const [title, ...rest] = line.split(/\s+[—–-]\s+/);
+      return {
+        id: `own-${i}-${Math.random().toString(36).slice(2, 7)}`,
+        title: title.trim(),
+        summary: rest.join(" — ").trim(),
+        icon: icons[i % icons.length],
+        sourceId: book.chapters[i % book.chapters.length]?.id ?? null,
+      };
+    });
+}
+
+// ---------------------------------------------------------------- chapter text
+
+export function chapterBlocks(book: SourceBook, ch: OutlineChapter, index: number, a: Answers): Block[] {
+  const source = book.chapters.find((c) => c.id === ch.sourceId) ?? book.chapters[index % book.chapters.length];
+  const blocks = source.blocks.map((b) => fillBlock(b, a));
+  // The author's own story goes in verbatim, as in the design ("From the author"):
+  // into the chapter that mentions one of the "must include" items, or the second chapter.
+  const touch = a.touch.trim();
+  if (touch) {
+    const target = touchChapterIndex(book, a);
+    if (index === target) {
+      const at = Math.min(1, blocks.length);
+      blocks.splice(at, 0, { type: "author", text: touch });
+    }
+  }
+  return blocks;
+}
+
+export function touchChapterIndex(book: SourceBook, a: Answers) {
+  const words = a.include.flatMap((i) => i.toLowerCase().split(/\W+/)).filter((w) => w.length > 3);
+  const chapters = book.chapters.filter((c) => a.length !== "short" || !c.optional);
+  const hit = chapters.findIndex((c) => {
+    const text = (c.title + " " + c.summary).toLowerCase();
+    return words.some((w) => text.includes(w));
+  });
+  return hit >= 0 ? hit : Math.min(1, chapters.length - 1);
+}
+
+// ---------------------------------------------------------------- chapter editor ("tell AI what to change")
+
+export type EditResult =
+  { ok: true; blocks: Block[]; reply: string; kinds: string[] } | { ok: false; coach: string; suggestions: string[] };
+
+export const QUICK_EDITS = ["Shorter", "Simpler", "More examples", "Add an illustration"] as const;
+
+interface EditContext {
+  source: { extraExample: Block; simplerOpening: string };
+  touch: string;
+  illustration: string;
+}
+
+const RX = {
+  shorter: /\b(shorter|shorten|cut it|trim|too long|less text|condense|tighter)\b/i,
+  simpler: /\b(simpler|simple|easier|plain(er)?|clearer|less jargon)\b/i,
+  examples: /\b(examples?|more detail|concrete|specific)\b/i,
+  illustration: /\b(illustration|picture|image|photo|drawing|art)\b/i,
+  author: /\b(my (own )?(story|words|tip|note)|grandma|grandmother|from me|from the author|my soup|personal)\b/i,
+  remove:
+    /\b(drop|remove|delete|cut|lose|get rid of|without)\b\s+(?:the\s+)?(?:bit|part|section|paragraph)?\s*(?:about|on)?\s*([\w'-]+)/i,
+  tone: /\b(friendl(y|ier)|warm(er)?|funn(y|ier)|lighter|tone|casual|formal)\b/i,
+  list: /\b(list|checklist|shopping)\b/i,
+};
+
+const VAGUE = /^(make it )?(better|good|great|nicer|improve( it)?|fix( it)?|change( it)?|redo( it)?|again)\.?$/i;
+
+function firstParagraphIndex(blocks: Block[]) {
+  return blocks.findIndex((b) => b.type === "p");
+}
+
+export function applyEdit(blocks: Block[], request: string, ctx: EditContext): EditResult {
+  const text = request.trim();
+  const coach = {
+    ok: false as const,
+    coach: "Tell me what to change and I'll do it. For example: shorter, add an example, or a friendlier tone.",
+    suggestions: ["Shorter", "More examples", "Friendlier tone"],
+  };
+  if (!text || VAGUE.test(text)) return coach;
+
+  let next = blocks.map((b) => ({ ...b })) as Block[];
+  const done: string[] = [];
+  const kinds: string[] = [];
+
+  const removeMatch = text.match(RX.remove);
+  if (removeMatch) {
+    const word = removeMatch[2].toLowerCase().replace(/s$/, "");
+    if (word.length > 2) {
+      const before = next.length;
+      next = next.filter(
+        (b) => !(b.type === "p" && b.text.toLowerCase().includes(word)) || next.filter((x) => x.type === "p").length <= 2,
+      );
+      if (next.length < before) {
+        done.push(`the bit about ${removeMatch[2]} is gone`);
+        kinds.push("remove");
+      } else {
+        done.push(`I couldn't find anything about ${removeMatch[2]}, so nothing was removed`);
+      }
+    }
+  }
+
+  if (RX.author.test(text)) {
+    if (ctx.touch && !next.some((b) => b.type === "author")) {
+      const at = Math.max(1, firstParagraphIndex(next) + 1);
+      next.splice(at, 0, { type: "author", text: ctx.touch });
+      done.push("your story is in as a “From the author” note");
+      kinds.push("author");
+    } else if (!ctx.touch) {
+      return {
+        ok: false,
+        coach: "I don't have your story yet. Type or dictate it here and I'll add it in your words.",
+        suggestions: ["Shorter", "More examples"],
+      };
+    }
+  }
+
+  if (RX.shorter.test(text)) {
+    let pCount = 0;
+    next = next.filter((b) => {
+      if (b.type === "quote") return false;
+      if (b.type !== "p") return true;
+      pCount += 1;
+      return pCount === 1 || pCount % 2 === 0;
+    });
+    done.push("it's shorter now, down to the essentials");
+    kinds.push("shorter");
+  }
+
+  if (RX.simpler.test(text) || RX.tone.test(text)) {
+    const i = firstParagraphIndex(next);
+    if (i >= 0) next[i] = { type: "p", text: ctx.source.simplerOpening };
+    done.push(RX.tone.test(text) ? "the tone is friendlier and more direct" : "the opening is simpler, with shorter sentences");
+    kinds.push(RX.tone.test(text) ? "tone" : "simpler");
+  }
+
+  if (RX.examples.test(text)) {
+    const lastP = next.map((b) => b.type).lastIndexOf("p");
+    next.splice(lastP >= 0 ? lastP : next.length, 0, ctx.source.extraExample);
+    done.push("I added a concrete example");
+    kinds.push("examples");
+  }
+
+  if (RX.illustration.test(text) && !next.some((b) => b.type === "image")) {
+    const at = Math.max(1, firstParagraphIndex(next) + 1);
+    next.splice(at, 0, { type: "image", src: ctx.illustration, alt: "Illustration for this chapter" });
+    done.push("there's an illustration after the opening");
+    kinds.push("illustration");
+  }
+
+  if (RX.list.test(text) && !kinds.includes("list")) {
+    const existing = next.find((b): b is Extract<Block, { type: "list" }> => b.type === "list");
+    if (existing) {
+      next.push({ type: "h", text: "Quick checklist" }, { type: "list", items: existing.items });
+      done.push("a short checklist closes the chapter");
+      kinds.push("list");
+    }
+  }
+
+  if (!kinds.length) {
+    return done.length
+      ? { ok: false, coach: capitalize(done.join("; ")) + ".", suggestions: ["Shorter", "More examples"] }
+      : {
+          ok: false,
+          coach:
+            "I can change length, tone and examples, add your own story or an illustration. What should change in this chapter?",
+          suggestions: ["Shorter", "Simpler", "More examples"],
+        };
+  }
+
+  return { ok: true, blocks: next, reply: `Done — ${done.join(", and ")}.`, kinds };
+}
+
+// ---------------------------------------------------------------- cover editor
+
+export interface CoverSettings {
+  variant: number;
+  brightness: number;
+  titleScale: number;
+  seed: number;
+}
+
+export type CoverEdit = { ok: true; next: CoverSettings; reply: string } | { ok: false; coach: string };
+
+export function applyCoverEdit(c: CoverSettings, request: string, variantCount: number): CoverEdit {
+  const t = request.toLowerCase();
+  const next = { ...c };
+  const done: string[] = [];
+  if (/\b(bright|lighter|light|sunn)/.test(t)) {
+    next.brightness = Math.min(2, c.brightness + 1);
+    done.push("brighter light");
+  }
+  if (/\b(dark|moodier|night)/.test(t)) {
+    next.brightness = Math.max(-2, c.brightness - 1);
+    done.push("a darker mood");
+  }
+  if (/\b(bigger|larger|bold(er)?)\b.*\btitle|\btitle\b.*\b(bigger|larger)/.test(t) || /bigger title/.test(t)) {
+    next.titleScale = Math.min(1.36, +(c.titleScale + 0.12).toFixed(2));
+    done.push("a larger title");
+  }
+  if (/\b(smaller|subtle)\b/.test(t)) {
+    next.titleScale = Math.max(0.76, +(c.titleScale - 0.12).toFixed(2));
+    done.push("a smaller title");
+  }
+  if (/\b(different|another|other|new|change)\b.*\b(picture|image|cover|design|look)\b|different picture/.test(t)) {
+    next.variant = (c.variant + 1) % variantCount;
+    done.push("a different design");
+  }
+  if (!done.length) {
+    return {
+      ok: false,
+      coach: "I can make it brighter or darker, change the title size, or try a different design. What would you like?",
+    };
+  }
+  return { ok: true, next, reply: `Done — ${done.join(" and ")}. It's selected on the left.` };
+}
