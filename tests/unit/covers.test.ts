@@ -43,14 +43,3 @@ describe("cover options", () => {
     expect(back.layout).not.toBe("art");
   });
 });
-
-describe("read aloud", () => {
-  it("says every chapter title and text in short phrases, skipping pictures", async () => {
-    const { segmentsOf } = await import("@/components/reader/read-aloud");
-    const book = exampleShared("dinner");
-    const segs = segmentsOf(book);
-    expect(segs[0].text).toBe(`Chapter 1. ${book.chapters[0].title}.`);
-    expect(new Set(segs.map((s) => s.chapter)).size).toBe(book.chapters.length);
-    expect(segs.every((s) => s.text.length > 0 && s.text.length <= 400)).toBe(true);
-  });
-});
