@@ -14,3 +14,66 @@ test("a broken link shows a friendly page", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "This book isn't available" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Make your own book" })).toBeVisible();
 });
+
+test("Listen reads the book aloud from the chapter on screen, with pause, next chapter and stop", async ({ page }) => {
+  // A recording stand-in for the browser's voice. Like Chrome, cancelling fires `end` on the utterance it stops.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __said: string[] };
+    w.__said = [];
+    let current: { text: string; onend?: () => void } | null = null;
+    class Utterance {
+      text: string;
+      onend?: () => void;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { value: Utterance, configurable: true });
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        getVoices: () => [],
+        speak(u: { text: string; onend?: () => void }) {
+          w.__said.push(u.text);
+          current = u;
+        },
+        cancel() {
+          const u = current;
+          current = null;
+          if (u?.onend) setTimeout(() => u.onend!(), 0);
+        },
+        finish() {
+          const u = current;
+          current = null;
+          u?.onend?.();
+        },
+      },
+    });
+  });
+  const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+  const finishPhrase = () => page.evaluate(() => (window.speechSynthesis as unknown as { finish: () => void }).finish());
+
+  await page.goto("/b#example=dinner");
+  await page.getByRole("button", { name: /^Listen$/ }).click();
+  const bar = page.getByRole("region", { name: "Read aloud" });
+  await expect(bar).toContainText("Chapter 1");
+  expect((await said())[0]).toMatch(/^Chapter 1\. /);
+  await expect(page.locator('[data-say="0-t"]')).toHaveClass(/bg-tint-butter/);
+
+  // When a phrase ends, the next one is read and highlighted.
+  await finishPhrase();
+  await expect(page.locator('[data-say="0-0"]')).toHaveClass(/bg-tint-butter/);
+
+  await bar.getByRole("button", { name: "Pause" }).click();
+  await expect(bar.getByRole("button", { name: "Resume" })).toBeVisible();
+  await bar.getByRole("button", { name: "Resume" }).click();
+
+  // Next chapter: the cancelled phrase must not push reading on by one more.
+  await bar.getByRole("button", { name: "Next chapter" }).click();
+  await expect(bar).toContainText("Chapter 2");
+  await page.waitForTimeout(50);
+  expect((await said()).at(-1)).toMatch(/^Chapter 2\. /);
+
+  await bar.getByRole("button", { name: "Stop listening" }).click();
+  await expect(bar).toBeHidden();
+});

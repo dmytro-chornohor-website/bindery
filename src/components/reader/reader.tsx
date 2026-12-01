@@ -11,7 +11,12 @@ import { LogoMark } from "@/components/ui/logo";
 import { track } from "@/lib/analytics";
 import { exampleShared } from "@/lib/export";
 import { DUR, EASE_OUT } from "@/lib/motion";
+import { cn } from "@/lib/cn";
 import { decodeBook, type SharedBook } from "@/lib/share";
+import { ListenBar, ListenButton, useReadAloud } from "./read-aloud";
+
+/** The paragraph being read aloud: a soft butter mark, like a finger following the line. */
+const SAYING = "-mx-3 rounded-md bg-tint-butter px-3 transition-colors duration-[var(--dur-base)]";
 
 type State = { kind: "loading" } | { kind: "broken" } | { kind: "ok"; book: SharedBook };
 
@@ -27,9 +32,6 @@ function readHash(): State {
 /** The page a friend opens from a shared link: cover → contents → chapters. Works on phones. */
 export function Reader() {
   const [state, setState] = useState<State>({ kind: "loading" });
-  const [pdf, setPdf] = useState<"idle" | "building" | "error">("idle");
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
 
   useEffect(() => {
     const load = () => {
@@ -69,7 +71,15 @@ export function Reader() {
     );
   }
 
-  const { book } = state;
+  return <BookPage book={state.book} />;
+}
+
+function BookPage({ book }: { book: SharedBook }) {
+  const [pdf, setPdf] = useState<"idle" | "building" | "error">("idle");
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
+  const ra = useReadAloud(book);
+  const saying = ra.current?.target;
   const downloadPdf = async () => {
     setPdf("building");
     try {
@@ -105,6 +115,7 @@ export function Reader() {
             <LogoMark size={22} />
           </Link>
           <p className="min-w-0 flex-1 truncate font-serif text-[1.0625rem] font-semibold text-ink">{book.title}</p>
+          <ListenButton ra={ra} />
           <Button size="sm" variant="secondary" icon="document-download" onClick={downloadPdf} disabled={pdf === "building"}>
             <span className="hidden sm:inline">
               {pdf === "building" ? "Making PDF…" : pdf === "error" ? "Try PDF again" : "Download PDF"}
@@ -181,12 +192,19 @@ export function Reader() {
               </div>
             )}
             <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {i + 1}</p>
-            <h2 className="mt-2 font-serif text-book-chapter font-semibold text-ink">{c.title}</h2>
+            <h2
+              data-say={`${i}-t`}
+              className={cn("mt-2 font-serif text-book-chapter font-semibold text-ink", saying === `${i}-t` && SAYING)}
+            >
+              {c.title}
+            </h2>
             <div className="mt-8 flex flex-col gap-5">
               {c.blocks
                 .filter((b) => shows(b, book.style))
                 .map((b, j) => (
-                  <BlockView key={j} block={b} />
+                  <div key={j} data-say={`${i}-${j}`} className={cn(saying === `${i}-${j}` && SAYING)}>
+                    <BlockView block={b} />
+                  </div>
                 ))}
             </div>
           </article>
@@ -217,6 +235,7 @@ export function Reader() {
           </Link>
         </section>
       </main>
+      <ListenBar ra={ra} book={book} />
     </div>
   );
 }

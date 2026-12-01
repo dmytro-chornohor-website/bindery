@@ -8,6 +8,7 @@ export type AnalyticsEvent =
   | "draft_resumed"
   | "draft_deleted"
   | "book_details_edited"
+  | "book_listened"
   | "step_completed"
   | "demo_idea_typed"
   | "kind_overridden"

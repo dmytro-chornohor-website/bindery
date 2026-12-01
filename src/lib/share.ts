@@ -33,7 +33,10 @@ export function decodeBook(hash: string): SharedBook | null {
     if (!raw) return null;
     const data = JSON.parse(raw) as SharedBook;
     if (!isBook(data)) return null;
-    if (!["art", "orbit", "bands", "type"].includes(data.layout)) data.layout = data.coverArt ? "art" : "bands";
+    // Only our own cover pictures: a link can't point the cover at some other file.
+    if (data.coverArt && !/^\/images\/art-[a-z]+-\d\.jpg$/.test(data.coverArt)) data.coverArt = undefined;
+    if (!["art", "orbit", "bands", "type"].includes(data.layout) || (data.layout === "art" && !data.coverArt))
+      data.layout = data.coverArt ? "art" : "bands";
     data.chapters = data.chapters.map((c) => ({ ...c, blocks: c.blocks.filter(isBlock) }));
     return data;
   } catch {

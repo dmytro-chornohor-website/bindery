@@ -23,6 +23,8 @@ export function CoverStep() {
   const c = draft.cover;
   const options = coverOptions(book, c.seed, a.mood);
   const drawn = options.every((o) => o.layout === "art");
+  // A topic of your own: pictures drawn for a mood, not for this book; another mood changes the book's colours.
+  const byMood = options.some((o) => o.mood);
   const coverProps = {
     title: a.title,
     subtitle: a.subtitle,
@@ -71,11 +73,15 @@ export function CoverStep() {
           <div>
             <h1 className="text-h1 font-semibold text-ink">Choose your cover</h1>
             <p className="mt-1 text-body text-ink-2">
-              {drawn
-                ? "Three covers drawn for your book."
-                : c.seed === 0
-                  ? `Three takes on ${MOODS[a.mood].label}.`
-                  : "Three takes in other moods — the one you pick sets the colours of your book."}{" "}
+              {byMood
+                ? c.seed === 0
+                  ? `Three covers drawn for the ${MOODS[a.mood].label.toLowerCase()} mood.`
+                  : "Three covers from other moods — the one you pick sets the colours of your book."
+                : drawn
+                  ? "Three covers drawn for your book."
+                  : c.seed === 0
+                    ? `Three takes on ${MOODS[a.mood].label}.`
+                    : "Three takes in other moods — the one you pick sets the colours of your book."}{" "}
               Pick one, or describe what you want in the chat.
             </p>
           </div>
@@ -89,9 +95,11 @@ export function CoverStep() {
                 d.coverChat.push({
                   id: uid(),
                   from: "ai",
-                  text: drawn
-                    ? "Here are three new pictures for your cover."
-                    : "Here are the same three designs in other moods. Pick one and its colours become your book's.",
+                  text: byMood
+                    ? "Here are three pictures from other moods. Pick one and its colours become your book's."
+                    : drawn
+                      ? "Here are three new pictures for your cover."
+                      : "Here are the same three designs in other moods. Pick one and its colours become your book's.",
                 });
               })
             }
@@ -166,13 +174,7 @@ export function CoverStep() {
                       {drawn ? `Picture ${i + 1}` : LAYOUT_NAMES[layout].name}
                     </span>
                     <span className={cn("block text-body-s", on ? "text-ink-success" : "text-ink-3")}>
-                      {on
-                        ? "Selected"
-                        : drawn
-                          ? "Illustrated"
-                          : mood && mood !== a.mood
-                            ? MOODS[mood].label
-                            : LAYOUT_NAMES[layout].hint}
+                      {on ? "Selected" : mood ? MOODS[mood].label : drawn ? "Illustrated" : LAYOUT_NAMES[layout].hint}
                     </span>
                   </span>
                 </button>

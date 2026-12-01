@@ -649,8 +649,8 @@ export function BookStep() {
                     kicker={kickerOf(draft)}
                     author={a.author}
                     mood={a.mood}
-                    art={coverPick(book, draft.cover).art}
-                    layout={coverPick(book, draft.cover).layout}
+                    art={coverPick(book, draft.cover, draft.answers.mood).art}
+                    layout={coverPick(book, draft.cover, draft.answers.mood).layout}
                     brightness={draft.cover.brightness}
                     titleScale={draft.cover.titleScale}
                     seed={draft.cover.seed}

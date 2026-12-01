@@ -87,8 +87,8 @@ export function StartActions() {
                   kicker={kickerOf(draft)}
                   author={draft.answers.author}
                   mood={draft.answers.mood}
-                  art={coverPick(getBook(draft.baseId), draft.cover).art}
-                  layout={coverPick(getBook(draft.baseId), draft.cover).layout}
+                  art={coverPick(getBook(draft.baseId), draft.cover, draft.answers.mood).art}
+                  layout={coverPick(getBook(draft.baseId), draft.cover, draft.answers.mood).layout}
                   sizes="40px"
                 />
                 <div className="min-w-0">

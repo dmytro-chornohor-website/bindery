@@ -22,7 +22,7 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 
 - **Speed from decision to working screen.** A direction I chose in the morning was a tested, working screen the same day: the home page, the large-screen scaling and the studio fixes each took hours, not days.
 - **Breadth I couldn't cover alone.** Accessibility checks (axe), 36 browser tests, a PDF generator, a share link that carries the whole book with no server.
-- **Assets.** 15 cover illustrations, 10 chapter illustrations and 4 portraits generated in one consistent style, sized and checked for stray text.
+- **Assets.** 33 cover illustrations (15 for the examples, 18 by mood for any topic), 10 chapter illustrations and 4 portraits generated in one consistent style, sized and checked for stray text.
 
 ## Where AI got it wrong, and how we caught it
 
@@ -39,7 +39,7 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 
 ## What is simulated, honestly
 
-- There is no AI model and no backend. Four example books are written in full; for a custom topic the person's own words go into the title, cover, chapter titles and their own story, while chapter text comes from the closest template.
+- There is no AI model and no backend. Four example books are written in full; for a custom topic the person's own words go into the title, cover, chapter titles and their own story, while chapter text comes from the closest template; its covers are drawn per mood, not per topic.
 - "Dinner in Twenty" is the fully illustrated guided path (chapter art, six covers, a long version). The other examples have drawn covers but no chapter art.
 - Dictation is the browser's real speech recognition where available; where it isn't, or the microphone is blocked, a clearly labelled demo dictation plays.
 

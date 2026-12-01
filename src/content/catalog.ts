@@ -108,6 +108,24 @@ export const ART_TONE: Record<string, "light" | "dark"> = {
   "/images/art-kite-1.jpg": "light",
   "/images/art-kite-2.jpg": "light",
   "/images/art-kite-3.jpg": "light",
+  "/images/art-warm-1.jpg": "dark",
+  "/images/art-warm-2.jpg": "dark",
+  "/images/art-warm-3.jpg": "dark",
+  "/images/art-fresh-1.jpg": "dark",
+  "/images/art-fresh-2.jpg": "dark",
+  "/images/art-fresh-3.jpg": "dark",
+  "/images/art-bold-1.jpg": "dark",
+  "/images/art-bold-2.jpg": "light",
+  "/images/art-bold-3.jpg": "dark",
+  "/images/art-calm-1.jpg": "dark",
+  "/images/art-calm-2.jpg": "dark",
+  "/images/art-calm-3.jpg": "dark",
+  "/images/art-playful-1.jpg": "light",
+  "/images/art-playful-2.jpg": "dark",
+  "/images/art-playful-3.jpg": "dark",
+  "/images/art-dark-1.jpg": "light",
+  "/images/art-dark-2.jpg": "light",
+  "/images/art-dark-3.jpg": "light",
 };
 
 /** Every illustrated cover drawn for an example book; the first is the book's own. */
@@ -123,6 +141,16 @@ export const COVER_ARTS: Record<string, string[]> = {
   freelance: ["/images/art-freelance-1.jpg", "/images/art-freelance-2.jpg", "/images/art-freelance-3.jpg"],
   lighthouse: ["/images/art-lighthouse-1.jpg", "/images/art-lighthouse-2.jpg", "/images/art-lighthouse-3.jpg"],
   kite: ["/images/art-kite-1.jpg", "/images/art-kite-2.jpg", "/images/art-kite-3.jpg"],
+};
+
+/** Drawn covers for a topic of your own: three per mood, with no subject in them, so they suit any book. */
+export const MOOD_ARTS: Record<MoodId, string[]> = {
+  warm: ["/images/art-warm-1.jpg", "/images/art-warm-2.jpg", "/images/art-warm-3.jpg"],
+  fresh: ["/images/art-fresh-1.jpg", "/images/art-fresh-2.jpg", "/images/art-fresh-3.jpg"],
+  bold: ["/images/art-bold-1.jpg", "/images/art-bold-2.jpg", "/images/art-bold-3.jpg"],
+  calm: ["/images/art-calm-1.jpg", "/images/art-calm-2.jpg", "/images/art-calm-3.jpg"],
+  playful: ["/images/art-playful-1.jpg", "/images/art-playful-2.jpg", "/images/art-playful-3.jpg"],
+  dark: ["/images/art-dark-1.jpg", "/images/art-dark-2.jpg", "/images/art-dark-3.jpg"],
 };
 
 export const SAMPLE_COVERS = [

@@ -3,7 +3,8 @@
 import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Cover, coverLayouts } from "@/components/book/cover";
+import { Cover } from "@/components/book/cover";
+import { coverOptions } from "@/lib/covers";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -164,6 +165,8 @@ export function OutlineStep() {
   const [pasted, setPasted] = useState("");
   const a = draft.answers;
   const book = getBook(draft.baseId);
+  // The cover the book will start with, so the summary card already looks like the book.
+  const preview = coverOptions(book, 0, a.mood)[0];
   const tooFew = draft.outline.length < 3;
   const pages = draft.outline.map((ch, i) =>
     chapterPages(chapterBlocks(book, ch, i, a, draft.outline), draft.style, !!chapterImage(book, ch)),
@@ -222,8 +225,8 @@ export function OutlineStep() {
             kicker={kickerOf(draft)}
             author={a.author}
             mood={a.mood}
-            layout={coverLayouts(!!book.coverArt)[0]}
-            art={book.coverArt}
+            layout={preview.layout}
+            art={preview.art}
             sizes="56px"
           />
           <div className="min-w-0">

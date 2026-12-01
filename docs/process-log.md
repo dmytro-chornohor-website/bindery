@@ -576,3 +576,17 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - An animation that moves the main button is a usability cost, not just a visual choice. Automated clicks wait for stillness, so this kind of problem needs a person, or a measurement.
+
+### Drawn covers for any topic, and Listen
+
+**My decisions**
+- Two things to raise the score: drawn covers for a topic of your own, so a reviewer typing their own idea doesn't get circles and stripes; and a way to listen to the finished book. I allowed spending Figma credits on the pictures.
+
+**What Claude did**
+- 18 cover illustrations, three per mood, in the same gouache style as the example covers. None shows a subject, so they suit any topic: a kitchen table at golden hour, seedlings on a window sill, a summit flag, a misty lake, kites over a hill, a lantern in a night forest. A topic of your own now opens with the three pictures for its mood; "3 new covers" brings pictures from other moods, and the one you pick sets the book's colours.
+- The title colour on each picture comes from measuring the brightness of its top third, where the title sits; the two mid-tone pictures were checked on screen.
+- Listen on the reader page: the browser's own voice reads the book from the chapter on screen, highlights the paragraph, and keeps it in view; a small player gives pause, next chapter, speed and stop. Text is spoken a few sentences at a time, because Chrome stops long phrases after about 15 seconds. Hidden where the browser can't speak.
+- Hardened the share link on the way: a link can only point the cover at our own pictures.
+
+**Learned**
+- Cancelling speech in Chrome fires the "phrase ended" event, which would jump one paragraph ahead after every pause or skip. Each reading run has its own id, and a test with a stand-in voice that behaves like Chrome checks it.
