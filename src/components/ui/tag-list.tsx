@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { Icon } from "./icon";
 
 /** Editable list of short tags (Must include / Leave out). Same-hue stroke + icon per the tint rule. */

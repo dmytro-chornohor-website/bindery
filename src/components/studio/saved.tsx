@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { Icon } from "@/components/ui/icon";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 
 /** Only appears once something was entered (v3 change #5). The tick re-animates on each save. */
 export function SavedIndicator({ savedAt, visible }: { savedAt: number; visible: boolean }) {

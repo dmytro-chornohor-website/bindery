@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { Icon } from "./icon";
 
 /** Sound bars that move while listening (decorative, frozen under reduced motion via CSS). */

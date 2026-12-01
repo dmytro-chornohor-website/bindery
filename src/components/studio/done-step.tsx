@@ -13,7 +13,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { bookStats, toShared } from "@/lib/export";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { shareUrl } from "@/lib/share";
 import { getBook } from "@/lib/sim";
 import { kickerOf, useDraft, useEdit, useStore } from "@/lib/store";

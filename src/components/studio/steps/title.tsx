@@ -7,7 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { shrinkImage, shrinkSignature } from "@/lib/images";
-import { DUR, EASE_OUT, SPRING } from "@/lib/motion";
+import { DUR, EASE_OUT, SPRING } from "@/design/motion";
 import { getBook, titleOptions } from "@/lib/sim";
 import { useDraft, useEdit } from "@/lib/store";
 import { useStepNav } from "../nav";

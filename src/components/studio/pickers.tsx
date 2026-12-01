@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { MOODS, MOODS_BY_KIND } from "@/content/catalog";
 import { cn } from "@/lib/cn";
-import { SPRING } from "@/lib/motion";
+import { SPRING } from "@/design/motion";
 import type { BookKind, MoodId } from "@/lib/types";
 
 /** Mood as pictures, not colour swatches (v3 change #7). The selection ring slides between cards. */

@@ -1,4 +1,4 @@
-import type { IconName } from "@/components/ui/icon-paths";
+import type { IconName } from "@/design/icons";
 
 export type BookKind = "guide" | "story";
 export type MoodId = "warm" | "fresh" | "bold" | "calm" | "playful" | "dark";

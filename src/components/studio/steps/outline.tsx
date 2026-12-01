@@ -13,7 +13,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { COVER_ARTS } from "@/content/catalog";
 import {
   alternativeOutline,

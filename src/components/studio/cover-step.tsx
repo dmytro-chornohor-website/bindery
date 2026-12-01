@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT, SPRING } from "@/lib/motion";
+import { DUR, EASE_OUT, SPRING } from "@/design/motion";
 import { applyCoverEdit, getBook } from "@/lib/sim";
 import { kickerOf, uid, useDraft, useEdit } from "@/lib/store";
 import { ChatPanel } from "./chat-panel";

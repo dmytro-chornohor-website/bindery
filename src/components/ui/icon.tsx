@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { ICON_PATHS, type IconName } from "./icon-paths";
+import { ICON_PATHS, type IconName } from "@/design/icons";
 
 export type { IconName };
 

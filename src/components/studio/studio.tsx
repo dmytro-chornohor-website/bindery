@@ -8,7 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { LogoMark } from "@/components/ui/logo";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { INTERVIEW_STEPS, useDraft, useEdit, useHydrateStore, useStore, type Draft } from "@/lib/store";
 import { BookStep, bookProgress } from "./book-step";
 import { CoverStep } from "./cover-step";

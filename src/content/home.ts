@@ -1,5 +1,5 @@
 import type { CoverLayout } from "@/components/book/cover";
-import type { IconName } from "@/components/ui/icon-paths";
+import type { IconName } from "@/design/icons";
 import { EXAMPLE_BOOKS } from "@/content/books";
 import { COVER_ARTS } from "@/content/catalog";
 import type { BookKind, MoodId } from "@/lib/types";

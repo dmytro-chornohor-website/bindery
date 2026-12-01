@@ -9,7 +9,7 @@ import { MicButton } from "@/components/ui/mic-button";
 import { TagList } from "@/components/ui/tag-list";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { useDraft, useEdit } from "@/lib/store";
 import { formatTime, useSpeech } from "@/lib/use-speech";
 import { useStepNav } from "../nav";

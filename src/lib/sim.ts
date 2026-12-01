@@ -5,7 +5,7 @@
  */
 import { EXAMPLE_BOOKS, TEMPLATES } from "@/content/books";
 import { MOODS_BY_KIND } from "@/content/catalog";
-import type { IconName } from "@/components/ui/icon-paths";
+import type { IconName } from "@/design/icons";
 import type { Block, BookKind, BookStyle, LengthId, MoodId, ReaderAge, SourceBook, TitleOption } from "./types";
 
 export interface Answers {

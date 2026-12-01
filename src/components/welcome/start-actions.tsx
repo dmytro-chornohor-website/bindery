@@ -10,7 +10,7 @@ import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { Dialog } from "@/components/ui/dialog";
 import { track } from "@/lib/analytics";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { getBook } from "@/lib/sim";
 import { kickerOf, useHydrateStore, useStore, type Draft } from "@/lib/store";
 

@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import type { Block, BookStyle } from "@/lib/types";
 
 interface ChapterViewProps {

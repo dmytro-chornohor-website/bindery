@@ -10,7 +10,7 @@ import { Icon } from "@/components/ui/icon";
 import { LogoMark } from "@/components/ui/logo";
 import { track } from "@/lib/analytics";
 import { exampleShared } from "@/lib/export";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { cn } from "@/lib/cn";
 import { decodeBook, type SharedBook } from "@/lib/share";
 import { ListenBar, ListenButton, useReadAloud } from "./read-aloud";

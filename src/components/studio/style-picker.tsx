@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { SPRING } from "@/lib/motion";
+import { SPRING } from "@/design/motion";
 import type { BookStyle } from "@/lib/types";
 
 export const STYLES: { id: BookStyle; label: string; hint: string }[] = [

@@ -16,7 +16,7 @@ import { Icon } from "@/components/ui/icon";
 import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT, SPRING } from "@/lib/motion";
+import { DUR, EASE_OUT, SPRING } from "@/design/motion";
 import { applyEdit, ASK_STORY, chapterImage, getBook, type OutlineChapter } from "@/lib/sim";
 import { kickerOf, uid, useDraft, useEdit, useOnline, useStore, type Draft } from "@/lib/store";
 import type { Block, BookStyle } from "@/lib/types";

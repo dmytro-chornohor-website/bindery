@@ -9,7 +9,7 @@ import { LogoMark } from "@/components/ui/logo";
 import { MicButton } from "@/components/ui/mic-button";
 import type { IconName } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import type { ChatMessage } from "@/lib/store";
 import { formatTime, useSpeech } from "@/lib/use-speech";
 

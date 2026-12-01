@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
-import { SPRING } from "@/lib/motion";
+import { SPRING } from "@/design/motion";
 
 export interface StepDef {
   id: string;

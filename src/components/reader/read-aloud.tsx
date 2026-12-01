@@ -6,7 +6,7 @@ import { shows } from "@/components/book/chapter-view";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { track } from "@/lib/analytics";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import type { SharedBook } from "@/lib/share";
 import type { Block } from "@/lib/types";
 

@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { EXAMPLE_CHIPS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { Button } from "@/components/ui/button";
 import { detectKind, isVague } from "@/lib/sim";
 import { useDraft, useEdit } from "@/lib/store";

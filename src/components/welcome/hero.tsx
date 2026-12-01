@@ -6,7 +6,7 @@ import { Cover } from "@/components/book/cover";
 import { Icon } from "@/components/ui/icon";
 import type { HomeCover } from "@/content/home";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { useMediaQuery } from "@/lib/use-media";
 import { PIN, wrap } from "./layout";
 import { StartActions } from "./start-actions";

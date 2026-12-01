@@ -1,4 +1,4 @@
-import type { IconName } from "@/components/ui/icon-paths";
+import type { IconName } from "@/design/icons";
 import type { BookKind, MoodId, ReaderAge } from "@/lib/types";
 
 export interface Mood {
