@@ -65,16 +65,14 @@ test("a blocked microphone explains how to allow it and offers the demo", async 
   await expect(page.getByText(/Demo dictation/)).toBeVisible();
 });
 
-test("the first steps are a card stack: next steps peek from behind, the leaving card can't be pressed", async ({ page }) => {
+test("one press of Continue moves one step, with animations on (it used to take two)", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/create");
   await page.getByRole("button", { name: "Quick family dinners" }).click();
-  await expect(page.getByText("Details", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Your touch", { exact: true }).first()).toBeVisible();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  // Mid-animation the old card is still on screen, but only the new card's button is reachable.
-  await expect(page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "Who is this book for?" })).toBeVisible();
+  for (const heading of ["Who is this book for?", "Make it yours", "Pick a title", "Check your chapters"]) {
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible({ timeout: 2000 });
+  }
 });
 
 const canvasCount = (page: import("@playwright/test").Page) => page.evaluate(() => document.querySelectorAll("canvas").length);

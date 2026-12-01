@@ -564,3 +564,15 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - People with no reason to write a book still got through it, which is the brief's "effortless for beginners" in practice. The barrier I hadn't planned for was the language, not the flow.
+
+### Card stack removed
+
+**My decisions**
+- Take the card-stack animation out of the first interview steps and go back to the plain step change. In use it felt like decoration, and Continue sometimes needed a second press.
+
+**What Claude did**
+- Restored the earlier fade between steps and deleted the stack component.
+- Looked for the double press. The step logic advances on one press, and a test confirms it. Measured the Continue button after a press: with the stack it kept moving for about 0.55 s and slid down as the new card rose; without it, it settles in about 0.35 s. Test robots wait for a still button, so they never saw the problem, while a person clicking right away can miss a moving one.
+
+**Learned**
+- An animation that moves the main button is a usability cost, not just a visual choice. Automated clicks wait for stillness, so this kind of problem needs a person, or a measurement.

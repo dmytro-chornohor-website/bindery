@@ -35,7 +35,7 @@ There is no AI model behind the prototype, by design — the brief asks for a si
 - **English only.** The usability participants needed a translation; the interface in the user's language is the first thing to build after launch.
 - **No EPUB.** PDF and a share link; the Kindle panel explains what stores need.
 - **Research:** desk research and five usability sessions; no interviews and no hands-on competitor testing.
-- **Figma** holds the design up to v3; the coded prototype went further (home page, card-stack interview, a few contrast fixes) and Figma has not been updated to match.
+- **Figma** holds the design up to v3; the coded prototype went further (home page, interview polish, a few contrast fixes) and Figma has not been updated to match.
 
 ## Product decisions worth knowing
 

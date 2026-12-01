@@ -2,7 +2,7 @@
 
 > **Design-stage draft.** Kept to show how the product evolved. The final product is the live prototype, described in the [README](../README.md); where this page disagrees with it, the README and the code win.
 
-Figma page "04 Screens". Desktop 1440 × 900. Built from design-system components, variables and text styles. v2 followed the owner's critique of v1 (monotone and colourless); **v3** (below) is the last Figma version, and the coded prototype went further (new home page, card-stack interview). v1 is on the "Archive" page and in `docs/screens/v1/`.
+Figma page "04 Screens". Desktop 1440 × 900. Built from design-system components, variables and text styles. v2 followed the owner's critique of v1 (monotone and colourless); **v3** (below) is the last Figma version, and the coded prototype went further (new home page, interview polish). v1 is on the "Archive" page and in `docs/screens/v1/`.
 
 | # | Screen | Figma node | Local export |
 |---|---|---|---|

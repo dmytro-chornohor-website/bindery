@@ -23,7 +23,6 @@ import { DetailsStep } from "./steps/details";
 import { IdeaStep } from "./steps/idea";
 import { OutlineStep } from "./steps/outline";
 import { EditDetailsDialog } from "./edit-details";
-import { STACK_STEPS, StepStack } from "./step-stack";
 import { TitleStep } from "./steps/title";
 import { TouchStep } from "./steps/touch";
 import { Writer } from "./writer";
@@ -211,9 +210,7 @@ export function Studio() {
     });
   };
 
-  // The first four steps share one stack that animates between them; other views fade.
-  const inStack = draft.phase === "interview" && STACK_STEPS.includes(draft.step);
-  const viewKey = inStack ? "stack" : draft.phase === "interview" ? draft.step : draft.phase;
+  const viewKey = draft.phase === "interview" ? draft.step : draft.phase;
 
   return (
     <div className="min-h-dvh lg:pl-[5.5rem]">
@@ -256,14 +253,10 @@ export function Studio() {
             exit={{ opacity: 0, x: dir * -16 }}
             transition={{ duration: DUR.base, ease: EASE_OUT }}
           >
-            {inStack && (
-              <StepStack step={draft.step}>
-                {draft.step === "idea" && <IdeaStep />}
-                {draft.step === "details" && <DetailsStep />}
-                {draft.step === "touch" && <TouchStep />}
-                {draft.step === "title" && <TitleStep />}
-              </StepStack>
-            )}
+            {draft.phase === "interview" && draft.step === "idea" && <IdeaStep />}
+            {draft.phase === "interview" && draft.step === "details" && <DetailsStep />}
+            {draft.phase === "interview" && draft.step === "touch" && <TouchStep />}
+            {draft.phase === "interview" && draft.step === "title" && <TitleStep />}
             {draft.phase === "interview" && draft.step === "outline" && <OutlineStep />}
             {draft.phase === "cover" && <CoverStep />}
             {draft.phase === "book" && <BookStep />}
