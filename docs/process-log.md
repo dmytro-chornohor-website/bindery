@@ -474,3 +474,19 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - One green run proves little for timing-sensitive behaviour; repeat it before deleting a safeguard.
+
+### Studio walkthrough: three phases
+
+**My decisions**
+- Walked through the studio and listed what was wrong: cropped faces in the step art, error-looking orange focus, a stray tip, a Mac-only ⌘↵ hint, no progress near the button, an unreadable mic icon, an unexplained "Leave out", titles that could overflow the cover, no pages per chapter, Rich and Classic looking the same, no pictures in the book, a share link invisible until clicked, chat text spilling out, dictation that should work as a demo.
+- Asked for whatever is typed to become "Dinner in 20 minutes…". Claude pushed back (reviewers would think the field was broken; it breaks paste and screen readers) and I chose a ghost hint plus "Type it for me" instead.
+- Mood stays visual; length changes the chapters and the honest page count. All three phases first, then deploy.
+
+**What Claude did**
+- Phase 1: focal points for every step illustration; blue focus; tip moved by the button; five-step progress by Continue on every step; "Type it for me"; a redrawn, fully opaque mic icon; hints and limits (title 60, name 40, chapter titles 80) with smaller cover type for long titles; per-chapter and total pages computed from the text the book will really get; numbered preview when pasting an outline; chat text wraps; the share link shown as text (a truncated read-only input can stay blank in Safari).
+- Phase 2: illustrations for every dinner chapter (hero in Rich, vignette in Classic, none in Plain) in the studio, reader and PDF; the cover step offers three drawn covers and "3 new covers" moves to the next three; two long-only chapters so Long is really longer (21 / 28 / 34 pages).
+- Phase 3: dictation works for real where the browser can, explains how to allow a blocked mic, and plays a demo dictation otherwise — with a visible Stop; the chapter and cover chats dictate the same way; Edit text now edits every piece of text (headings, lists, tips, quotes).
+
+**Corrections**
+- Real page counts showed Medium and Long were identical — labels now show what each length produces instead of "~60" and "~200".
+- The mic button's hidden label didn't match its visible word — fixed (label in name).

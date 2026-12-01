@@ -165,6 +165,7 @@ export function CoverStep() {
         <p className="mt-1 text-body-s text-ink-2">Type or talk — “brighter”, “darker”, “bigger title”.</p>
         <ChatPanel
           label="Cover chat"
+          demoVoice="Make it a little brighter, and the title bigger."
           className="mt-4 flex-1"
           messages={draft.coverChat}
           onSend={reply}

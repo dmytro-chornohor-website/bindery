@@ -29,10 +29,14 @@ export function TouchStep() {
     edit((d) => {
       d.answers.touch = v;
     });
-  const speech = useSpeech((phrase) =>
-    edit((d) => {
-      d.answers.touch = join(d.answers.touch, phrase);
-    }),
+  const speech = useSpeech(
+    (phrase) =>
+      edit((d) => {
+        d.answers.touch = join(d.answers.touch, phrase);
+      }),
+    a.kind === "guide"
+      ? "Every Sunday my grandma made a huge pot of lentil soup and froze it in jars. On busy weeknights we thawed one, added a handful of pasta, and dinner was ready in fifteen minutes."
+      : "My grandfather kept a lamp in the window every night, even after the boats stopped coming. He said someone out there might still be finding their way home.",
   );
 
   useEffect(() => {
@@ -87,7 +91,7 @@ export function TouchStep() {
                 role="status"
               >
                 <span className="size-2 rounded-full bg-accent motion-safe:animate-pulse" aria-hidden />
-                Listening · {formatTime(speech.seconds)}
+                {speech.demo ? "Demo dictation" : "Listening"} · {formatTime(speech.seconds)}
               </motion.span>
             ) : (
               <motion.label
@@ -149,14 +153,23 @@ export function TouchStep() {
             className="mt-2 text-body-s text-ink-danger"
           >
             {speech.error}
+            {speech.canDemo && (
+              <button
+                type="button"
+                onClick={speech.startDemo}
+                className="ml-2 font-medium text-ink-sky underline-offset-4 hover:underline"
+              >
+                Show a demo instead
+              </button>
+            )}
           </motion.p>
         )}
       </AnimatePresence>
       <p className="mt-2 flex items-start gap-1.5 text-caption text-ink-3">
         <Icon name="info-circle" size={14} className="mt-px text-icon-2" />
-        {speech.supported
+        {speech.live
           ? "Speech becomes text in your browser (Chrome uses Google for this). Nothing is recorded or stored as audio."
-          : "Voice typing works in Chrome, Edge and Safari. Here you can type your story."}
+          : "This browser can't do voice typing, so Dictate plays a short demo of how it works. Chrome, Edge and Safari do the real thing."}
       </p>
 
       <div className="mt-8 flex flex-col gap-6">

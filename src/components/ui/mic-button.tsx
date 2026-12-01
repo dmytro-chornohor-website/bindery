@@ -36,8 +36,8 @@ export function MicButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-pressed={listening}
-      aria-label={listening ? "Stop voice typing" : "Start voice typing"}
+      // The name matches the visible word (WCAG "label in name"); icon-only chat buttons say the same.
+      aria-label={listening ? "Stop" : "Dictate"}
       className={cn(
         "relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden rounded-full text-label-s font-medium",
         "transition-[background-color,color,width] duration-[var(--dur-base)] ease-[var(--ease-out)] active:scale-[0.97]",
@@ -58,7 +58,7 @@ export function MicButton({
             className="flex items-center gap-2"
           >
             <Wave />
-            <span>Listening…</span>
+            <span>Stop</span>
           </motion.span>
         ) : (
           !compact && (

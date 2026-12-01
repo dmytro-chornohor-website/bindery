@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+import { cont, toBook } from "./helpers";
+
+test("without browser voice typing, Dictate plays a demo dictation that Stop keeps", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    delete w.SpeechRecognition;
+    delete w.webkitSpeechRecognition;
+  });
+  await page.goto("/create");
+  await page.getByRole("button", { name: "Quick family dinners" }).click();
+  await cont(page); // idea
+  await cont(page); // details
+  await expect(page.getByText("Dictate plays a short demo")).toBeVisible();
+  await page.getByRole("button", { name: "Dictate" }).click();
+  await expect(page.getByText(/Demo dictation/)).toBeVisible();
+  await expect(page.locator("#touch")).toHaveValue(/Every Sunday my grandma/, { timeout: 10_000 });
+  await page.getByRole("button", { name: "Stop" }).click();
+  const kept = await page.locator("#touch").inputValue();
+  await page.waitForTimeout(800);
+  expect(await page.locator("#touch").inputValue()).toBe(kept);
+});
+
+test("Edit text lets you change headings, not only paragraphs", async ({ page }) => {
+  await toBook(page);
+  await page.getByRole("button", { name: "Demo" }).click();
+  await page.getByRole("button", { name: /Skip wait/ }).click();
+  await page.getByRole("button", { name: "Demo" }).click();
+  await page.getByRole("button", { name: "Edit text" }).click();
+  const heading = page.getByRole("textbox", { name: /^Heading/ }).first();
+  await heading.fill("Where the minutes really go");
+  await page.getByRole("button", { name: "Save text" }).click();
+  await expect(page.getByRole("heading", { name: "Where the minutes really go" })).toBeVisible();
+});
+
+test("a blocked microphone explains how to allow it and offers the demo", async ({ page }) => {
+  await page.addInitScript(() => {
+    class Blocked {
+      onerror: ((e: { error: string }) => void) | null = null;
+      onend: (() => void) | null = null;
+      onresult = null;
+      lang = "";
+      continuous = false;
+      interimResults = false;
+      start() {
+        setTimeout(() => {
+          this.onerror?.({ error: "not-allowed" });
+          this.onend?.();
+        }, 50);
+      }
+      stop() {}
+      abort() {}
+    }
+    (window as unknown as Record<string, unknown>).webkitSpeechRecognition = Blocked;
+  });
+  await page.goto("/create");
+  await page.getByRole("button", { name: "Quick family dinners" }).click();
+  await cont(page);
+  await cont(page);
+  await page.getByRole("button", { name: "Dictate" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "microphone is blocked" })).toBeVisible();
+  await page.getByRole("button", { name: "Show a demo instead" }).click();
+  await expect(page.getByText(/Demo dictation/)).toBeVisible();
+});

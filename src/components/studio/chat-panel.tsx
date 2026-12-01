@@ -19,6 +19,8 @@ export interface QuickReply {
 }
 
 interface ChatPanelProps {
+  /** What a simulated dictation "says" when the browser has no voice typing (prototype demo). */
+  demoVoice?: string;
   messages: ChatMessage[];
   onSend: (text: string, meta: string) => void;
   quickReplies: QuickReply[];
@@ -44,12 +46,13 @@ export function ChatPanel({
   footer,
   className,
   label,
+  demoVoice,
 }: ChatPanelProps) {
   const [text, setText] = useState("");
   /** True once this message was (partly) dictated — its meta then shows "Voice · 0:06". */
   const [voiceUsed, setVoiceUsed] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  const speech = useSpeech((phrase) => setText((t) => (t.trim() ? `${t.trim()} ${phrase}` : phrase)));
+  const speech = useSpeech((phrase) => setText((t) => (t.trim() ? `${t.trim()} ${phrase}` : phrase)), demoVoice);
 
   useEffect(() => {
     const el = listRef.current;
@@ -199,6 +202,15 @@ export function ChatPanel({
       {speech.error && (
         <p role="alert" className="mt-2 text-caption text-ink-danger">
           {speech.error}
+          {speech.canDemo && (
+            <button
+              type="button"
+              onClick={speech.startDemo}
+              className="ml-2 font-medium text-ink-sky underline-offset-4 hover:underline"
+            >
+              Show a demo instead
+            </button>
+          )}
         </p>
       )}
       {footer}
