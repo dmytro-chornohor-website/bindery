@@ -218,6 +218,10 @@ Common thread *(inference)*: none of these groups wants to "write a book". They 
 
 ---
 
+## Usability tests
+
+After the build, five people who had never seen Bindery went through it (some moderated, some remote). All of them found their way through the flow without difficulty; the main friction was that they didn't speak English, so I translated as they went. Details and takeaway: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).
+
 ## Key insights
 
 1. **The gap is design and writing together.** Template tools (Designrr, Sqribble, Canva) have weak or no long-form AI. AI writers (Squibler, Sudowrite) have no real cover or design layer. A guided flow that does both, coherently, is the differentiator (§1; [designrr.io](https://designrr.io/), [Reedsy on Squibler](https://reedsy.com/studio/resources/squibler-review)).
@@ -231,10 +235,10 @@ Common thread *(inference)*: none of these groups wants to "write a book". They 
 
 **Where research disagrees with our scope decisions** (see `process-log.md`):
 - Length: research suggests starting with short guides; we let the user choose any length, up to a novel. So the waiting experience must scale from about a minute to "come back later", and the flow must handle fiction and non-fiction.
-- Format: research suggests EPUB as a secondary download; we ship PDF only, because first-time users know PDF. Open question: hide EPUB behind a "Publishing on Kindle / Apple Books?" option, or leave it out.
+- Format: research suggests EPUB as a secondary download; we ship PDF first, because first-time users know PDF. A "Publishing on Kindle or Apple Books?" panel explains EPUB and carries KDP's AI-disclosure note; EPUB export itself is not built.
 
 **Known gaps:**
-- No hands-on testing of any tool.
+- No hands-on testing of competitor tools (no accounts were created).
 - G2, Canva and UX Collective blocked direct fetches, so their claims are marked second-hand.
 - No primary data was found on coaches or small businesses specifically.
 - No first-party documentation was found on whether Gamma, v0 or Midjourney stream partial output.

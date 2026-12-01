@@ -1,5 +1,7 @@
 # Product decisions — main scenario, priorities, cuts
 
+> **Design-stage draft.** Kept to show how the product evolved. The final product is the live prototype, described in the [README](../README.md); where this page disagrees with it, the README and the code win.
+
 Decision format: **what** → **why** → Fact / Assumption → how to check.
 Inputs: `brief/assignment.md`, `research.md`, `personas.md`.
 
@@ -20,7 +22,7 @@ Take a first-time author from a rough idea to a finished eBook they are proud to
 
 ## Main scenario (draft, for approach B)
 
-1. **Start** — one line on what the tool does, "Start your book", three example books.
+1. **Start** — one line on what the tool does, "Start your book", four example books.
 2. **What kind of book** — Guide (teach / share expertise) or Story (fiction). Branches the questions.
 3. **Describe** — Guide: topic, who it's for, what the reader should be able to do after. Story: idea, genre, main character. Both: mood / theme. Example chips everywhere.
 4. **Length** — Short / Medium / Long (novel) with page count and estimated time.
@@ -35,7 +37,7 @@ Take a first-time author from a rough idea to a finished eBook they are proud to
 
 *Decision 2026-11-30, mine (closes review finding #2).*
 - Four books are written in full (2 guides, 2 stories), matched to the example chips — picking an example gives a perfect book.
-- With a free topic, the user's words go into everything visible first: title, cover, chapter names and the introduction. Chapter bodies come from the closest pre-written book.
+- With a free topic, the user's words go into everything visible first: title, cover, chapter names and the introduction. Chapter bodies come from a template for the book's kind (guide or story).
 - No API: the brief says content can be simulated. The video states this limitation plainly: "in the prototype chapter text is pre-written; in the product an AI writes it."
 - Rejected: a real AI call through a server function — stronger as a bonus, but needs a key, spending limits and abuse protection, and risks the 3–4 day timeline.
 

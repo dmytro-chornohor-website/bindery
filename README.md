@@ -6,7 +6,7 @@ Built for the Contrast UX *Product Design Builder* home assignment.
 
 - **Live prototype:** https://bindery-flax.vercel.app
 - **Process — how the work used AI:** [`docs/process.md`](docs/process.md) (the short version) · full log in [`docs/process-log.md`](docs/process-log.md)
-- **Usability test plan:** [`docs/usability-test-plan.md`](docs/usability-test-plan.md)
+- **Usability tests:** five people went through the prototype; results and plan in [`docs/usability-test-plan.md`](docs/usability-test-plan.md)
 - **Research:** [`docs/research.md`](docs/research.md) · [`docs/insights-to-decisions.md`](docs/insights-to-decisions.md) · [`docs/product-strategy.md`](docs/product-strategy.md)
 - **Design (Figma):** research boards, flow, design system and all screen versions; exported screens are in [`docs/screens/`](docs/screens/)
 
@@ -17,7 +17,7 @@ Built for the Contrast UX *Product Design Builder* home assignment.
 3. Chapters are written one by one; read any finished chapter right away. In the chapter editor, try **Shorter** or type *“make it simpler and add an example”*: you always get **Before / After** and choose what to keep.
 4. **Finish book** unlocks when every chapter is ready → **Download PDF** or **Copy** the share link.
 
-**Demo controls** (bottom-right, clearly labelled) let reviewers trigger every error state on demand: a failed chapter, going offline, a failed edit, a failed PDF, and **Skip wait**.
+**Demo controls** (the “Demo” button in the bottom corner, clearly labelled) let reviewers trigger every error state on demand: a failed chapter, going offline, a failed edit, a failed PDF, and **Skip wait**.
 
 ## What is real and what is simulated
 
@@ -27,6 +27,15 @@ There is no AI model behind the prototype, by design — the brief asks for a si
 - Any other idea uses a template book written to read naturally for any topic: your topic, readers, goal or main character are filled into the title, chapters and text. Book type (guide or story) is detected from the idea and can be changed with one click.
 - Edits are rule-based (shorter, simpler, more examples, add an illustration, add your story, remove a part, cover brightness and title size). Vague requests get coaching instead of a fake “done”.
 - Everything else is real: autosave, voice typing (the browser's own speech recognition), the PDF (built in the browser), the share link and the reader page.
+
+## Known limitations
+
+- **Your own topic gets template text.** The words you give go into the title, cover, chapter titles, summaries and your own story; the chapter body comes from a guide or story template. Typographic covers in four moods, not drawn ones.
+- **Illustration depth varies.** "Dinner in Twenty" is fully illustrated (chapter art, six covers, a long version); the other examples have drawn covers but no chapter art, and their Long equals Medium.
+- **English only.** The usability participants needed a translation; the interface in the user's language is the first thing to build after launch.
+- **No EPUB.** PDF and a share link; the Kindle panel explains what stores need.
+- **Research:** desk research and five usability sessions; no interviews and no hands-on competitor testing.
+- **Figma** holds the design up to v3; the coded prototype went further (home page, card-stack interview, a few contrast fixes) and Figma has not been updated to match.
 
 ## Product decisions worth knowing
 

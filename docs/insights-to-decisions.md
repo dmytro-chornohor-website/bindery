@@ -6,7 +6,7 @@ Every major design decision, the evidence behind it, and where it lives. "Owner"
 |---|---|---|---|
 | 1 | No verified tool combines AI writing and real design in one guided flow (`research.md` §1) | One flow that writes *and* designs; the book appears as soon as writing starts *(v3: the live panel during the interview was cut for one focused column)* | Studio (all steps), Book |
 | 2 | "Generic" is the #1 complaint about AI eBooks (Trustpilot, Reedsy) | Collect purpose and audience; *Your touch* puts the author's own stories in verbatim as "From the author"; chapter editor | Details, Your touch, Book |
-| 3 | Waits over ~10 s lose attention; specific status beats "Processing…" (Nielsen, NN/g, Apple HIG) | Named steps with counts; book builds visibly; read chapters while the rest is written *(a time estimate is not built yet)* | Book — Writing |
+| 3 | Waits over ~10 s lose attention; specific status beats "Processing…" (Nielsen, NN/g, Apple HIG) | Named steps with counts and seconds left; book builds visibly; read chapters while the rest is written | Book — Writing |
 | 4 | Abstract progress cues go unnoticed (CHI EA 2025) | Progress *is* the content: cover, then contents, then chapters appearing | Cover, Book |
 | 5 | Long AI jobs are gated by a plan the user can edit (ChatGPT deep research, Lovable, Gamma) | Outline check before writing; "Fixing structure now is free" | Outline |
 | 6 | Users "accordion-edit" whole answers; partial editing is better (NN/g) | Changes are scoped to one chapter; quick replies for common asks | Chapter editor |
@@ -25,7 +25,7 @@ Every major design decision, the evidence behind it, and where it lives. "Owner"
 
 ## Research limitations (stated openly)
 
-- **No interviews or usability tests with real users** were possible within the timeline. Evidence comes from desk research (reviews, published studies, platform guidelines) and independent expert reviews (two product-design reviews of the flow and screens).
+- **No interviews** were possible within the timeline. The decisions rest on desk research (reviews, published studies, platform guidelines) and independent expert reviews (two product-design reviews of the flow and screens). After the build, **five usability sessions** checked the flow with real people: [results](usability-test-plan.md#results--december-1-2026).
 - **Competitors were reviewed from public pages and reviews**, not with paid accounts.
 - The owner is a member of the target audience (not a writer) and walked through the design as a first-time user; his critiques are logged in `process-log.md`.
 - What we would do next with real users: a 5-person walkthrough of the prototype against the assumptions in `product-strategy.md`.

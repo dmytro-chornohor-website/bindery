@@ -1,6 +1,15 @@
 # Usability test plan — Bindery
 
-Five short moderated sessions with people who have never seen Bindery. Goal: find where a first-time author gets stuck, confused or unconvinced, and check our riskiest assumptions (`product-strategy.md`, A1–A7) with real behaviour instead of opinion.
+Five short sessions with people who have never seen Bindery. Goal: find where a first-time author gets stuck, confused or unconvinced, and check our riskiest assumptions (`product-strategy.md`, A1–A7) with real behaviour instead of opinion.
+
+## Results — December 1, 2026
+
+- **Five people** took part. Some sessions were moderated (I sat next to them); others were remote: they got the link, went through Bindery on their own and told me about it afterwards.
+- None of them knew the subject or was planning to write a book. All of them found their way through the flow, and none found it hard.
+- **The main friction was language.** The participants didn't speak English, so I translated the interface for them as they went. This means the sessions tested the flow, not the English copy.
+- **Takeaway:** a real product needs the interface, and the books, in the user's own language. It is the first thing I would build after launch (`product-strategy.md`, priorities).
+
+The plan below is what the sessions followed.
 
 ## Who
 
@@ -39,7 +48,7 @@ Read each task exactly as written. After each one, ask the ease question: **"How
 
 | Participant | Task | What happened (facts, quotes) | Severity | Idea for a fix |
 |---|---|---|---|---|
-| P1 | 2 | Read "Type it for me" as an ad; typed their own idea | Low | Make the button read as a helper |
+| P1 | 2 | *(example of the format)* Read "Type it for me" as an ad; typed their own idea | Low | Make the button read as a helper |
 
 **Severity:** *Critical* — could not finish the task. *High* — finished, but with a long stop or a wrong turn. *Low* — friction or a negative comment.
 

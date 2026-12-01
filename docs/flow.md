@@ -1,5 +1,7 @@
 # User flow — approach B: interview + live book (v2)
 
+> **Design-stage draft.** Kept to show how the product evolved. The final product is the live prototype, described in the [README](../README.md); where this page disagrees with it, the README and the code win.
+
 Chosen 2026-11-30 (my decision, from three approaches in `product.md`). v2 applies an independent product-design review (see "Review log" below). One simple path; shortcuts for experienced users; every error has a way forward — no dead ends.
 
 **Layout idea:** a split "studio". Left — one question at a time, always with examples. Right — the book itself (cover, title, contents, then chapters), building live from the first answer.
@@ -69,7 +71,7 @@ Independent review by the `product-designer` agent (fresh context, no access to 
 | # | Finding | Severity | Decision |
 |---|---|---|---|
 | 1 | A share link to browser-only data opens as "not available" for anyone else | Critical | Encode the book in the link |
-| 2 | How simulated text reflects free input is undefined | High | Open — see `product.md` |
+| 2 | How simulated text reflects free input is undefined | High | Closed — see `product-v3.md` and the README |
 | 3 | 7 screens before the book | High | Cut to 5: kind on Start, mood + length inside Details |
 | 4 | "Theme" from the brief isn't named in the UI | Medium | Step label "Theme & mood" |
 | 5 | Cover look chosen in 3 places | Medium | 2 places: mood in Details, variant on Book screen (pre-selected) |

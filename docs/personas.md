@@ -1,6 +1,6 @@
 # Personas and jobs to be done
 
-These are **proto-personas**: archetypes built from desk research (`research.md`) and from my own expectations as a first-time author. They are not based on interviews. Each claim is marked **Fact** (sourced), **Observation** (seen in products) or **Assumption** (to be checked with real users).
+These are **proto-personas**: archetypes built from desk research (`research.md`) and from my own expectations as a first-time author. They are not based on interviews; five usability sessions after the build checked the flow with real people ([results](usability-test-plan.md#results--december-1-2026)). Each claim is marked **Fact** (sourced), **Observation** (seen in products) or **Assumption** (to be checked with real users).
 
 ## Who we design for
 

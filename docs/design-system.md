@@ -4,13 +4,13 @@ Source of truth: Figma page "03 Design system". Built from the owner's reference
 
 ## Colour (variables, Light mode)
 
-Primitives (hidden from pickers): warm neutral scale `neutral/0–900`, one accent `orange/50–700`, status `red`, `green`, `amber`.
+Primitives (hidden from pickers): warm neutral scale `neutral/0–900`, a cool `sky` scale for surfaces, borders and focus, one accent `orange/50–700`, tints (`peach`, `mint`, `lilac`, `butter`), status `red`, `green`, `amber`.
 Semantic tokens alias primitives: `color/bg/*` (canvas, surface, subtle, muted, inverse, accent, accent-subtle, status-subtle), `color/text/*` (primary, secondary, tertiary, disabled, inverse, accent, danger, success, warning), `color/border/*`, `color/icon/*`. Web names: `var(--color-bg-canvas)` etc.
 
 Rules:
 - The interface is calm: neutrals plus black for the main action. Colour lives in the book (covers, chapter openers).
-- Orange is the single accent: progress, focus, small highlights. It is never a background for white text (contrast too low); accent text uses `orange/700`.
-- Text tokens meet WCAG AA on white: tertiary is `neutral/500` (#73736D), not lighter; `neutral/400` is for disabled only.
+- Orange is the single accent: progress and small highlights. Focus rings are sky blue (`border/focus`). It is never a background for white text (contrast too low); accent text uses `orange/700`.
+- Text tokens meet WCAG AA on white: tertiary is `#65655F` (darker than `neutral/500`, so it also passes 4.5:1 on sky tints); `neutral/400` is for disabled only.
 - Light mode only — a desktop creation tool; dark mode is a deliberate cut.
 
 ## Spacing and radius
@@ -53,7 +53,9 @@ Chosen: **Plus Jakarta Sans** (interface) + **Newsreader** (the book). Owner's p
 | Book/Body | Regular | 17/28 | Chapter text (~65 characters per line) |
 | Book/Small | Regular | 14/22 | Notes, captions |
 
-## Components (v1)
+## Components
+
+The first Figma set; the coded components keep these roles with the v2 colours above.
 
 | Component | Variants | Notes |
 |---|---|---|
@@ -75,7 +77,7 @@ Every tinted block (stat tiles, tags, tips, expectation notes, From-the-author n
 | Primary | Black pill, white label, arrow icon | The one main action per view (Continue, Write my book, Download PDF) |
 | Secondary | White pill, 1 px border | Alternatives (Back, Copy link, Keep original, Download EPUB) |
 | Ghost | No fill | Low emphasis (Skip for now, Start a new book) |
-| Tool pill | Sky tint, sky border, sky icon + label | In-context tools (Edit text, Add chapter, Another outline, 3 more ideas, Email / Message / QR code) |
+| Tool pill | Sky tint, sky border, sky icon + label | In-context tools (Edit text, Add chapter, Another outline, 3 more ideas, Copy link, Email) |
 | Icon button | 40 px white circle, 1 px border; Selected = black | Rail, help, menu, chapter navigation, copy |
 
 **Icons inside buttons:** colour from tokens only — `color/icon/primary` on light, `color/icon/inverse` on black; the Bulk back layer at **18 % on light, 30 % on dark** (the library's 40 % made the icons look muddy). The whole Bulk library now binds its fills to `color/icon/primary` (old value `#919EAB`), so a swapped icon never falls back to an off-system grey.

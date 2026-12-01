@@ -494,7 +494,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 ### Published: GitHub and Vercel
 
 **My decisions**
-- Go ahead with a public repository and a Vercel deploy. Keep the git history as it is; remove it from the current files.
+- Go ahead with a public repository and a Vercel deploy. Keep the git history as it is; remove the stakeholder's contact details from the current files.
 
 **What Claude did**
 - Checked the repository for secrets and personal data before the first push; translated the internal notes; created `github.com/dmytro-chornohor-website/bindery` and deployed to Vercel (https://bindery-flax.vercel.app), with every push to `main` deploying automatically.
@@ -549,3 +549,18 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - A reviewer tries their own topic first, not the example. The path with no prepared content has to hold up on its own.
+
+### Usability sessions
+
+**My decisions**
+- Test with five people who had never seen Bindery. Some sessions I moderated in person; others got the link, went through it alone and told me about it afterwards.
+
+**What happened**
+- None of the five knew the subject or was planning to write a book. All of them found their way through the flow, and none found it hard.
+- The friction was language: they didn't speak English, so I translated the interface as they went. The sessions therefore checked the flow, not the English copy.
+
+**What it changed**
+- Interface and books in the user's own language went into the product strategy as the first thing to build after launch, and into the README's known limitations.
+
+**Learned**
+- People with no reason to write a book still got through it, which is the brief's "effortless for beginners" in practice. The barrier I hadn't planned for was the language, not the flow.

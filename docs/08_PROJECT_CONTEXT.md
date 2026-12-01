@@ -10,7 +10,7 @@ Internal working notes kept for the AI assistant and the owner: project facts, r
 - **Stage:** built from scratch.
 - **Stack (approved at gate 0.2, 2026-11-30):** Next.js + TypeScript. Versions taken from current documentation when the scaffold was created.
 - **CMS:** not needed.
-- **Repository:** local `~/Desktop/ebook-builder` (temporary folder, the owner deletes it after submission); GitHub public repository at submission (the brief asks for read access).
+- **Repository:** public on GitHub (the brief asks for read access).
 - **Hosting and deploy:** Vercel (as the brief requires).
 - **Checks:** `npm run check:all` (Prettier, ESLint, TypeScript), `npm run test:unit` (Vitest), `npm run test:e2e` (Playwright + axe).
 
@@ -46,7 +46,7 @@ Internal working notes kept for the AI assistant and the owner: project facts, r
 
 ## Owner's open questions
 
-- Questions for the stakeholder: draft in `docs/questions-for-stakeholder.md`; the owner sends them.
+- Questions for the stakeholder were drafted on day 1 (`docs/questions-for-stakeholder.md`); the decisions later taken are in the log below.
 
 ## Decision log
 
@@ -64,7 +64,7 @@ Internal working notes kept for the AI assistant and the owner: project facts, r
 - 2026-11-30 — flow: approach B, "interview + live book" — owner's choice out of three; details in `docs/flow.md`, Figma 02 Flow & IA (board 6:86).
 - 2026-11-30 — the share link encodes the whole book in the link, no server — owner's decision on a review finding (critical).
 - 2026-11-30 — flow v2: 5 screens before "Write my book", "Writing" and "Review" merged, "Finish" is a confirmation panel, "Theme & mood" in the interface, the rest as the review suggested — the owner approved all of the product-designer agent's changes.
-- 2026-11-30 — simulation without an API: 4 fully written books (2 guides, 2 stories) behind the example chips; with a custom topic the person's words go into the title, cover, chapter titles and introduction, and the chapter text comes from the closest book; named honestly as a limitation in the video — owner's decision.
+- 2026-11-30 — simulation without an API: 4 fully written books (2 guides, 2 stories) behind the example chips; with a custom topic the person's words go into the title, cover, chapter titles and introduction, and the chapter text comes from the closest book (later: from a guide or story template); named honestly as a limitation in the video — owner's decision.
 - 2026-11-30 — name Bindery; the owner rejected the "workshop" concept and the spine motif — the visuals are built directly from his reference (dashboard, Figma 8:257), colour lives in the book — owner's decision. The name is used by several products (including a paid EPUB/PDF tool for writers called "Bindery"); kept for a fictional brief.
 - 2026-11-30 — references: the dashboard shot (Figma 8:257) for spacing rhythm and clarity; Linear for interaction quality; Animate UI as the component base (MIT + Commons Clause, fine inside an application). Recorded in `docs/references.md`.
 - 2026-11-30 — icons: Vuesax/Iconsax Bulk (Figma 17:277) — owner's decision; the free set may be used in a commercial product but not resold.
@@ -84,9 +84,12 @@ Internal working notes kept for the AI assistant and the owner: project facts, r
 - 2026-12-01 — new home page from the owner's reference (the "Daytake" landing page): 3D wall of covers, features, cover strip, the "Change it by just asking" scene, a "Who it's for" block (4 kinds of people → examples) — owner's decisions. No dark theme and no GSAP (Motion is already in the project). The reference's made-up counter replaced with "5–20 minutes".
 - 2026-12-01 — calm mood palette: `c` #5f7f7a → #3f5a56 — 4.5:1 contrast for text on the "Big type" cover (axe). Figma still has the old value — to sync. New tokens: `text-hero`, `text-section`, the `pin` variant.
 - 2026-12-01 — large screens: every size in rem; the root font size grows from the 1440×900 reference up to 1.375× by the smaller of width and height (`html { font-size: clamp(100%, min(1.1111vw, 1.7778vh), 137.5%) }`); wide studio screens up to 96rem, the home sheet up to 100rem — after the owner's feedback (large desktop monitors).
-- 2026-12-01 — home page without the white sheet (content on the animated background, column follows the screen width); Lenis 1.3.29 across the site — owner's decisions.
+- 2026-12-01 — home page without the white sheet (content on the animated background, column follows the screen width); Lenis 1.3.29 across the site — owner's decisions (later limited to the home page, see below).
 - 2026-12-01 — 12 new covers (3 per example, `art-*-N.jpg`), old `cover-*.jpg` removed; home sections at least one screen tall; page scrollbar hidden; Lenis lerp 0.045 — owner's decisions.
 - 2026-12-01 — studio, phases 1–3 (framing, blue focus, progress by the button, "Type it for me", honest page counts, chapter art by style, 3 drawn covers, long-only chapters, demo dictation, full Edit text) — owner's decisions; replacing whatever is typed with the demo idea was swapped for a hint plus "Type it for me" after Claude's objection.
-- 2026-12-01 — deploy postponed by the owner (he reviews locally first); `docs/08_PROJECT_CONTEXT.md` and `CLAUDE.md` translated to English before publishing — owner's decision.
+- 2026-12-01 — `docs/08_PROJECT_CONTEXT.md` and `CLAUDE.md` translated to English before publishing — owner's decision.
 - 2026-12-01 — no QR code on the Done screen: it was never in the final Figma design — owner. Added "Measuring success after launch" to `docs/product-strategy.md` and `docs/usability-test-plan.md` (5 moderated sessions run by the owner) — at the owner's request.
 - 2026-12-01 — published: public repo github.com/dmytro-chornohor-website/bindery, Vercel https://bindery-flax.vercel.app with auto-deploy on push to main; CI green (29/29).
+- 2026-12-01 — four reviews in a hiring reviewer's role; fixed: PDF cover title and embedded fonts, story placement, phone layout, share-link size and validation, tab sync; docs aligned with the product; a topic of your own strengthened (editable title and author, story follow-up, change highlight, seconds left, covers in other moods). Smooth scroll and the hidden scrollbar limited to the home page — owner's decisions.
+- 2026-12-01 — five usability sessions run by the owner (moderated and remote): everyone found their way; participants didn't speak English and needed a translation → localisation is the first post-launch priority (`docs/usability-test-plan.md`).
+- 2026-12-01 — current checks: 43 unit tests, 36 browser tests; CI green.

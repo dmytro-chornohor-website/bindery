@@ -16,6 +16,7 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 | Day 2 · Dec 1 | Straight to code: the full flow from idea to PDF and share link; a responsive pass; a new home page built from my reference; large-screen scaling for large desktop monitors; an animated background; smooth scrolling |
 | Day 2 · Dec 1 | My walkthrough of every studio step → three rounds of fixes: interface, illustrations and content, live interactions (dictation, chat, editing) |
 | Day 2 · Dec 1 | Four reviews in a hiring reviewer's shoes (brief fit, UX, code, QA) → bug fixes, docs made to match the product, and a stronger path for a topic of your own |
+| Day 2 · Dec 1 | Five usability sessions with people new to Bindery: everyone found their way; the main friction was English, so localisation became the first post-launch priority |
 
 ## Where AI made the biggest difference
 
@@ -44,4 +45,4 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 
 ## Quality
 
-TypeScript strict, ESLint and Prettier; 43 unit tests and 36 browser tests (happy path, errors, autosave, accessibility, responsive from 375 to 3440 px, smooth scroll, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Next step with real people: [`usability-test-plan.md`](usability-test-plan.md).
+TypeScript strict, ESLint and Prettier; 43 unit tests and 36 browser tests (happy path, errors, autosave, accessibility, responsive from 375 to 3440 px, smooth scroll, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Usability sessions with five people: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).

@@ -102,7 +102,7 @@ Scored on how directly an item serves the brief's requirements and our problem s
 |---|---|---|---|---|
 | Interview, one question at a time (live book panel cut in v3) | Describe, title, understand, effortless | High | Medium | **Build** |
 | Outline check before writing | Control without starting over | High | Low | **Build** |
-| Visible build (chapter statuses and counts, read while writing; no time estimate yet) | Stay engaged, not a spinner | High | Medium | **Build** |
+| Visible build (chapter statuses, counts and seconds left; read while writing) | Stay engaged, not a spinner | High | Medium | **Build** |
 | Per-chapter editor with before / after | Meaningful adjustment, control | High | Medium | **Build** |
 | Errors: failed chapter, offline, PDF, vague input + demo panel | Recover gracefully | High | Medium | **Build** |
 | Cover system by mood + 3 variants; drawn covers for the example books | Cover feels designed | High | Medium | **Build** (the 100 px thumbnail check was cut) |
@@ -110,6 +110,7 @@ Scored on how directly an item serves the brief's requirements and our problem s
 | *Your touch* + voice | Not generic (research #1 complaint) — innovation | High | Medium | **Build** |
 | Motion and micro-interactions | the stakeholder: "as if it were the final product" | High | Medium | **Build** |
 | EPUB behind "Publishing on Kindle?" | Download (publishers) | Medium | Low | **Cut for the prototype** — the panel says so and carries the KDP note |
+| Interface and books in the user's language | Effortless for anyone (usability sessions: participants needed a translation) | High | High | **Next**, first after launch |
 | Accounts, payments, collaboration | — | Low for the brief | High | **Cut** |
 | Full rich-text editor | Brief: "full editing not needed" | Low | High | **Cut** ("Edit text" for small fixes only) |
 | Whole-book chat | — | Medium | High, hard to simulate | **Cut** |
