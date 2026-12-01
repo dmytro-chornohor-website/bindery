@@ -3,6 +3,7 @@
 import { ShimmeringText } from "@animate-ui/react/primitives/texts/shimmering";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useTimeout } from "@/lib/use-timeout";
 import { ChapterView, BlockView } from "@/components/book/chapter-view";
 import { Cover } from "@/components/book/cover";
 import { coverPick } from "@/lib/covers";
@@ -359,6 +360,7 @@ export function BookStep() {
   const edit = useEdit();
   const online = useOnline();
   const [busy, setBusy] = useState(false);
+  const later = useTimeout();
   // Both reset when another chapter is opened: they belong to one chapter.
   const [editingFor, setEditingFor] = useState<string | null>(null);
   const [compare, setCompare] = useState<{ id: string; v: "after" | "before" } | null>(null);
@@ -403,12 +405,15 @@ export function BookStep() {
       d.chapters[chapter.id].chat.push({ id: uid(), from: "user", text, meta });
     });
     setBusy(true);
-    window.setTimeout(() => {
+    const draftId = draft.id;
+    later(() => {
       setBusy(false);
       const { demo, setDemo } = useStore.getState();
       const source = book.chapters.find((c) => c.id === chapter.sourceId) ?? book.chapters[index % book.chapters.length];
       edit((d) => {
         const s = d.chapters[chapter.id];
+        // The book was replaced or the chapter removed while the reply was "being written".
+        if (!s || d.id !== draftId) return;
         if (demo.failNextEdit) {
           s.chat.push({
             id: uid(),

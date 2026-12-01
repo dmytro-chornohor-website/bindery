@@ -94,3 +94,12 @@ test("autosave: a returning visitor can continue", async ({ page }) => {
   await page.getByRole("button", { name: "Continue your book" }).click();
   await expect(page.getByRole("heading", { name: "Tell me about your story" })).toBeVisible();
 });
+
+test("a damaged saved draft starts a fresh book instead of breaking the page", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem("bindery-draft-v1", JSON.stringify({ state: { draft: { id: 1, phase: "book" } }, version: 1 })),
+  );
+  await page.goto("/create");
+  await expect(page.getByRole("heading", { name: "What's your book about?" })).toBeVisible();
+});

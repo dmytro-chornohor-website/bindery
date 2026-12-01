@@ -50,8 +50,10 @@ export function Writer() {
   useEffect(() => {
     if (!online) return;
     const t = window.setInterval(() => {
-      const { draft, demo, edit, setDemo } = useStore.getState();
-      if (!draft) return;
+      const { draft, demo, edit: commit, setDemo } = useStore.getState();
+      // Only the visible tab writes: two open tabs must not both advance (and save) the same book.
+      if (!draft || document.hidden) return;
+      const edit = (recipe: (d: Draft) => void) => commit(recipe, { touch: false });
       // Writing runs on the Book screen, and keeps going if the user goes back to change the cover.
       const started = draft.outline.some((c) => draft.chapters[c.id] && draft.chapters[c.id].status !== "waiting");
       if (draft.phase !== "book" && !(draft.phase === "cover" && started)) return;

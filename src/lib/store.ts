@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { looksLikeDraft, throttledLocalStorage } from "./draft/persist";
 import type { Block, BookStyle } from "./types";
 import {
   buildOutline,
@@ -82,7 +83,11 @@ interface StoreState {
   hydrated: boolean;
   newDraft: (exampleIdea?: string) => void;
   discard: () => void;
-  edit: (recipe: (d: Draft) => void) => void;
+  /**
+   * Applies a change to a copy of the draft. `touch: false` is for background progress (the writer's ticks):
+   * it isn't the person's work, so it doesn't move "Saved".
+   */
+  edit: (recipe: (d: Draft) => void, opts?: { touch?: boolean }) => void;
   setDemo: (patch: Partial<DemoFlags>) => void;
 }
 
@@ -107,7 +112,7 @@ const EMPTY_ANSWERS: Answers = {
   author: "",
 };
 
-function createDraft(): Draft {
+export function createDraft(): Draft {
   const now = Date.now();
   return {
     id: uid(),
@@ -195,21 +200,28 @@ export const useStore = create<StoreState>()(
         set({ draft: d });
       },
       discard: () => set({ draft: null }),
-      edit: (recipe) => {
+      edit: (recipe, opts) => {
         const current = get().draft;
         if (!current) return;
         const next = structuredClone(current);
         recipe(next);
-        next.savedAt = Date.now();
+        if (opts?.touch !== false) next.savedAt = Date.now();
         set({ draft: next });
       },
       setDemo: (patch) => set({ demo: { ...get().demo, ...patch } }),
     }),
     {
+      // The key's "v1" is the storage format; `version` below counts draft-shape changes inside it.
       name: "bindery-draft-v1",
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => throttledLocalStorage()),
       partialize: (s) => ({ draft: s.draft }),
+      // A saved draft that doesn't have the expected shape is dropped rather than crashing a screen.
+      merge: (persisted, current) => {
+        const draft = (persisted as { draft?: unknown } | undefined)?.draft;
+        return { ...current, draft: looksLikeDraft(draft) ? (draft as Draft) : null };
+      },
+      migrate: (persisted) => persisted as { draft: Draft | null },
       skipHydration: true,
       onRehydrateStorage: () => () => useStore.setState({ hydrated: true }),
     },

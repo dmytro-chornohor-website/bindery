@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { useTimeout } from "@/lib/use-timeout";
 import { Cover, LAYOUT_NAMES } from "@/components/book/cover";
 import { coverOptions } from "@/lib/covers";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ export function CoverStep() {
   const draft = useDraft()!;
   const edit = useEdit();
   const [busy, setBusy] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
+  const later = useTimeout();
   const a = draft.answers;
   const book = getBook(draft.baseId);
   const c = draft.cover;
@@ -38,8 +39,7 @@ export function CoverStep() {
       d.coverChat.push({ id: uid(), from: "user", text: userText, meta });
     });
     setBusy(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
+    later(() => {
       setBusy(false);
       edit((d) => {
         const res = applyCoverEdit(d.cover, userText, options.length);
