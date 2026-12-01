@@ -23,6 +23,7 @@ export const dinner: SourceBook = {
   chapters: [
     {
       id: "twenty-minutes",
+      image: "/images/ch-dinner-twenty-minutes.jpg",
       title: "Why twenty minutes is enough",
       summary: "Fewer decisions at six o'clock",
       icon: "clock",
@@ -82,6 +83,7 @@ export const dinner: SourceBook = {
     },
     {
       id: "three-shelf-pantry",
+      image: "/images/ch-dinner-three-shelf-pantry.jpg",
       title: "The three-shelf pantry",
       summary: "Stock once, cook all week",
       icon: "home",
@@ -146,6 +148,7 @@ export const dinner: SourceBook = {
     },
     {
       id: "shopping",
+      image: "/images/ch-dinner-shopping.jpg",
       title: "Shopping for less",
       summary: "One list, one trip, less waste",
       icon: "wallet-money",
@@ -201,6 +204,7 @@ export const dinner: SourceBook = {
     },
     {
       id: "five-sauces",
+      image: "/images/ch-dinner-five-sauces.jpg",
       title: "Five sauces, endless dinners",
       summary: "One base, five flavors",
       icon: "magicpen",
@@ -253,6 +257,7 @@ export const dinner: SourceBook = {
     },
     {
       id: "one-pan",
+      image: "/images/ch-dinner-one-pan.jpg",
       title: "One pan, no plan",
       summary: "Dinners with almost no washing up",
       icon: "timer",
@@ -302,6 +307,7 @@ export const dinner: SourceBook = {
     },
     {
       id: "cook-once",
+      image: "/images/ch-dinner-cook-once.jpg",
       title: "Cook once, eat twice",
       summary: "Tonight's extra is tomorrow's head start",
       icon: "refresh-2",
@@ -356,6 +362,7 @@ export const dinner: SourceBook = {
     },
     {
       id: "picky-eaters",
+      image: "/images/ch-dinner-picky-eaters.jpg",
       title: "Feeding picky eaters",
       summary: "Small wins at the table",
       icon: "like",
@@ -406,7 +413,112 @@ export const dinner: SourceBook = {
         "Most parents have seen a child push dinner around the plate and call it gross. It's frustrating, but it's normal. Don't try to win tonight. Try to keep dinner calm.",
     },
     {
+      id: "breakfast-for-dinner",
+      image: "/images/ch-dinner-breakfast-for-dinner.jpg",
+      title: "Breakfast for dinner, and other rescues",
+      summary: "Ten-minute meals for the hardest nights",
+      icon: "clock",
+      longOnly: true,
+      blocks: [
+        {
+          type: "p",
+          text: "Some nights the plan falls apart. A meeting runs late, someone is sick, the chicken you meant to defrost is still a brick in the freezer. These are the nights that usually end with a delivery app. A short list of rescue meals, made from things you always have, keeps those nights calm without anyone feeling they settled for less.",
+        },
+        {
+          type: "p",
+          text: "The rule for a rescue meal is that it needs no thinking. You should be able to make it tired, distracted and with a child hanging off your leg. That means few ingredients, one pan, and nothing that needs to be measured exactly.",
+        },
+        { type: "h", text: "Eggs are the best friend you have" },
+        {
+          type: "p",
+          text: "Eggs cook in minutes, almost everyone eats them and they turn a handful of leftovers into a real meal. Scrambled eggs with toast and sliced tomatoes is a perfectly good dinner. So is an omelette folded around grated cheese and a spoonful of last night's vegetables. Breakfast for dinner also feels like a small treat to most kids, which helps on a night when everyone is cranky.",
+        },
+        {
+          type: "list",
+          items: [
+            "Scrambled eggs, toast and whatever fruit is in the bowl",
+            "A frittata with leftover vegetables and cheese, finished under the grill",
+            "Pancakes from flour, milk and eggs, with yogurt and berries",
+            "Egg fried rice with frozen peas and a splash of soy sauce",
+          ],
+        },
+        { type: "h", text: "The rescue shelf" },
+        {
+          type: "p",
+          text: "Keep a few things on hand only for these nights, and replace them as soon as you use them. A jar of pasta sauce, a box of quick-cooking noodles, a can of beans, a bag of frozen dumplings and a block of cheese will cover most emergencies. None of it is fancy. All of it beats waiting forty minutes for food you didn't really want.",
+        },
+        {
+          type: "p",
+          text: "When you use the rescue shelf, don't treat it as a failure. Plans exist to make most nights easier, not to make the bad nights feel worse. A family that eats beans on toast together at the table has still had dinner.",
+        },
+        {
+          type: "tip",
+          title: "Write the list on the fridge",
+          text: "Pin your three or four rescue meals where everyone can see them. On a hard night nobody has to decide anything: you just pick the next one on the list.",
+        },
+      ],
+      extraExample: {
+        type: "p",
+        text: "For example, a frittata for four: whisk eight eggs with a pinch of salt, pour them over a cup of leftover roasted vegetables in a hot oiled pan, scatter grated cheese on top and cook on low for six minutes. Slide the pan under the grill for two more minutes until the top is golden, then cut it into wedges.",
+      },
+      simplerOpening:
+        "Some nights the plan falls apart. Keep a short list of quick meals you can make from things you always have, and those nights stay calm.",
+    },
+    {
+      id: "kitchen-helpers",
+      image: "/images/ch-dinner-kitchen-helpers.jpg",
+      title: "Kids in the kitchen",
+      summary: "Small jobs that make dinner faster",
+      icon: "profile-2user",
+      longOnly: true,
+      blocks: [
+        {
+          type: "p",
+          text: "Letting children help with dinner sounds like a way to make it slower. At first, it is. But within a few weeks the right jobs, given to the right ages, take real work off your hands. Children who help cook are also more willing to taste what they made, which quietly solves part of the picky-eater problem.",
+        },
+        {
+          type: "p",
+          text: "The secret is to give each child one clear job, not a vague invitation to help. A child told to wash the potatoes knows when they're done. A child told to help tends to hover, ask questions and eventually wander off.",
+        },
+        { type: "h", text: "Jobs by age" },
+        {
+          type: "list",
+          items: [
+            "Ages 3 to 5: wash vegetables, tear lettuce, stir cold sauces, set out spoons",
+            "Ages 6 to 8: measure rice and water, crack eggs, grate cheese, set the table",
+            "Ages 9 to 12: chop soft vegetables with a small knife, make the salad dressing, watch the timer",
+            "Teenagers: cook one full dinner a week from the plan in the last chapter",
+          ],
+        },
+        {
+          type: "p",
+          text: "Set the space up so the job is easy to do well. A sturdy step stool at the counter, a small bowl for peelings and a damp cloth under the cutting board make a big difference. Put the things they need within reach before they start, so you are not interrupted every minute.",
+        },
+        { type: "h", text: "Keep it safe and calm" },
+        {
+          type: "p",
+          text: "Agree on a few rules before anyone starts. Hands get washed first. Nobody touches the stove or the oven without a grown-up beside them. Knives are only used sitting down at the table or standing on the stool, never while walking. Clear rules mean you can relax and let them get on with it.",
+        },
+        {
+          type: "p",
+          text: "Expect some mess and decide in advance not to mind it. A few grains of rice on the floor are the price of a child who will one day cook dinner for you.",
+        },
+        {
+          type: "tip",
+          title: "Name the dish after the cook",
+          text: "If your daughter made the dressing, it's her dressing tonight. Children are far more likely to eat food that carries their name, and far prouder to serve it.",
+        },
+      ],
+      extraExample: {
+        type: "p",
+        text: "For example, on a pasta night a six-year-old can fill the pot with water, count the minutes on a kitchen timer and grate the cheese, while a ten-year-old slices cherry tomatoes in half and tears basil leaves. You are left with just the boiling water and the sauce.",
+      },
+      simplerOpening:
+        "Kids can help with dinner. Give each child one clear, simple job, and in a few weeks they really save you time.",
+    },
+    {
       id: "first-two-weeks",
+      image: "/images/ch-dinner-first-two-weeks.jpg",
       title: "Your first two weeks",
       summary: "A plan you can start tonight",
       icon: "task-square",

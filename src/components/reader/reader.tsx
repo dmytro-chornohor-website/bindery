@@ -3,7 +3,7 @@
 import { motion, useScroll, useSpring } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BlockView, shows } from "@/components/book/chapter-view";
+import { BlockView, ChapterArt, shows } from "@/components/book/chapter-view";
 import { Cover } from "@/components/book/cover";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -167,6 +167,14 @@ export function Reader() {
 
         {book.chapters.map((c, i) => (
           <article key={i} id={`ch-${i + 1}`} className="scroll-mt-20 border-b border-line-subtle py-14">
+            {book.style === "rich" && c.image && <ChapterArt src={c.image} variant="hero" />}
+            {book.style === "classic" && c.image && (
+              <div className="mb-6 flex items-center gap-3" aria-hidden>
+                <span className="h-px flex-1 bg-line" />
+                <ChapterArt src={c.image} variant="vignette" />
+                <span className="h-px flex-1 bg-line" />
+              </div>
+            )}
             <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {i + 1}</p>
             <h2 className="mt-2 font-serif text-book-chapter font-semibold text-ink">{c.title}</h2>
             <div className="mt-8 flex flex-col gap-5">

@@ -4,7 +4,8 @@ import { ShimmeringText } from "@animate-ui/react/primitives/texts/shimmering";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { ChapterView, BlockView } from "@/components/book/chapter-view";
-import { Cover, coverLayouts } from "@/components/book/cover";
+import { Cover } from "@/components/book/cover";
+import { coverPick } from "@/lib/covers";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -13,7 +14,7 @@ import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT, SPRING } from "@/lib/motion";
-import { applyEdit, getBook, type OutlineChapter } from "@/lib/sim";
+import { applyEdit, chapterImage, getBook, type OutlineChapter } from "@/lib/sim";
 import { kickerOf, uid, useDraft, useEdit, useOnline, useStore, type Draft } from "@/lib/store";
 import type { Block, BookStyle } from "@/lib/types";
 import { useMediaQuery, WIDE } from "@/lib/use-media";
@@ -457,7 +458,14 @@ export function BookStep() {
           </div>
         )}
 
-        <div ref={scrollRef} className="flex-1 px-5 py-8 sm:px-8 md:px-12 md:py-10 lg:overflow-y-auto">
+        {/* Scrolls on its own on wide screens, so it takes focus and arrow keys like any scroller. */}
+        <div
+          ref={scrollRef}
+          tabIndex={0}
+          role="region"
+          aria-label="Chapter text"
+          className="flex-1 px-5 py-8 focus-visible:outline-offset-[-2px] sm:px-8 md:px-12 md:py-10 lg:overflow-y-auto"
+        >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${view}-${comparing ? compareView : "x"}-${editingText}`}
@@ -475,8 +483,8 @@ export function BookStep() {
                     kicker={kickerOf(draft)}
                     author={a.author}
                     mood={a.mood}
-                    art={book.coverArt}
-                    layout={coverLayouts(!!book.coverArt)[draft.cover.variant]}
+                    art={coverPick(book, draft.cover).art}
+                    layout={coverPick(book, draft.cover).layout}
                     brightness={draft.cover.brightness}
                     titleScale={draft.cover.titleScale}
                     seed={draft.cover.seed}
@@ -525,6 +533,7 @@ export function BookStep() {
                     title={chapter.title}
                     summary={chapter.summary}
                     icon={chapter.icon}
+                    image={chapterImage(book, chapter)}
                     blocks={shownBlocks}
                     style={draft.style}
                     live={state.status === "writing"}

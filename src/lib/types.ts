@@ -25,6 +25,10 @@ export interface SourceChapter {
   icon: IconName;
   /** Only part of the book for Medium and Long lengths. */
   optional?: boolean;
+  /** Only part of the book for the Long length. */
+  longOnly?: boolean;
+  /** Chapter illustration: a large picture in the Rich style, a small vignette in Classic. */
+  image?: string;
   blocks: Block[];
   /** Used by the "More examples" edit: one extra block that fits the chapter. */
   extraExample: Block;

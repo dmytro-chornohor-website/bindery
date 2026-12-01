@@ -97,6 +97,9 @@ export const ART_TONE: Record<string, "light" | "dark"> = {
   "/images/art-dinner-1.jpg": "dark",
   "/images/art-dinner-2.jpg": "dark",
   "/images/art-dinner-3.jpg": "dark",
+  "/images/art-dinner-4.jpg": "dark",
+  "/images/art-dinner-5.jpg": "dark",
+  "/images/art-dinner-6.jpg": "dark",
   "/images/art-freelance-1.jpg": "dark",
   "/images/art-freelance-2.jpg": "dark",
   "/images/art-freelance-3.jpg": "dark",
@@ -110,7 +113,14 @@ export const ART_TONE: Record<string, "light" | "dark"> = {
 
 /** Every illustrated cover drawn for an example book; the first is the book's own. */
 export const COVER_ARTS: Record<string, string[]> = {
-  dinner: ["/images/art-dinner-1.jpg", "/images/art-dinner-2.jpg", "/images/art-dinner-3.jpg"],
+  dinner: [
+    "/images/art-dinner-1.jpg",
+    "/images/art-dinner-2.jpg",
+    "/images/art-dinner-3.jpg",
+    "/images/art-dinner-4.jpg",
+    "/images/art-dinner-5.jpg",
+    "/images/art-dinner-6.jpg",
+  ],
   freelance: ["/images/art-freelance-1.jpg", "/images/art-freelance-2.jpg", "/images/art-freelance-3.jpg"],
   lighthouse: ["/images/art-lighthouse-1.jpg", "/images/art-lighthouse-2.jpg", "/images/art-lighthouse-3.jpg"],
   kite: ["/images/art-kite-1.jpg", "/images/art-kite-2.jpg", "/images/art-kite-3.jpg"],

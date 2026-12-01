@@ -53,6 +53,8 @@ const s = StyleSheet.create({
   authorLabel: { fontFamily: "Helvetica-Bold", fontSize: 8, letterSpacing: 1.4, color: "#b8410f", marginBottom: 6 },
   authorText: { fontFamily: "Times-Italic", fontSize: 12 },
   image: { width: "100%", height: 170, objectFit: "cover", borderRadius: 6, marginBottom: 12 },
+  chapterHero: { width: "100%", height: 200, objectFit: "cover", borderRadius: 6, marginBottom: 18 },
+  chapterVignette: { width: 64, height: 64, objectFit: "cover", borderRadius: 32, marginBottom: 14, alignSelf: "center" },
 });
 
 function PdfBlock({ block, origin }: { block: Block; origin: string }) {
@@ -221,6 +223,8 @@ export function BookPdf({ book, origin }: { book: SharedBook; origin: string }) 
       </Page>
       {book.chapters.map((c, i) => (
         <Page key={i} size="A5" style={s.page}>
+          {book.style === "rich" && c.image ? <Image style={s.chapterHero} src={origin + c.image} /> : null}
+          {book.style === "classic" && c.image ? <Image style={s.chapterVignette} src={origin + c.image} /> : null}
           <Text style={s.kicker}>Chapter {i + 1}</Text>
           <Text style={s.chapterTitle}>{c.title}</Text>
           {c.blocks

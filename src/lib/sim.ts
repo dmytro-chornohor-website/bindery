@@ -181,7 +181,7 @@ export const LENGTHS: Record<LengthId, { label: string; pages: string; minutes: 
 
 export function buildOutline(book: SourceBook, a: Answers): OutlineChapter[] {
   return book.chapters
-    .filter((c) => a.length !== "short" || !c.optional)
+    .filter((c) => (a.length === "long" ? true : a.length === "medium" ? !c.longOnly : !c.optional && !c.longOnly))
     .map((c) => ({
       id: c.id,
       title: fill(c.title, a),
@@ -251,6 +251,11 @@ export function plannedPages(book: SourceBook, a: Answers, length: LengthId) {
   const answers = { ...a, length };
   const outline = buildOutline(book, answers);
   return 3 + outline.reduce((n, ch, i) => n + chapterPages(chapterBlocks(book, ch, i, answers)), 0) + (a.author.trim() ? 1 : 0);
+}
+
+/** The illustration drawn for an outline chapter, if its source chapter has one. */
+export function chapterImage(book: SourceBook, ch: Pick<OutlineChapter, "sourceId">) {
+  return book.chapters.find((c) => c.id === ch.sourceId)?.image;
 }
 
 export function chapterBlocks(book: SourceBook, ch: OutlineChapter, index: number, a: Answers): Block[] {

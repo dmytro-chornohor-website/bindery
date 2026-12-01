@@ -19,7 +19,7 @@ export interface SharedBook {
   style: BookStyle;
   signature?: string;
   photo?: string;
-  chapters: { title: string; blocks: Block[] }[];
+  chapters: { title: string; blocks: Block[]; image?: string }[];
 }
 
 export function encodeBook(book: SharedBook) {

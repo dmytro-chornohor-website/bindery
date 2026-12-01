@@ -1,5 +1,5 @@
-import { coverLayouts } from "@/components/book/cover";
-import { chapterPages, getBook, wordsIn } from "./sim";
+import { coverPick } from "./covers";
+import { chapterImage, chapterPages, getBook, wordsIn } from "./sim";
 import { kickerOf, type Draft } from "./store";
 import type { SharedBook } from "./share";
 
@@ -13,7 +13,8 @@ export function bookStats(book: SharedBook) {
 /** The finished book as one plain object: used by the share link, the PDF and the reader page. */
 export function toShared(d: Draft): SharedBook {
   const book = getBook(d.baseId);
-  const layout = coverLayouts(!!book.coverArt)[d.cover.variant];
+  const pick = coverPick(book, d.cover);
+  const layout = pick.layout;
   return {
     v: 1,
     title: d.answers.title,
@@ -21,7 +22,7 @@ export function toShared(d: Draft): SharedBook {
     author: d.answers.author.trim(),
     kicker: kickerOf(d),
     mood: d.answers.mood,
-    coverArt: layout === "art" ? book.coverArt : undefined,
+    coverArt: layout === "art" ? pick.art : undefined,
     layout,
     cover: d.cover,
     style: d.style,
@@ -29,7 +30,7 @@ export function toShared(d: Draft): SharedBook {
     photo: d.photo,
     chapters: d.outline
       .filter((c) => d.chapters[c.id]?.status === "ready")
-      .map((c) => ({ title: c.title, blocks: d.chapters[c.id].blocks })),
+      .map((c) => ({ title: c.title, blocks: d.chapters[c.id].blocks, image: chapterImage(book, c) })),
   };
 }
 
@@ -48,6 +49,8 @@ export function exampleShared(id: string): SharedBook {
     layout: book.coverArt ? "art" : "orbit",
     cover: { variant: 0, brightness: 0, titleScale: 1, seed: 0 },
     style: "rich",
-    chapters: book.chapters.filter((c) => !c.optional).map((c) => ({ title: c.title, blocks: c.blocks })),
+    chapters: book.chapters
+      .filter((c) => !c.optional && !c.longOnly)
+      .map((c) => ({ title: c.title, blocks: c.blocks, image: c.image })),
   };
 }

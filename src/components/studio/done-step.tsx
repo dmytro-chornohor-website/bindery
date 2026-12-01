@@ -3,7 +3,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
-import { Cover, coverLayouts } from "@/components/book/cover";
+import { Cover } from "@/components/book/cover";
+import { coverPick } from "@/lib/covers";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -107,8 +108,8 @@ export function DoneStep() {
             kicker={kickerOf(draft)}
             author={shared.author}
             mood={shared.mood}
-            art={book.coverArt}
-            layout={coverLayouts(!!book.coverArt)[draft.cover.variant]}
+            art={coverPick(book, draft.cover).art}
+            layout={coverPick(book, draft.cover).layout}
             brightness={draft.cover.brightness}
             titleScale={draft.cover.titleScale}
             seed={draft.cover.seed}

@@ -12,6 +12,7 @@ interface ChapterViewProps {
   title: string;
   summary?: string;
   icon?: IconName;
+  image?: string;
   blocks: Block[];
   style: BookStyle;
   /** While writing: how many blocks are on the page. Undefined = all. */
@@ -28,12 +29,26 @@ export function shows(block: Block, style: BookStyle) {
   return block.type === "p" || block.type === "h" || block.type === "list" || block.type === "author";
 }
 
-export function ChapterView({ number, title, summary, icon, blocks, style, visible, live, className }: ChapterViewProps) {
+export function ChapterView({ number, title, summary, icon, image, blocks, style, visible, live, className }: ChapterViewProps) {
   const shown = blocks.slice(0, visible ?? blocks.length).filter((b) => shows(b, style));
   return (
     <article className={cn("mx-auto w-full max-w-[38.75rem]", className)}>
       <header className="mb-6">
-        {style !== "plain" && icon && (
+        {style === "rich" && image && <ChapterArt src={image} variant="hero" />}
+        {style === "classic" && (image || icon) && (
+          <div className="mb-5 flex items-center gap-3" aria-hidden>
+            <span className="h-px flex-1 bg-line" />
+            {image ? (
+              <ChapterArt src={image} variant="vignette" />
+            ) : (
+              <span className="grid size-10 place-items-center rounded-full bg-tint-peach text-icon-accent">
+                <Icon name={icon!} size={20} />
+              </span>
+            )}
+            <span className="h-px flex-1 bg-line" />
+          </div>
+        )}
+        {style === "rich" && !image && icon && (
           <div className="mb-5 flex items-center gap-3" aria-hidden>
             <span className="h-px flex-1 bg-line" />
             <span className="grid size-10 place-items-center rounded-full bg-tint-peach text-icon-accent">
@@ -59,6 +74,21 @@ export function ChapterView({ number, title, summary, icon, blocks, style, visib
         ))}
       </div>
     </article>
+  );
+}
+
+/** Rich: a full-width picture over the chapter. Classic: a small round vignette between two rules. */
+export function ChapterArt({ src, variant }: { src: string; variant: "hero" | "vignette" }) {
+  if (variant === "vignette")
+    return (
+      <span className="relative block size-20 shrink-0 overflow-hidden rounded-full shadow-soft ring-4 ring-surface">
+        <Image src={src} alt="" fill sizes="5rem" className="object-cover" />
+      </span>
+    );
+  return (
+    <div className="relative mb-7 aspect-[3/2] overflow-hidden rounded-lg bg-muted shadow-soft">
+      <Image src={src} alt="" fill sizes="(min-width: 1024px) 40rem, 100vw" className="object-cover" />
+    </div>
   );
 }
 

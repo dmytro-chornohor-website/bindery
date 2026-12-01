@@ -3,7 +3,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Cover, coverLayouts } from "@/components/book/cover";
+import { Cover } from "@/components/book/cover";
+import { coverPick } from "@/lib/covers";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
@@ -86,8 +87,8 @@ export function StartActions() {
                   kicker={kickerOf(draft)}
                   author={draft.answers.author}
                   mood={draft.answers.mood}
-                  art={getBook(draft.baseId).coverArt}
-                  layout={coverLayouts(!!getBook(draft.baseId).coverArt)[draft.cover.variant]}
+                  art={coverPick(getBook(draft.baseId), draft.cover).art}
+                  layout={coverPick(getBook(draft.baseId), draft.cover).layout}
                   sizes="40px"
                 />
                 <div className="min-w-0">

@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
-import { Cover, coverLayouts, LAYOUT_NAMES } from "@/components/book/cover";
+import { Cover, LAYOUT_NAMES } from "@/components/book/cover";
+import { coverOptions } from "@/lib/covers";
 import { Button } from "@/components/ui/button";
 import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
@@ -19,15 +20,15 @@ export function CoverStep() {
   const timer = useRef<number | undefined>(undefined);
   const a = draft.answers;
   const book = getBook(draft.baseId);
-  const layouts = coverLayouts(!!book.coverArt);
   const c = draft.cover;
+  const options = coverOptions(book, c.seed);
+  const drawn = options.every((o) => o.layout === "art");
   const coverProps = {
     title: a.title,
     subtitle: a.subtitle,
     kicker: kickerOf(draft),
     author: a.author,
     mood: a.mood,
-    art: book.coverArt,
   };
 
   const reply = (userText: string, meta: string) => {
@@ -39,7 +40,7 @@ export function CoverStep() {
     timer.current = window.setTimeout(() => {
       setBusy(false);
       edit((d) => {
-        const res = applyCoverEdit(d.cover, userText, layouts.length);
+        const res = applyCoverEdit(d.cover, userText, options.length);
         if (res.ok) d.cover = res.next;
         d.coverChat.push({ id: uid(), from: "ai", text: res.ok ? res.reply : res.coach });
       });
@@ -47,7 +48,12 @@ export function CoverStep() {
   };
 
   const useCover = () => {
-    track("cover_selected", { layout: layouts[c.variant], brightness: c.brightness, titleScale: c.titleScale });
+    track("cover_selected", {
+      layout: options[c.variant].layout,
+      art: options[c.variant].art,
+      brightness: c.brightness,
+      titleScale: c.titleScale,
+    });
     track("writing_started", { chapters: draft.outline.length, length: a.length, style: draft.style });
     edit((d) => {
       d.phase = "book";
@@ -63,7 +69,8 @@ export function CoverStep() {
           <div>
             <h1 className="text-h1 font-semibold text-ink">Choose your cover</h1>
             <p className="mt-1 text-body text-ink-2">
-              Three takes on {MOODS[a.mood].label}. Pick one, or describe what you want in the chat.
+              {drawn ? "Three covers drawn for your book." : `Three takes on ${MOODS[a.mood].label}.`} Pick one, or describe what
+              you want in the chat.
             </p>
           </div>
           <Button
@@ -73,7 +80,13 @@ export function CoverStep() {
             onClick={() =>
               edit((d) => {
                 d.cover.seed += 1;
-                d.coverChat.push({ id: uid(), from: "ai", text: "Here are three new takes — same mood, new arrangements." });
+                d.coverChat.push({
+                  id: uid(),
+                  from: "ai",
+                  text: drawn
+                    ? "Here are three new pictures for your cover."
+                    : "Here are three new takes — same mood, new arrangements.",
+                });
               })
             }
           >
@@ -93,7 +106,8 @@ export function CoverStep() {
               >
                 <Cover
                   {...coverProps}
-                  layout={layouts[c.variant]}
+                  layout={options[c.variant].layout}
+                  art={options[c.variant].art}
                   brightness={c.brightness}
                   titleScale={c.titleScale}
                   seed={c.seed}
@@ -105,11 +119,11 @@ export function CoverStep() {
             </AnimatePresence>
           </div>
           <div role="radiogroup" aria-label="Cover designs" className="flex w-full max-w-[13.75rem] flex-col gap-3">
-            {layouts.map((layout, i) => {
+            {options.map(({ layout, art }, i) => {
               const on = c.variant === i;
               return (
                 <button
-                  key={layout}
+                  key={`${layout}-${art ?? i}`}
                   type="button"
                   role="radio"
                   aria-checked={on}
@@ -130,11 +144,13 @@ export function CoverStep() {
                       className="absolute -inset-px rounded-lg border-2 border-line-selected"
                     />
                   )}
-                  <Cover {...coverProps} layout={layout} seed={c.seed} compact className="w-14 shrink-0" sizes="56px" />
+                  <Cover {...coverProps} layout={layout} art={art} seed={c.seed} compact className="w-14 shrink-0" sizes="56px" />
                   <span>
-                    <span className="block text-label font-medium text-ink">{LAYOUT_NAMES[layout].name}</span>
+                    <span className="block text-label font-medium text-ink">
+                      {drawn ? `Picture ${i + 1}` : LAYOUT_NAMES[layout].name}
+                    </span>
                     <span className={cn("block text-body-s", on ? "text-ink-success" : "text-ink-3")}>
-                      {on ? "Selected" : LAYOUT_NAMES[layout].hint}
+                      {on ? "Selected" : drawn ? "Illustrated" : LAYOUT_NAMES[layout].hint}
                     </span>
                   </span>
                 </button>

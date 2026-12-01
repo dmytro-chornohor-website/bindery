@@ -101,10 +101,11 @@ describe("filling the user's words", () => {
 });
 
 describe("outline", () => {
-  it("short books skip optional chapters, longer ones include them", () => {
+  it("short books skip optional chapters, medium adds them, long adds the long-only ones too", () => {
     const book = EXAMPLE_BOOKS[0];
-    expect(buildOutline(book, base)).toHaveLength(book.chapters.filter((c) => !c.optional).length);
-    expect(buildOutline(book, { ...base, length: "medium" })).toHaveLength(book.chapters.length);
+    expect(buildOutline(book, base)).toHaveLength(book.chapters.filter((c) => !c.optional && !c.longOnly).length);
+    expect(buildOutline(book, { ...base, length: "medium" })).toHaveLength(book.chapters.filter((c) => !c.longOnly).length);
+    expect(buildOutline(book, { ...base, length: "long" })).toHaveLength(book.chapters.length);
   });
 
   it("parses a pasted outline, one chapter per line", () => {
