@@ -4,14 +4,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Cover } from "@/components/book/cover";
-import { coverPick, getBook } from "@/lib/book";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { Dialog } from "@/components/ui/dialog";
 import { track } from "@/lib/analytics";
 import { DUR, EASE_OUT } from "@/design/motion";
-import { kickerOf, useHydrateStore, useStore, type Draft } from "@/lib/store";
+import { coverOf, kickerOf, type Draft } from "@/lib/draft";
+import { useHydrateStore, useStore } from "@/lib/store";
 
 const STEP_NAMES: Record<string, string> = {
   idea: "Your idea",
@@ -86,8 +86,8 @@ export function StartActions() {
                   kicker={kickerOf(draft)}
                   author={draft.answers.author}
                   mood={draft.answers.mood}
-                  art={coverPick(getBook(draft.baseId), draft.cover, draft.answers.mood).art}
-                  layout={coverPick(getBook(draft.baseId), draft.cover, draft.answers.mood).layout}
+                  art={coverOf(draft).art}
+                  layout={coverOf(draft).layout}
                   sizes="40px"
                 />
                 <div className="min-w-0">

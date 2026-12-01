@@ -9,8 +9,9 @@ import { LogoMark } from "@/components/ui/logo";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
-import { INTERVIEW_STEPS, useDraft, useEdit, useHydrateStore, useStore, type Draft } from "@/lib/store";
-import { BookStep, bookProgress } from "./book-step";
+import { bookProgress, failedChapters, finishBook, INTERVIEW_STEPS, retryChapters, setPhase, type Draft } from "@/lib/draft";
+import { useDispatch, useDraft, useHydrateStore, useStore } from "@/lib/store";
+import { BookStep } from "./book-step";
 import { CoverStep } from "./cover-step";
 import { DemoPanel } from "./demo-panel";
 import { DoneStep } from "./done-step";
@@ -48,7 +49,7 @@ function useInterviewSteps(draft: Draft): StepDef[] {
   }));
 }
 
-function writingSteps(draft: Draft, edit: ReturnType<typeof useEdit>, onEditDetails: () => void): StepDef[] {
+function writingSteps(draft: Draft, dispatch: ReturnType<typeof useDispatch>, onEditDetails: () => void): StepDef[] {
   const p = bookProgress(draft);
   const phase = draft.phase;
   const started = p.ready + p.failed > 0 || p.writingIndex >= 0;
@@ -60,14 +61,14 @@ function writingSteps(draft: Draft, edit: ReturnType<typeof useEdit>, onEditDeta
       label: "Cover",
       icon: "gallery",
       state: phase === "cover" ? "active" : "done",
-      onSelect: phase === "book" ? () => edit((d) => void (d.phase = "cover")) : undefined,
+      onSelect: phase === "book" ? () => dispatch(setPhase, "cover") : undefined,
     },
     {
       id: "chapters",
       label: "Chapters",
       icon: "book",
       state: phase === "book" ? "active" : phase === "done" ? "done" : started ? "todo" : "locked",
-      onSelect: phase !== "book" && started ? () => edit((d) => void (d.phase = "book")) : undefined,
+      onSelect: phase !== "book" && started ? () => dispatch(setPhase, "book") : undefined,
     },
     {
       id: "finish",
@@ -128,8 +129,8 @@ function FinishButton({ draft, onFinish }: { draft: Draft; onFinish: () => void 
 }
 
 function FinishCheck({ open, onOpenChange, draft }: { open: boolean; onOpenChange: (o: boolean) => void; draft: Draft }) {
-  const edit = useEdit();
-  const failed = draft.outline.filter((c) => draft.chapters[c.id]?.status === "failed");
+  const dispatch = useDispatch();
+  const failed = failedChapters(draft);
   return (
     <Dialog
       open={open}
@@ -141,13 +142,10 @@ function FinishCheck({ open, onOpenChange, draft }: { open: boolean; onOpenChang
           <Button
             variant="secondary"
             onClick={() => {
-              edit((d) => {
-                failed.forEach((c) => {
-                  d.chapters[c.id] = { ...d.chapters[c.id], status: "waiting", progress: 0 };
-                });
-                d.activeChapter = failed[0]?.id ?? d.activeChapter;
-                d.follow = true;
-              });
+              dispatch(
+                retryChapters,
+                failed.map((c) => c.id),
+              );
               onOpenChange(false);
             }}
           >
@@ -156,10 +154,7 @@ function FinishCheck({ open, onOpenChange, draft }: { open: boolean; onOpenChang
           <Button
             onClick={() => {
               track("book_finished", { chapters: draft.outline.length - failed.length, skipped: failed.length });
-              edit((d) => {
-                d.phase = "done";
-                d.finishedAt = Date.now();
-              });
+              dispatch(finishBook);
               onOpenChange(false);
             }}
           >
@@ -174,7 +169,7 @@ function FinishCheck({ open, onOpenChange, draft }: { open: boolean; onOpenChang
 export function Studio() {
   const hydrated = useHydrateStore();
   const draft = useDraft();
-  const edit = useEdit();
+  const dispatch = useDispatch();
   const [help, setHelp] = useState(false);
   const [examples, setExamples] = useState(false);
   const [finishCheck, setFinishCheck] = useState(false);
@@ -204,10 +199,7 @@ export function Studio() {
       return;
     }
     track("book_finished", { chapters: p.total, style: draft.style });
-    edit((d) => {
-      d.phase = "done";
-      d.finishedAt = Date.now();
-    });
+    dispatch(finishBook);
   };
 
   const viewKey = draft.phase === "interview" ? draft.step : draft.phase;
@@ -234,7 +226,7 @@ export function Studio() {
           {draft.phase === "interview" ? (
             <InterviewStepper draft={draft} />
           ) : (
-            <Stepper label="Writing progress" steps={writingSteps(draft, edit, () => setDetailsOpen(true))} />
+            <Stepper label="Writing progress" steps={writingSteps(draft, dispatch, () => setDetailsOpen(true))} />
           )}
         </div>
         <div className="flex items-center justify-end gap-3 sm:gap-4">

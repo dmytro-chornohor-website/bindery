@@ -4,18 +4,19 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useTimeout } from "@/lib/use-timeout";
 import { Cover, LAYOUT_NAMES } from "@/components/book/cover";
-import { applyCoverEdit, COVER_QUICK_EDITS, coverOptions, getBook } from "@/lib/book";
+import { COVER_QUICK_EDITS, coverOptions, getBook } from "@/lib/book";
 import { Button } from "@/components/ui/button";
 import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT, SPRING } from "@/design/motion";
-import { kickerOf, uid, useDraft, useEdit } from "@/lib/store";
+import { addCoverMessage, chooseCover, coverOf, kickerOf, newCovers, pickCover, requestCoverEdit } from "@/lib/draft";
+import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { ChatPanel } from "./chat-panel";
 
 export function CoverStep() {
-  const draft = useDraft()!;
-  const edit = useEdit();
+  const draft = useRequiredDraft();
+  const dispatch = useDispatch();
   const [busy, setBusy] = useState(false);
   const later = useTimeout();
   const a = draft.answers;
@@ -34,33 +35,24 @@ export function CoverStep() {
   };
 
   const reply = (userText: string, meta: string) => {
-    edit((d) => {
-      d.coverChat.push({ id: uid(), from: "user", text: userText, meta });
-    });
+    dispatch(addCoverMessage, userText, meta);
     setBusy(true);
     later(() => {
       setBusy(false);
-      edit((d) => {
-        const res = applyCoverEdit(d.cover, userText, options.length);
-        if (res.ok) d.cover = res.next;
-        d.coverChat.push({ id: uid(), from: "ai", text: res.ok ? res.reply : res.coach });
-      });
+      dispatch(requestCoverEdit, userText);
     }, 900);
   };
 
   const useCover = () => {
+    const picked = coverOf(draft);
     track("cover_selected", {
-      layout: options[c.variant].layout,
-      art: options[c.variant].art,
+      layout: picked.layout,
+      art: picked.art,
       brightness: c.brightness,
       titleScale: c.titleScale,
     });
     track("writing_started", { chapters: draft.outline.length, length: a.length, style: draft.style });
-    edit((d) => {
-      // A typographic cover picked in another mood makes that mood the book's palette everywhere.
-      d.answers.mood = options[d.cover.variant]?.mood ?? d.answers.mood;
-      d.phase = "book";
-    });
+    dispatch(chooseCover);
   };
 
   const settingsKey = `${c.variant}-${c.brightness}-${c.titleScale}-${c.seed}`;
@@ -84,25 +76,7 @@ export function CoverStep() {
               Pick one, or describe what you want in the chat.
             </p>
           </div>
-          <Button
-            variant="tool"
-            size="sm"
-            icon="refresh-2"
-            onClick={() =>
-              edit((d) => {
-                d.cover.seed += 1;
-                d.coverChat.push({
-                  id: uid(),
-                  from: "ai",
-                  text: byMood
-                    ? "Here are three pictures from other moods. Pick one and its colours become your book's."
-                    : drawn
-                      ? "Here are three new pictures for your cover."
-                      : "Here are the same three designs in other moods. Pick one and its colours become your book's.",
-                });
-              })
-            }
-          >
+          <Button variant="tool" size="sm" icon="refresh-2" onClick={() => dispatch(newCovers)}>
             3 new covers
           </Button>
         </div>
@@ -141,11 +115,7 @@ export function CoverStep() {
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  onClick={() =>
-                    edit((d) => {
-                      d.cover.variant = i;
-                    })
-                  }
+                  onClick={() => dispatch(pickCover, i)}
                   className={cn(
                     "relative flex items-center gap-3 rounded-lg border bg-surface p-2 text-left transition-[border-color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)]",
                     on ? "border-transparent" : "border-line hover:-translate-y-px hover:border-line-strong hover:shadow-card",

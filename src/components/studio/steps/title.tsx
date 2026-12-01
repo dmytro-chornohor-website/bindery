@@ -9,18 +9,22 @@ import { cn } from "@/lib/cn";
 import { shrinkImage, shrinkSignature } from "@/lib/images";
 import { DUR, EASE_OUT, SPRING } from "@/design/motion";
 import { getBook, TEXT_LIMITS, titleOptions } from "@/lib/book";
-import { useDraft, useEdit } from "@/lib/store";
+import { moreTitleIdeas, setPhoto, setSignature, TITLES_PER_PAGE, updateAnswers } from "@/lib/draft";
+import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { useStepNav } from "../nav";
 import { SignaturePad } from "../signature-pad";
 import { FieldLabel, inputCls, StepCard } from "../step-card";
 
 export function TitleStep() {
-  const draft = useDraft()!;
-  const edit = useEdit();
+  const draft = useRequiredDraft();
+  const dispatch = useDispatch();
   const { next, back } = useStepNav();
   const a = draft.answers;
   const all = titleOptions(getBook(draft.baseId), a);
-  const shown = Array.from({ length: Math.min(4, all.length) }, (_, i) => all[(draft.titleOffset + i) % all.length]);
+  const shown = Array.from(
+    { length: Math.min(TITLES_PER_PAGE, all.length) },
+    (_, i) => all[(draft.titleOffset + i) % all.length],
+  );
   const isOwn = !all.some((o) => o.title === a.title);
   const [own, setOwn] = useState(isOwn);
   const [sigOpen, setSigOpen] = useState(false);
@@ -33,10 +37,7 @@ export function TitleStep() {
 
   const pick = (title: string, subtitle: string) => {
     setOwn(false);
-    edit((d) => {
-      d.answers.title = title;
-      d.answers.subtitle = subtitle;
-    });
+    dispatch(updateAnswers, { title, subtitle });
   };
 
   return (
@@ -45,17 +46,8 @@ export function TitleStep() {
       artPosition="50% 25%"
       title="Pick a title"
       aside={
-        <Button
-          variant="tool"
-          size="sm"
-          icon="refresh-2"
-          onClick={() =>
-            edit((d) => {
-              d.titleOffset = (d.titleOffset + 4) % Math.max(all.length, 1);
-            })
-          }
-        >
-          {all.length > 4 ? `${Math.min(3, all.length - 4)} more ideas` : "More ideas"}
+        <Button variant="tool" size="sm" icon="refresh-2" onClick={() => dispatch(moreTitleIdeas)}>
+          {all.length > TITLES_PER_PAGE ? `${Math.min(3, all.length - TITLES_PER_PAGE)} more ideas` : "More ideas"}
         </Button>
       }
       onBack={back}
@@ -116,10 +108,7 @@ export function TitleStep() {
             type="button"
             onClick={() => {
               setOwn(true);
-              edit((d) => {
-                d.answers.title = "";
-                d.answers.subtitle = "";
-              });
+              dispatch(updateAnswers, { title: "", subtitle: "" });
             }}
             className="inline-flex items-center gap-2 rounded-sm text-label-s font-medium text-ink-sky hover:underline"
           >
@@ -145,11 +134,7 @@ export function TitleStep() {
                 placeholder="Your title"
                 aria-invalid={titleTooLong}
                 aria-describedby="title-hint"
-                onChange={(e) =>
-                  edit((d) => {
-                    d.answers.title = e.target.value;
-                  })
-                }
+                onChange={(e) => dispatch(updateAnswers, { title: e.target.value })}
                 className={cn(inputCls, "h-12 font-serif text-[1.25rem]")}
               />
               <p id="title-hint" className={cn("mt-1.5 text-caption", titleTooLong ? "text-ink-danger" : "text-ink-3")}>
@@ -166,11 +151,7 @@ export function TitleStep() {
                 value={a.subtitle}
                 maxLength={TEXT_LIMITS.subtitle}
                 placeholder="Subtitle (optional)"
-                onChange={(e) =>
-                  edit((d) => {
-                    d.answers.subtitle = e.target.value;
-                  })
-                }
+                onChange={(e) => dispatch(updateAnswers, { subtitle: e.target.value })}
                 className={cn(inputCls, "h-12")}
               />
             </div>
@@ -191,11 +172,7 @@ export function TitleStep() {
               maxLength={TEXT_LIMITS.author}
               placeholder="Your name"
               autoComplete="name"
-              onChange={(e) =>
-                edit((d) => {
-                  d.answers.author = e.target.value;
-                })
-              }
+              onChange={(e) => dispatch(updateAnswers, { author: e.target.value })}
               className={cn(inputCls, "h-[3.25rem]")}
             />
           </div>
@@ -225,7 +202,7 @@ export function TitleStep() {
             tone="peach"
             title="Author photo"
             hint={draft.photo ? "Change or remove" : "For “About the author”"}
-            onClick={() => (draft.photo ? edit((d) => void (d.photo = undefined)) : photoInput.current?.click())}
+            onClick={() => (draft.photo ? dispatch(setPhoto, undefined) : photoInput.current?.click())}
             preview={
               draft.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -251,7 +228,7 @@ export function TitleStep() {
               try {
                 setFileError(null);
                 const photo = await shrinkImage(f);
-                edit((d) => void (d.photo = photo));
+                dispatch(setPhoto, photo);
               } catch (err) {
                 setFileError((err as Error).message);
               }
@@ -276,7 +253,7 @@ export function TitleStep() {
         <SignaturePad
           onCancel={() => setSigOpen(false)}
           onSave={(sig) => {
-            edit((d) => void (d.signature = sig));
+            dispatch(setSignature, sig);
             setSigOpen(false);
           }}
         />
@@ -289,7 +266,7 @@ export function TitleStep() {
               type="button"
               className="font-medium text-ink-danger hover:underline"
               onClick={() => {
-                edit((d) => void (d.signature = undefined));
+                dispatch(setSignature, undefined);
                 setSigOpen(false);
               }}
             >
@@ -309,7 +286,7 @@ export function TitleStep() {
               if (!f) return;
               try {
                 const sig = await shrinkSignature(f);
-                edit((d) => void (d.signature = sig));
+                dispatch(setSignature, sig);
                 setSigOpen(false);
               } catch (err) {
                 setFileError((err as Error).message);

@@ -1,5 +1,5 @@
 import { bookPages, chapterImage, coverPick, getBook, wordsIn } from "@/lib/book";
-import { kickerOf, type Draft } from "./store";
+import { kickerOf, type Draft } from "./draft";
 import type { SharedBook } from "./share";
 
 /** Words and pages of the finished book, as they come out in the A5 PDF. */

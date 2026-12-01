@@ -5,8 +5,6 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Cover } from "@/components/book/cover";
 import {
-  alternativeOutline,
-  type BookStyle,
   CHAPTER_TITLE_MAX,
   coverOptions,
   getBook,
@@ -26,32 +24,21 @@ import { COVER_ARTS, MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
-import { kickerOf, uid, useDraft, useEdit, type Draft } from "@/lib/store";
+import {
+  addOutlineChapter,
+  anotherOutline,
+  deleteOutlineChapter,
+  kickerOf,
+  moveOutlineChapter,
+  renameOutlineChapter,
+  setOutline,
+  setStyle,
+  startWriting,
+} from "@/lib/draft";
+import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { useStepNav } from "../nav";
 import { BackButton, StepProgress, stickyActions } from "../step-card";
 import { StylePicker } from "../style-picker";
-
-export function startWriting(d: Draft) {
-  d.phase = "cover";
-  d.chapters = Object.fromEntries(
-    d.outline.map((c) => [
-      c.id,
-      d.chapters[c.id] && d.chapters[c.id].status === "ready"
-        ? d.chapters[c.id]
-        : { status: "waiting" as const, progress: 0, blocks: [], chat: [] },
-    ]),
-  );
-  d.activeChapter = d.outline[0]?.id ?? null;
-  if (!d.coverChat.length) {
-    d.coverChat = [
-      {
-        id: uid(),
-        from: "ai",
-        text: `Here are three covers for “${d.answers.title}”. Want anything different?`,
-      },
-    ];
-  }
-}
 
 function ChapterRow({
   ch,
@@ -157,8 +144,8 @@ function ChapterRow({
 }
 
 export function OutlineStep() {
-  const draft = useDraft()!;
-  const edit = useEdit();
+  const draft = useRequiredDraft();
+  const dispatch = useDispatch();
   const { back } = useStepNav();
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasted, setPasted] = useState("");
@@ -171,16 +158,10 @@ export function OutlineStep() {
   // A portrait illustration of this book fits the tall column; templates keep the generic one.
   const asideArt = COVER_ARTS[book.id]?.[1] ?? "/images/step-outline.jpg";
 
-  const setOutline = (outline: OutlineChapter[]) =>
-    edit((d) => {
-      d.outline = outline;
-      d.outlineDirty = true;
-    });
-
   const write = () => {
     if (tooFew) return;
     track("outline_edited", { chapters: draft.outline.length, dirty: draft.outlineDirty });
-    edit(startWriting);
+    dispatch(startWriting);
   };
 
   useEffect(() => {
@@ -247,7 +228,12 @@ export function OutlineStep() {
             </span>
           </p>
         )}
-        <Reorder.Group axis="y" values={draft.outline} onReorder={setOutline} className="mt-5 flex flex-col gap-2">
+        <Reorder.Group
+          axis="y"
+          values={draft.outline}
+          onReorder={(outline) => dispatch(setOutline, outline)}
+          className="mt-5 flex flex-col gap-2"
+        >
           <AnimatePresence initial={false}>
             {draft.outline.map((ch, i) => (
               <ChapterRow
@@ -256,14 +242,11 @@ export function OutlineStep() {
                 index={i}
                 pages={pages[i]}
                 canDelete={draft.outline.length > MIN_CHAPTERS}
-                onRename={(title) => setOutline(draft.outline.map((c) => (c.id === ch.id ? { ...c, title } : c)))}
-                onDelete={() => setOutline(draft.outline.filter((c) => c.id !== ch.id))}
+                onRename={(title) => dispatch(renameOutlineChapter, ch.id, title)}
+                onDelete={() => dispatch(deleteOutlineChapter, ch.id)}
                 onMove={(delta) => {
+                  if (!dispatch(moveOutlineChapter, i, delta)) return;
                   const to = i + delta;
-                  if (to < 0 || to >= draft.outline.length) return;
-                  const next = [...draft.outline];
-                  [next[i], next[to]] = [next[to], next[i]];
-                  setOutline(next);
                   // Keep focus on the moved chapter's handle so the next arrow press moves it again.
                   requestAnimationFrame(() =>
                     document.querySelector<HTMLButtonElement>(`[aria-label^="Move chapter ${to + 1}:"]`)?.focus(),
@@ -284,27 +267,11 @@ export function OutlineStep() {
             size="sm"
             icon="add-circle"
             disabled={draft.outline.length >= MAX_CHAPTERS}
-            onClick={() =>
-              setOutline([
-                ...draft.outline,
-                {
-                  id: `own-${uid()}`,
-                  title: "New chapter",
-                  summary: "",
-                  icon: "note-2",
-                  sourceId: null,
-                },
-              ])
-            }
+            onClick={() => dispatch(addOutlineChapter)}
           >
             Add chapter
           </Button>
-          <Button
-            variant="tool"
-            size="sm"
-            icon="refresh-2"
-            onClick={() => setOutline(alternativeOutline(book, a, draft.outline))}
-          >
+          <Button variant="tool" size="sm" icon="refresh-2" onClick={() => dispatch(anotherOutline)}>
             Another outline
           </Button>
           <Button variant="tool" size="sm" icon="task-square" onClick={() => setPasteOpen(true)}>
@@ -317,14 +284,7 @@ export function OutlineStep() {
             <p className="text-label font-medium text-ink">Book style</p>
             <span className="text-body-s text-ink-3">change any time</span>
           </div>
-          <StylePicker
-            value={draft.style}
-            onChange={(style: BookStyle) =>
-              edit((d) => {
-                d.style = style;
-              })
-            }
-          />
+          <StylePicker value={draft.style} onChange={(style) => dispatch(setStyle, style)} />
         </div>
 
         <div className="mt-auto pt-6">
@@ -362,7 +322,7 @@ export function OutlineStep() {
             <Button
               disabled={parseOutline(pasted, book).length < MIN_CHAPTERS}
               onClick={() => {
-                setOutline(parseOutline(pasted, book));
+                dispatch(setOutline, parseOutline(pasted, book));
                 setPasteOpen(false);
                 setPasted("");
               }}

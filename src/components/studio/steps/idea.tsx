@@ -11,7 +11,8 @@ import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
 import { Button } from "@/components/ui/button";
 import { detectKind, isVague } from "@/lib/book";
-import { useDraft, useEdit } from "@/lib/store";
+import { overrideKind, pickExampleIdea, updateAnswers } from "@/lib/draft";
+import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { useStepNav } from "../nav";
 import { StepCard } from "../step-card";
 
@@ -19,8 +20,8 @@ import { StepCard } from "../step-card";
 const DEMO_IDEA = "Dinner in 20 minutes for busy parents";
 
 export function IdeaStep() {
-  const draft = useDraft()!;
-  const edit = useEdit();
+  const draft = useRequiredDraft();
+  const dispatch = useDispatch();
   const { next } = useStepNav();
   const ref = useRef<HTMLTextAreaElement>(null);
   const a = draft.answers;
@@ -67,18 +68,12 @@ export function IdeaStep() {
     ref.current?.focus({ preventScroll: true });
   }, []);
 
-  const setIdea = (value: string) =>
-    edit((d) => {
-      d.answers.idea = value;
-    });
+  const setIdea = (idea: string) => dispatch(updateAnswers, { idea });
 
   const flipKind = () => {
     const to = kind === "guide" ? "story" : "guide";
     track("kind_overridden", { from: kind, to });
-    edit((d) => {
-      d.answers.kind = to;
-      d.answers.kindOverridden = true;
-    });
+    dispatch(overrideKind, to);
   };
 
   return (
@@ -176,10 +171,7 @@ export function IdeaStep() {
               icon={c.icon}
               selected={idea === c.idea}
               onClick={() => {
-                edit((d) => {
-                  d.answers.idea = c.idea;
-                  d.answers.kindOverridden = false;
-                });
+                dispatch(pickExampleIdea, c.idea);
                 ref.current?.focus({ preventScroll: true });
               }}
             >

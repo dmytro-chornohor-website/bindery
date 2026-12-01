@@ -10,30 +10,23 @@ import { TagList } from "@/components/ui/tag-list";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
-import { useDraft, useEdit } from "@/lib/store";
+import { appendTouch, updateAnswers } from "@/lib/draft";
+import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { formatTime, useSpeech } from "@/lib/use-speech";
 import { useStepNav } from "../nav";
 import { FieldLabel, StepCard } from "../step-card";
 
-const join = (a: string, b: string) => (a.trim() ? `${a.trim()} ${b}` : b);
-
 export function TouchStep() {
-  const draft = useDraft()!;
-  const edit = useEdit();
+  const draft = useRequiredDraft();
+  const dispatch = useDispatch();
   const { next, back } = useStepNav();
   const a = draft.answers;
   const [expanded, setExpanded] = useState(false);
   const boxRef = useRef<HTMLTextAreaElement>(null);
 
-  const setTouch = (v: string) =>
-    edit((d) => {
-      d.answers.touch = v;
-    });
+  const setTouch = (touch: string) => dispatch(updateAnswers, { touch });
   const speech = useSpeech(
-    (phrase) =>
-      edit((d) => {
-        d.answers.touch = join(d.answers.touch, phrase);
-      }),
+    (phrase) => dispatch(appendTouch, phrase),
     a.kind === "guide"
       ? "Every Sunday my grandma made a huge pot of lentil soup and froze it in jars. On busy weeknights we thawed one, added a handful of pasta, and dinner was ready in fifteen minutes."
       : "My grandfather kept a lamp in the window every night, even after the boats stopped coming. He said someone out there might still be finding their way home.",
@@ -179,11 +172,7 @@ export function TouchStep() {
             tone="mint"
             items={a.include}
             placeholder="e.g. Grandma's lentil soup"
-            onChange={(items) =>
-              edit((d) => {
-                d.answers.include = items;
-              })
-            }
+            onChange={(include) => dispatch(updateAnswers, { include })}
           />
         </div>
         <div>
@@ -193,11 +182,7 @@ export function TouchStep() {
             tone="danger"
             items={a.exclude}
             placeholder="e.g. Calorie counting"
-            onChange={(items) =>
-              edit((d) => {
-                d.answers.exclude = items;
-              })
-            }
+            onChange={(exclude) => dispatch(updateAnswers, { exclude })}
           />
         </div>
       </div>

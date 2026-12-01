@@ -10,7 +10,7 @@ import { MicButton } from "@/components/ui/mic-button";
 import type { IconName } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
-import type { ChatMessage } from "@/lib/store";
+import type { ChatMessage } from "@/lib/draft";
 import { formatTime, useSpeech } from "@/lib/use-speech";
 
 export interface QuickReply {

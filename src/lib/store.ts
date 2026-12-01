@@ -3,80 +3,8 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { createDraft, type DemoFlags, type Draft } from "./draft";
 import { looksLikeDraft, throttledLocalStorage } from "./draft/persist";
-import {
-  type Answers,
-  type Block,
-  type BookStyle,
-  buildOutline,
-  type CoverSettings,
-  detectKind,
-  findBaseBook,
-  getBook,
-  kickerFor,
-  moodForIdea,
-  type OutlineChapter,
-  titleOptions,
-} from "@/lib/book";
-
-export type InterviewStep = "idea" | "details" | "touch" | "title" | "outline";
-export type Phase = "interview" | "cover" | "book" | "done";
-export const INTERVIEW_STEPS: InterviewStep[] = ["idea", "details", "touch", "title", "outline"];
-
-export type ChapterStatus = "waiting" | "writing" | "ready" | "failed";
-
-export interface ChatMessage {
-  id: string;
-  from: "ai" | "user";
-  text: string;
-  meta?: string;
-  suggestions?: string[];
-}
-
-export interface ChapterState {
-  status: ChapterStatus;
-  /** 0..1 while writing — how much of the chapter is already on the page. */
-  progress: number;
-  blocks: Block[];
-  /** A proposed change waiting for Keep new / Keep original. */
-  pending?: { blocks: Block[]; request: string };
-  rating?: "up" | "down";
-  chat: ChatMessage[];
-}
-
-export interface Draft {
-  id: string;
-  createdAt: number;
-  savedAt: number;
-  phase: Phase;
-  step: InterviewStep;
-  /** Furthest interview step reached — completed steps stay clickable in the stepper. */
-  reached: number;
-  baseId: string;
-  answers: Answers;
-  titleOffset: number;
-  signature?: string;
-  photo?: string;
-  outline: OutlineChapter[];
-  outlineDirty: boolean;
-  style: BookStyle;
-  cover: CoverSettings;
-  coverChat: ChatMessage[];
-  chapters: Record<string, ChapterState>;
-  activeChapter: string | null;
-  /** The reader follows the chapter being written until the user picks another one. */
-  follow: boolean;
-  finishedAt?: number;
-}
-
-export interface DemoFlags {
-  failNextChapter: boolean;
-  offline: boolean;
-  failPdf: boolean;
-  failNextEdit: boolean;
-  /** Multiplier for writing speed; Skip wait finishes everything at once. */
-  skip: number;
-}
 
 interface StoreState {
   draft: Draft | null;
@@ -86,107 +14,10 @@ interface StoreState {
   discard: () => void;
   /**
    * Applies a change to a copy of the draft. `touch: false` is for background progress (the writer's ticks):
-   * it isn't the person's work, so it doesn't move "Saved".
+   * it isn't the person's work, so it doesn't move "Saved". Components go through `dispatch` instead.
    */
   edit: (recipe: (d: Draft) => void, opts?: { touch?: boolean }) => void;
   setDemo: (patch: Partial<DemoFlags>) => void;
-}
-
-export const uid = () => Math.random().toString(36).slice(2, 10);
-
-const EMPTY_ANSWERS: Answers = {
-  idea: "",
-  kind: "guide",
-  kindOverridden: false,
-  audience: "",
-  outcome: "",
-  genre: "",
-  hero: "",
-  readerAge: "adults",
-  mood: "warm",
-  length: "short",
-  touch: "",
-  include: [],
-  exclude: [],
-  title: "",
-  subtitle: "",
-  author: "",
-};
-
-export function createDraft(): Draft {
-  const now = Date.now();
-  return {
-    id: uid(),
-    createdAt: now,
-    savedAt: 0,
-    phase: "interview",
-    step: "idea",
-    reached: 0,
-    baseId: "guide-template",
-    answers: { ...EMPTY_ANSWERS },
-    titleOffset: 0,
-    outline: [],
-    outlineDirty: false,
-    style: "rich",
-    cover: { variant: 0, brightness: 0, titleScale: 1, seed: 0 },
-    coverChat: [],
-    chapters: {},
-    activeChapter: null,
-    follow: true,
-  };
-}
-
-/**
- * Applies the idea to the draft: book type (unless the user overrode it), base book and
- * the example's defaults. Called when leaving the Idea step.
- */
-export function applyIdea(d: Draft) {
-  const a = d.answers;
-  if (!a.kindOverridden) a.kind = detectKind(a.idea).kind;
-  const base = findBaseBook(a.idea, a.kind);
-  if (base.id !== d.baseId) {
-    const fromExample = !getBook(d.baseId).template;
-    d.baseId = base.id;
-    d.outline = [];
-    d.outlineDirty = false;
-    d.titleOffset = 0;
-    a.title = "";
-    a.subtitle = "";
-    if (!base.template) {
-      a.audience = base.defaults.audience ?? a.audience;
-      a.outcome = base.defaults.outcome ?? a.outcome;
-      a.genre = base.defaults.genre ?? a.genre;
-      a.hero = base.defaults.hero ?? a.hero;
-      a.readerAge = base.defaults.readerAge ?? a.readerAge;
-      a.mood = base.defaultMood;
-    } else {
-      // Coming from an example book: its answers ("Busy parents…") don't belong to a new topic.
-      if (fromExample) {
-        a.audience = "";
-        a.outcome = "";
-        a.genre = "";
-        a.hero = "";
-      }
-      a.mood = moodForIdea(a.idea, a.kind) ?? base.defaultMood;
-    }
-  }
-}
-
-/** First suggestion is pre-selected so the user can just continue (design: "one is pre-selected"). */
-export function ensureTitle(d: Draft) {
-  if (d.answers.title.trim()) return;
-  const opts = titleOptions(getBook(d.baseId), d.answers);
-  d.answers.title = opts[0]?.title ?? "Untitled";
-  d.answers.subtitle = opts[0]?.subtitle ?? "";
-}
-
-export function ensureOutline(d: Draft) {
-  if (d.outline.length && d.outlineDirty) return;
-  d.outline = buildOutline(getBook(d.baseId), d.answers);
-}
-
-export function kickerOf(d: Draft) {
-  return kickerFor(getBook(d.baseId), d.answers);
 }
 
 export const useStore = create<StoreState>()(
@@ -229,6 +60,35 @@ export const useStore = create<StoreState>()(
   ),
 );
 
+/** A named draft transition from src/lib/draft/actions; extra arguments follow the draft. */
+export type DraftAction<A extends unknown[], R> = (d: Draft, ...args: A) => R;
+
+/** Runs an action on the saved draft and returns its result (undefined when there is no draft). */
+export function dispatch<A extends unknown[], R>(action: DraftAction<A, R>, ...args: A): R | undefined {
+  let result: R | undefined;
+  useStore.getState().edit((d) => {
+    result = action(d, ...args);
+  });
+  return result;
+}
+
+/** Same as `dispatch`, for progress that isn't the person's own work: it doesn't move "Saved". */
+export function dispatchBackground<A extends unknown[], R>(action: DraftAction<A, R>, ...args: A): R | undefined {
+  let result: R | undefined;
+  useStore.getState().edit(
+    (d) => {
+      result = action(d, ...args);
+    },
+    { touch: false },
+  );
+  return result;
+}
+
+/** The way components change the draft: `const dispatch = useDispatch(); dispatch(retryChapter, id)`. */
+export function useDispatch() {
+  return dispatch;
+}
+
 /** Reads the saved draft after mount, so the server HTML and the first client render match. */
 export function useHydrateStore() {
   const hydrated = useStore((s) => s.hydrated);
@@ -248,8 +108,11 @@ export function useDraft() {
   return useStore((s) => s.draft);
 }
 
-export function useEdit() {
-  return useStore((s) => s.edit);
+/** For screens the studio only renders once a draft exists. */
+export function useRequiredDraft() {
+  const draft = useDraft();
+  if (!draft) throw new Error("useRequiredDraft: no draft — this screen renders only inside the studio, after it loads.");
+  return draft;
 }
 
 /** True when the browser says it's offline, or the demo panel simulates it. */

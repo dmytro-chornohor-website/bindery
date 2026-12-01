@@ -6,50 +6,36 @@ import { useEffect, useRef, useState } from "react";
 import { useTimeout } from "@/lib/use-timeout";
 import { ChapterView, BlockView } from "@/components/book/chapter-view";
 import { Cover } from "@/components/book/cover";
-import {
-  applyEdit,
-  ASK_STORY,
-  type Block,
-  type BookStyle,
-  chapterImage,
-  coverPick,
-  getBook,
-  MIN_CHAPTERS,
-  type OutlineChapter,
-  QUICK_EDITS,
-} from "@/lib/book";
+import { type Block, type BookStyle, chapterImage, getBook, MIN_CHAPTERS, type OutlineChapter, QUICK_EDITS } from "@/lib/book";
 import { EditDetailsButton } from "./edit-details";
-import { secondsLeft } from "./writer";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Icon } from "@/components/ui/icon";
-import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT, SPRING } from "@/design/motion";
-import { kickerOf, uid, useDraft, useEdit, useOnline, useStore, type Draft } from "@/lib/store";
+import {
+  addUserMessage,
+  applyChapterEdit,
+  bookProgress,
+  coverOf,
+  kickerOf,
+  pendingDiff,
+  rateChapter,
+  removeChapter,
+  resolvePending,
+  retryChapter,
+  saveChapterText,
+  secondsLeft,
+  selectChapter,
+  setStyle as setDraftStyle,
+  type Draft,
+} from "@/lib/draft";
+import { useDispatch, useOnline, useRequiredDraft, useStore } from "@/lib/store";
 import { useMediaQuery, WIDE } from "@/lib/use-media";
 import { ChatPanel } from "./chat-panel";
 import { StyleToggle } from "./style-picker";
-
-const ILLUSTRATIONS: Record<string, string> = {
-  dinner: "/images/mood-warm.jpg",
-  freelance: "/images/mood-fresh.jpg",
-  lighthouse: "/images/mood-dark.jpg",
-  kite: "/images/mood-playful.jpg",
-};
-
-export function bookProgress(d: Draft) {
-  const states = d.outline.map((c) => d.chapters[c.id]?.status ?? "waiting");
-  return {
-    total: states.length,
-    ready: states.filter((s) => s === "ready").length,
-    failed: states.filter((s) => s === "failed").length,
-    busy: states.some((s) => s === "writing" || s === "waiting"),
-    writingIndex: states.findIndex((s) => s === "writing"),
-  };
-}
 
 // ------------------------------------------------------------------ chapter pills
 
@@ -365,8 +351,8 @@ function TextEditor({ blocks, onSave, onCancel }: { blocks: Block[]; onSave: (b:
 // ------------------------------------------------------------------ book screen
 
 export function BookStep() {
-  const draft = useDraft()!;
-  const edit = useEdit();
+  const draft = useRequiredDraft();
+  const dispatch = useDispatch();
   const online = useOnline();
   const [busy, setBusy] = useState(false);
   const later = useTimeout();
@@ -393,63 +379,25 @@ export function BookStep() {
     else window.scrollTo({ top: 0, behavior: "smooth" });
   }, [view]);
 
-  const onView = (id: string) =>
-    edit((d) => {
-      d.activeChapter = id;
-      // Following the writing resumes only when the user opens the chapter being written.
-      d.follow = d.chapters[id]?.status === "writing";
-    });
+  const onView = (id: string) => dispatch(selectChapter, id);
 
   const setStyle = (style: BookStyle) => {
     track("style_changed", { style });
-    edit((d) => {
-      d.style = style;
-    });
+    dispatch(setDraftStyle, style);
   };
 
   const sendEdit = (text: string, meta: string) => {
     if (!chapter || !state) return;
     track("edit_requested", { chapter: index + 1, via: meta.split(" ")[0].toLowerCase() });
-    edit((d) => {
-      d.chapters[chapter.id].chat.push({ id: uid(), from: "user", text, meta });
-    });
+    dispatch(addUserMessage, chapter.id, text, meta);
     setBusy(true);
     const draftId = draft.id;
     later(() => {
       setBusy(false);
       const { demo, setDemo } = useStore.getState();
-      const source = book.chapters.find((c) => c.id === chapter.sourceId) ?? book.chapters[index % book.chapters.length];
-      edit((d) => {
-        const s = d.chapters[chapter.id];
-        // The book was replaced or the chapter removed while the reply was "being written".
-        if (!s || d.id !== draftId) return;
-        if (demo.failNextEdit) {
-          s.chat.push({
-            id: uid(),
-            from: "ai",
-            text: "That change didn't work. Your chapter is unchanged — try again or ask for something else.",
-          });
-          return;
-        }
-        const lastAi = [...s.chat].reverse().find((m) => m.from === "ai");
-        const res = applyEdit(s.blocks, text, {
-          source,
-          touch: d.answers.touch.trim(),
-          illustration: ILLUSTRATIONS[d.baseId] ?? MOODS[d.answers.mood].image,
-          kind: d.answers.kind,
-          awaitingStory: lastAi?.text === ASK_STORY,
-        });
-        // A story sent in the chat becomes the book's "Your touch" too, so it isn't asked for again.
-        if (res.ok && res.kinds.includes("story-added") && !d.answers.touch.trim()) d.answers.touch = text;
-        if (res.ok) {
-          // On small screens close the sheet so Before / After is in view.
-          setSheet(false);
-          s.pending = { blocks: res.blocks, request: text };
-          s.chat.push({ id: uid(), from: "ai", text: `${res.reply} Compare on the left and keep the version you like.` });
-        } else {
-          s.chat.push({ id: uid(), from: "ai", text: res.coach, suggestions: res.suggestions });
-        }
-      });
+      const proposed = dispatch(applyChapterEdit, { chapterId: chapter.id, draftId, text, fail: demo.failNextEdit });
+      // On small screens close the sheet so Before / After is in view.
+      if (proposed) setSheet(false);
       if (demo.failNextEdit) setDemo({ failNextEdit: false });
       setCompareView("after");
     }, 1400);
@@ -458,65 +406,30 @@ export function BookStep() {
   const resolve = (keep: boolean) => {
     if (!chapter) return;
     track(keep ? "edit_kept" : "edit_reverted", { chapter: index + 1 });
-    edit((d) => {
-      const s = d.chapters[chapter.id];
-      if (!s.pending) return;
-      if (keep) s.blocks = s.pending.blocks;
-      s.pending = undefined;
-      s.chat.push({ id: uid(), from: "ai", text: keep ? "Kept the new version." : "Kept your original. Nothing changed." });
-    });
+    dispatch(resolvePending, chapter.id, keep);
   };
 
   const rate = (rating: "up" | "down") => {
     if (!chapter) return;
     track("chapter_rated", { chapter: index + 1, rating });
-    edit((d) => {
-      const s = d.chapters[chapter.id];
-      s.rating = s.rating === rating ? undefined : rating;
-      if (s.rating === "down" && !s.chat.some((m) => m.text.startsWith("Sorry it missed"))) {
-        s.chat.push({
-          id: uid(),
-          from: "ai",
-          text: "Sorry it missed. What should change?",
-          suggestions: ["Simpler", "More examples", "Shorter"],
-        });
-      }
-    });
+    dispatch(rateChapter, chapter.id, rating);
   };
 
   const retry = () => {
     if (!chapter) return;
     track("chapter_retried", { chapter: index + 1 });
-    edit((d) => {
-      d.chapters[chapter.id] = { ...d.chapters[chapter.id], status: "waiting", progress: 0 };
-      d.follow = true;
-    });
+    dispatch(retryChapter, chapter.id);
   };
 
   const remove = () => {
-    if (!chapter) return;
-    edit((d) => {
-      d.outline = d.outline.filter((c) => c.id !== chapter.id);
-      delete d.chapters[chapter.id];
-      d.activeChapter = d.outline[Math.max(0, index - 1)]?.id ?? "cover";
-    });
+    if (chapter) dispatch(removeChapter, chapter.id);
   };
 
   const comparing = !!state?.pending;
   const shownBlocks = comparing && compareView === "after" ? state!.pending!.blocks : (state?.blocks ?? []);
   // What the change actually did, so "After" is never a guess: changed blocks are marked, and counted in the bar.
   const pending = state?.pending;
-  const diff = pending
-    ? (() => {
-        const before = new Set(state!.blocks.map((b) => JSON.stringify(b)));
-        const after = new Set(pending.blocks.map((b) => JSON.stringify(b)));
-        return {
-          before,
-          added: pending.blocks.filter((b) => !before.has(JSON.stringify(b))).length,
-          removed: state!.blocks.filter((b) => !after.has(JSON.stringify(b))).length,
-        };
-      })()
-    : null;
+  const diff = state ? pendingDiff(state) : null;
 
   // Bring the first change into view when "After" is shown.
   useEffect(() => {
@@ -663,8 +576,8 @@ export function BookStep() {
                     kicker={kickerOf(draft)}
                     author={a.author}
                     mood={a.mood}
-                    art={coverPick(book, draft.cover, draft.answers.mood).art}
-                    layout={coverPick(book, draft.cover, draft.answers.mood).layout}
+                    art={coverOf(draft).art}
+                    layout={coverOf(draft).layout}
                     brightness={draft.cover.brightness}
                     titleScale={draft.cover.titleScale}
                     seed={draft.cover.seed}
@@ -701,9 +614,7 @@ export function BookStep() {
                   blocks={state.blocks}
                   onCancel={() => setEditingText(false)}
                   onSave={(blocks) => {
-                    edit((d) => {
-                      d.chapters[chapter.id].blocks = blocks;
-                    });
+                    dispatch(saveChapterText, chapter.id, blocks);
                     setEditingText(false);
                   }}
                 />

@@ -5,7 +5,8 @@ import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
-import { INTERVIEW_STEPS, useDraft } from "@/lib/store";
+import { INTERVIEW_STEPS } from "@/lib/draft";
+import { useDraft } from "@/lib/store";
 
 interface StepCardProps {
   art: string;

@@ -1,36 +1,23 @@
 "use client";
 
 import { track } from "@/lib/analytics";
-import { applyIdea, ensureOutline, ensureTitle, INTERVIEW_STEPS, useStore, type InterviewStep } from "@/lib/store";
+import { goToStep, nextStep, previousStep, type InterviewStep } from "@/lib/draft";
+import { useDispatch, useStore } from "@/lib/store";
 
 /** Moving between interview steps. Leaving a step applies what it decided. */
 export function useStepNav() {
-  const edit = useStore((s) => s.edit);
+  const dispatch = useDispatch();
 
-  const go = (step: InterviewStep) =>
-    edit((d) => {
-      d.step = step;
-      d.reached = Math.max(d.reached, INTERVIEW_STEPS.indexOf(step));
-      if (step === "title" || step === "outline") ensureTitle(d);
-      if (step === "outline") ensureOutline(d);
-    });
+  const go = (step: InterviewStep) => dispatch(goToStep, step);
 
   const next = () => {
     const d = useStore.getState().draft;
     if (!d) return;
-    const i = INTERVIEW_STEPS.indexOf(d.step);
     track("step_completed", { step: d.step });
-    if (d.step === "idea") edit(applyIdea);
-    const to = INTERVIEW_STEPS[i + 1];
-    if (to) go(to);
+    dispatch(nextStep);
   };
 
-  const back = () => {
-    const d = useStore.getState().draft;
-    if (!d) return;
-    const i = INTERVIEW_STEPS.indexOf(d.step);
-    if (i > 0) go(INTERVIEW_STEPS[i - 1]);
-  };
+  const back = () => dispatch(previousStep);
 
   return { go, next, back };
 }

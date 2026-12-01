@@ -6,12 +6,13 @@ import { Dialog } from "@/components/ui/dialog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { TEXT_LIMITS as LIMITS } from "@/lib/book";
-import { useDraft, useEdit } from "@/lib/store";
+import { setBookDetails } from "@/lib/draft";
+import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { FieldLabel, inputCls } from "./step-card";
 
 function Fields({ onDone }: { onDone: () => void }) {
-  const draft = useDraft()!;
-  const edit = useEdit();
+  const draft = useRequiredDraft();
+  const dispatch = useDispatch();
   const [title, setTitle] = useState(draft.answers.title);
   const [subtitle, setSubtitle] = useState(draft.answers.subtitle);
   const [author, setAuthor] = useState(draft.answers.author);
@@ -20,11 +21,7 @@ function Fields({ onDone }: { onDone: () => void }) {
   const save = () => {
     if (!valid) return;
     track("book_details_edited", { titleChanged: title.trim() !== draft.answers.title });
-    edit((d) => {
-      d.answers.title = title.trim();
-      d.answers.subtitle = subtitle.trim();
-      d.answers.author = author.trim();
-    });
+    dispatch(setBookDetails, { title, subtitle, author });
     onDone();
   };
 

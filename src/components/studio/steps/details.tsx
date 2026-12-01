@@ -4,7 +4,8 @@ import { Chip } from "@/components/ui/chip";
 import { AUDIENCE_CHIPS, GENRE_CHIPS, HERO_CHIPS, OUTCOME_CHIPS, READER_AGES } from "@/content/catalog";
 import { cn } from "@/lib/cn";
 import { getBook, type LengthId, LENGTHS, plannedPages, type ReaderAge, titleTopic } from "@/lib/book";
-import { useDraft, useEdit } from "@/lib/store";
+import { updateDetails } from "@/lib/draft";
+import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { useStepNav } from "../nav";
 import { MoodPicker, OptionCards } from "../pickers";
 import { FieldLabel, inputCls, StepCard } from "../step-card";
@@ -47,8 +48,8 @@ function TextField({
 }
 
 export function DetailsStep() {
-  const draft = useDraft()!;
-  const edit = useEdit();
+  const draft = useRequiredDraft();
+  const dispatch = useDispatch();
   const { next, back } = useStepNav();
   const a = draft.answers;
   // Page counts come from the text this book would really get at each length.
@@ -60,11 +61,7 @@ export function DetailsStep() {
     icon: LENGTHS[id].icon,
   }));
   const set = <K extends keyof typeof a>(key: K, value: (typeof a)[K]) =>
-    edit((d) => {
-      d.answers[key] = value;
-      // Changing answers after the outline exists rebuilds it (unless the user edited it by hand).
-      if (!d.outlineDirty) d.outline = [];
-    });
+    dispatch(updateDetails, { [key]: value } as Pick<typeof a, K>);
 
   return (
     <StepCard

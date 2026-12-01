@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { looksLikeDraft, throttledLocalStorage } from "@/lib/draft/persist";
-import { createDraft } from "@/lib/store";
+import { createDraft } from "@/lib/draft";
 
 describe("saved draft", () => {
   it("accepts a real draft and rejects anything else", () => {

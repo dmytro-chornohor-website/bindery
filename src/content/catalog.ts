@@ -158,3 +158,11 @@ export const SAMPLE_COVERS = [
   { title: "The Last Lighthouse", src: "/images/art-lighthouse-1.jpg" },
   { title: "Pip and the Moon Kite", src: "/images/art-kite-1.jpg" },
 ];
+
+/** The picture "Add an illustration" puts into a chapter of an example book; other books use their mood's picture. */
+export const EDIT_ILLUSTRATIONS: Record<string, string> = {
+  dinner: "/images/mood-warm.jpg",
+  freelance: "/images/mood-fresh.jpg",
+  lighthouse: "/images/mood-dark.jpg",
+  kite: "/images/mood-playful.jpg",
+};

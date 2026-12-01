@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
-import { useStore } from "@/lib/store";
-import { finishAll } from "./writer";
+import { finishAll } from "@/lib/draft";
+import { useDispatch, useStore } from "@/lib/store";
 
 function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -45,7 +45,7 @@ export function DemoPanel() {
   const [open, setOpen] = useState(false);
   const demo = useStore((s) => s.demo);
   const setDemo = useStore((s) => s.setDemo);
-  const edit = useStore((s) => s.edit);
+  const dispatch = useDispatch();
   const phase = useStore((s) => s.draft?.phase);
   const root = useRef<HTMLDivElement>(null);
 
@@ -101,7 +101,7 @@ export function DemoPanel() {
             <button
               type="button"
               disabled={phase !== "book" && phase !== "cover"}
-              onClick={() => edit(finishAll)}
+              onClick={() => dispatch(finishAll)}
               className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-white text-label-s font-medium text-ink hover:bg-white/90 disabled:opacity-40"
             >
               <Icon name="timer" size={16} soft="light" />

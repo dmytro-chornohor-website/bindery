@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Cover } from "@/components/book/cover";
-import { coverPick, getBook } from "@/lib/book";
 import { EditDetailsButton } from "./edit-details";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,8 @@ import { cn } from "@/lib/cn";
 import { bookStats, toShared } from "@/lib/export";
 import { DUR, EASE_OUT } from "@/design/motion";
 import { shareUrl } from "@/lib/share";
-import { kickerOf, useDraft, useEdit, useStore } from "@/lib/store";
+import { coverOf, kickerOf, setPhase } from "@/lib/draft";
+import { useDispatch, useRequiredDraft, useStore } from "@/lib/store";
 
 type PdfState = "idle" | "building" | "error";
 
@@ -29,7 +29,7 @@ function slug(s: string) {
 }
 
 export function DoneStep() {
-  const draft = useDraft()!;
+  const draft = useRequiredDraft();
 
   // Confetti once, right after Finish — not when someone comes back to a book finished earlier.
   useEffect(() => {
@@ -40,8 +40,8 @@ export function DoneStep() {
     sessionStorage.setItem(key, "1");
     void import("@/lib/celebrate").then((m) => m.celebrate());
   }, [draft.finishedAt]);
-  const edit = useEdit();
-  const book = getBook(draft.baseId);
+  const dispatch = useDispatch();
+  const cover = coverOf(draft);
   const shared = useMemo(() => toShared(draft), [draft]);
   // The studio renders only in the browser (after the saved draft loads), so window is available.
   const origin = typeof window === "undefined" ? "" : window.location.origin;
@@ -118,8 +118,8 @@ export function DoneStep() {
             kicker={kickerOf(draft)}
             author={shared.author}
             mood={shared.mood}
-            art={coverPick(book, draft.cover, draft.answers.mood).art}
-            layout={coverPick(book, draft.cover, draft.answers.mood).layout}
+            art={cover.art}
+            layout={cover.layout}
             brightness={draft.cover.brightness}
             titleScale={draft.cover.titleScale}
             seed={draft.cover.seed}
@@ -296,7 +296,7 @@ export function DoneStep() {
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">
-          <Button variant="secondary" icon="edit-2" onClick={() => edit((d) => void (d.phase = "book"))}>
+          <Button variant="secondary" icon="edit-2" onClick={() => dispatch(setPhase, "book")}>
             Edit book
           </Button>
           <Button variant="ghost" icon="add-circle" onClick={() => setConfirmNew(true)}>
