@@ -9,16 +9,25 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
-import { SubmitHint } from "@/components/ui/kbd";
 import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/lib/motion";
-import { alternativeOutline, getBook, LENGTHS, parseOutline, type OutlineChapter } from "@/lib/sim";
+import { COVER_ARTS } from "@/content/catalog";
+import {
+  alternativeOutline,
+  CHAPTER_TITLE_MAX,
+  chapterBlocks,
+  chapterPages,
+  getBook,
+  LENGTHS,
+  parseOutline,
+  type OutlineChapter,
+} from "@/lib/sim";
 import { kickerOf, uid, useDraft, useEdit, type Draft } from "@/lib/store";
 import type { BookStyle } from "@/lib/types";
 import { useStepNav } from "../nav";
-import { BackButton, stickyActions } from "../step-card";
+import { BackButton, StepProgress, stickyActions } from "../step-card";
 import { StylePicker } from "../style-picker";
 
 export function startWriting(d: Draft) {
@@ -46,12 +55,14 @@ export function startWriting(d: Draft) {
 function ChapterRow({
   ch,
   index,
+  pages,
   onRename,
   onDelete,
   canDelete,
 }: {
   ch: OutlineChapter;
   index: number;
+  pages: number;
   onRename: (title: string) => void;
   onDelete: () => void;
   canDelete: boolean;
@@ -95,7 +106,7 @@ function ChapterRow({
           <input
             autoFocus
             value={value}
-            maxLength={80}
+            maxLength={CHAPTER_TITLE_MAX}
             aria-label={`Rename chapter ${index + 1}`}
             onChange={(e) => setValue(e.target.value)}
             onBlur={save}
@@ -115,6 +126,9 @@ function ChapterRow({
         )}
         {ch.summary && <p className="truncate text-body-s text-ink-2">{ch.summary}</p>}
       </div>
+      <span className="shrink-0 whitespace-nowrap rounded-full bg-surface px-2.5 py-1 text-caption font-medium text-ink-2 shadow-soft">
+        ~{pages} {pages === 1 ? "page" : "pages"}
+      </span>
       <div className="flex opacity-60 transition-opacity duration-[var(--dur-fast)] group-hover:opacity-100 group-focus-within:opacity-100">
         <IconButton
           icon="edit-2"
@@ -141,6 +155,10 @@ export function OutlineStep() {
   const a = draft.answers;
   const book = getBook(draft.baseId);
   const tooFew = draft.outline.length < 3;
+  const pages = draft.outline.map((ch, i) => chapterPages(chapterBlocks(book, ch, i, a)));
+  const totalPages = 3 + pages.reduce((n, p) => n + p, 0) + (a.author.trim() ? 1 : 0);
+  // A portrait illustration of this book fits the tall column; templates keep the generic one.
+  const asideArt = COVER_ARTS[book.id]?.[1] ?? "/images/step-outline.jpg";
 
   const setOutline = (outline: OutlineChapter[]) =>
     edit((d) => {
@@ -178,7 +196,7 @@ export function OutlineStep() {
     <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[55rem] gap-4 xl:max-w-[96rem] xl:grid-cols-[minmax(0,31.25rem)_minmax(0,1fr)]">
       {/* calm visual on the left, the work on the right (v3 change #17) */}
       <aside className="relative hidden h-[calc(100dvh-7rem)] overflow-hidden rounded-xl xl:sticky xl:top-[5.5rem] xl:block">
-        <Image src="/images/step-outline.jpg" alt="" fill sizes="500px" priority className="object-cover" />
+        <Image src={asideArt} alt="" fill sizes="32rem" priority className="object-cover object-top" />
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -206,7 +224,7 @@ export function OutlineStep() {
       <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:min-h-[calc(100dvh-7rem)] md:px-10 md:py-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-h1 font-semibold text-ink">Check your chapters</h1>
-          <p className="text-body-s text-ink-3">Fixing the structure now is free</p>
+          <p className="text-body-s text-ink-3">≈ {totalPages} pages · fixing the structure now is free</p>
         </div>
         <Reorder.Group axis="y" values={draft.outline} onReorder={setOutline} className="mt-5 flex flex-col gap-2">
           <AnimatePresence initial={false}>
@@ -215,6 +233,7 @@ export function OutlineStep() {
                 key={ch.id}
                 ch={ch}
                 index={i}
+                pages={pages[i]}
                 canDelete={draft.outline.length > 3}
                 onRename={(title) => setOutline(draft.outline.map((c) => (c.id === ch.id ? { ...c, title } : c)))}
                 onDelete={() => setOutline(draft.outline.filter((c) => c.id !== ch.id))}
@@ -282,8 +301,8 @@ export function OutlineStep() {
           </Banner>
           <footer className={cn("mt-5 flex items-center gap-3", stickyActions)}>
             <BackButton onClick={back} />
+            <StepProgress />
             <div className="ml-auto flex items-center gap-3 max-sm:flex-1 max-sm:justify-end">
-              <SubmitHint />
               <Button
                 onClick={write}
                 disabled={tooFew}
@@ -335,8 +354,22 @@ export function OutlineStep() {
         <p
           className={cn("mt-2 text-caption", pasted && parseOutline(pasted, book).length < 3 ? "text-ink-danger" : "text-ink-3")}
         >
-          {parseOutline(pasted, book).length} chapters · at least 3 needed
+          {parseOutline(pasted, book).length} of 20 chapters · at least 3 needed · titles up to {CHAPTER_TITLE_MAX} characters
         </p>
+        {/* Numbers are added for you: whatever the pasted lines start with, the chapters come out 1, 2, 3… */}
+        {parseOutline(pasted, book).length > 0 && (
+          <ol className="mt-3 max-h-48 overflow-y-auto rounded-lg border border-line-subtle bg-surface p-3 text-body-s text-ink">
+            {parseOutline(pasted, book).map((c, i) => (
+              <li key={c.id} className="flex gap-2 py-0.5">
+                <span className="w-6 shrink-0 text-right tabular-nums text-ink-3">{i + 1}.</span>
+                <span className="min-w-0 truncate">
+                  {c.title}
+                  {c.summary && <span className="text-ink-3"> — {c.summary}</span>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
       </Dialog>
     </div>
   );

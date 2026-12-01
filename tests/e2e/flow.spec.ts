@@ -42,7 +42,7 @@ test("happy path: idea → book → PDF and share link", async ({ page, context 
   await page.getByRole("button", { name: "Download PDF" }).click();
   expect((await download).suggestedFilename()).toBe("dinner-in-twenty.pdf");
 
-  const link = await page.locator("#share-link").inputValue();
+  const link = (await page.locator("#share-link").textContent())!;
   const reader = await context.newPage();
   await reader.goto(link);
   await expect(reader.getByRole("heading", { level: 1, name: "Dinner in Twenty" })).toBeVisible();

@@ -96,7 +96,12 @@ export function ChatPanel({
                   <LogoMark size={14} />
                 </span>
               )}
-              <div className={cn("max-w-[82%]", m.from === "user" && "rounded-lg bg-inverse px-3 py-2.5 text-ink-inverse")}>
+              <div
+                className={cn(
+                  "min-w-0 max-w-[82%] [overflow-wrap:anywhere]",
+                  m.from === "user" && "rounded-lg bg-inverse px-3 py-2.5 text-ink-inverse",
+                )}
+              >
                 <p className={cn("text-body-s", m.from === "ai" ? "pt-1 text-ink" : "text-ink-inverse")}>{m.text}</p>
                 <p className={cn("mt-1 text-caption", m.from === "ai" ? "text-ink-3" : "text-white/60")}>
                   {m.from === "ai" ? "Editor" : (m.meta ?? "Typed")}
@@ -145,13 +150,13 @@ export function ChatPanel({
       </div>
 
       {lockedReason ? (
-        <p className="mt-3 rounded-full border border-line bg-subtle px-4 py-3 text-body-s text-ink-3">{lockedReason}</p>
+        <p className="mt-3 rounded-lg border border-line bg-subtle px-4 py-3 text-body-s text-ink-3">{lockedReason}</p>
       ) : (
         <form
           className={cn(
             "mt-3 flex items-center gap-2 rounded-full border bg-surface py-1.5 pl-4 pr-1.5 transition-[border-color,box-shadow] duration-[var(--dur-base)]",
             speech.listening
-              ? "border-line-focus shadow-[0_0_0_0.25rem_var(--orange-50)]"
+              ? "border-line-focus shadow-[0_0_0_0.25rem_var(--sky-50)]"
               : "border-line focus-within:border-line-focus",
           )}
           onSubmit={(e) => {

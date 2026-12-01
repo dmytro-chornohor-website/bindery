@@ -3,19 +3,12 @@
 import { Chip } from "@/components/ui/chip";
 import { AUDIENCE_CHIPS, GENRE_CHIPS, HERO_CHIPS, OUTCOME_CHIPS, READER_AGES } from "@/content/catalog";
 import { cn } from "@/lib/cn";
-import { LENGTHS } from "@/lib/sim";
+import { getBook, LENGTHS, plannedPages } from "@/lib/sim";
 import { useDraft, useEdit } from "@/lib/store";
 import type { LengthId, ReaderAge } from "@/lib/types";
 import { useStepNav } from "../nav";
 import { MoodPicker, OptionCards } from "../pickers";
 import { FieldLabel, inputCls, StepCard } from "../step-card";
-
-const LENGTH_OPTIONS = (Object.keys(LENGTHS) as LengthId[]).map((id) => ({
-  id,
-  label: LENGTHS[id].label,
-  hint: LENGTHS[id].pages,
-  icon: LENGTHS[id].icon,
-}));
 
 function TextField({
   id,
@@ -59,6 +52,14 @@ export function DetailsStep() {
   const edit = useEdit();
   const { next, back } = useStepNav();
   const a = draft.answers;
+  // Page counts come from the text this book would really get at each length.
+  const book = getBook(draft.baseId);
+  const lengthOptions = (Object.keys(LENGTHS) as LengthId[]).map((id) => ({
+    id,
+    label: LENGTHS[id].label,
+    hint: `~${plannedPages(book, a, id)} pages`,
+    icon: LENGTHS[id].icon,
+  }));
   const set = <K extends keyof typeof a>(key: K, value: (typeof a)[K]) =>
     edit((d) => {
       d.answers[key] = value;
@@ -69,6 +70,7 @@ export function DetailsStep() {
   return (
     <StepCard
       art="/images/step-readers.jpg"
+      artPosition="50% 40%"
       artLabel={a.kind === "guide" ? "Step 2 of 5 · Your reader" : "Step 2 of 5 · Your story"}
       title={a.kind === "guide" ? "Who is this book for?" : "Tell me about your story"}
       onBack={back}
@@ -137,7 +139,7 @@ export function DetailsStep() {
           <OptionCards<LengthId>
             group="length"
             label="Length"
-            options={LENGTH_OPTIONS}
+            options={lengthOptions}
             value={a.length}
             onChange={(v) => set("length", v)}
           />

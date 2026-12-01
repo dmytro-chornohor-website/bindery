@@ -75,9 +75,9 @@ export function DoneStep() {
       setCopyFailed(false);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      // Clipboard blocked: select the link so it can be copied by hand.
+      // Clipboard blocked: show the link as a field and select it so it can be copied by hand.
       setCopyFailed(true);
-      linkRef.current?.select();
+      requestAnimationFrame(() => linkRef.current?.select());
     }
   };
 
@@ -180,19 +180,31 @@ export function DoneStep() {
         </div>
 
         <div className="mt-8">
-          <label htmlFor="share-link" className="text-label font-medium text-ink">
+          <p id="share-link-label" className="text-label font-medium text-ink">
             Share link
-          </label>
+          </p>
           <div className="mt-2 flex items-center gap-2 rounded-full border border-line bg-subtle py-1.5 pl-4 pr-1.5">
             <Icon name="link" size={18} className="text-icon-2" />
-            <input
-              id="share-link"
-              ref={linkRef}
-              readOnly
-              value={url}
-              onFocus={(e) => e.currentTarget.select()}
-              className="h-9 min-w-0 flex-1 truncate bg-transparent text-body-s text-ink-2 focus:outline-none"
-            />
+            {/* Plain text, not an input: Safari can leave a truncated read-only input blank until it is focused.
+                The input appears only when copying is blocked and the link has to be selected by hand. */}
+            {copyFailed ? (
+              <input
+                ref={linkRef}
+                readOnly
+                value={url}
+                aria-labelledby="share-link-label"
+                onFocus={(e) => e.currentTarget.select()}
+                className="h-9 min-w-0 flex-1 bg-transparent text-body-s text-ink-2 focus:outline-none"
+              />
+            ) : (
+              <span
+                id="share-link"
+                aria-labelledby="share-link-label"
+                className="flex h-9 min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap text-body-s text-ink-2 [mask-image:linear-gradient(90deg,#000_85%,transparent)]"
+              >
+                {url}
+              </span>
+            )}
             <Button
               size="sm"
               variant={copied ? "secondary" : "primary"}

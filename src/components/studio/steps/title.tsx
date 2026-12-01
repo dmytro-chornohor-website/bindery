@@ -28,7 +28,9 @@ export function TitleStep() {
   const photoInput = useRef<HTMLInputElement>(null);
   const sigInput = useRef<HTMLInputElement>(null);
 
-  const titleTooLong = a.title.length > 70;
+  // The cover steps the type down for long titles; past this it can't stay readable.
+  const TITLE_MAX = 60;
+  const titleTooLong = a.title.length > TITLE_MAX;
   const titleEmpty = !a.title.trim();
 
   const pick = (title: string, subtitle: string) => {
@@ -42,6 +44,7 @@ export function TitleStep() {
   return (
     <StepCard
       art="/images/step-title.jpg"
+      artPosition="50% 25%"
       artLabel="Step 4 of 5 · Title"
       title="Pick a title"
       aside={
@@ -141,7 +144,7 @@ export function TitleStep() {
                 id="own-title"
                 autoFocus
                 value={a.title}
-                maxLength={90}
+                maxLength={TITLE_MAX}
                 placeholder="Your title"
                 aria-invalid={titleTooLong}
                 aria-describedby="title-hint"
@@ -153,7 +156,8 @@ export function TitleStep() {
                 className={cn(inputCls, "h-12 font-serif text-[1.25rem]")}
               />
               <p id="title-hint" className={cn("mt-1.5 text-caption", titleTooLong ? "text-ink-danger" : "text-ink-3")}>
-                {titleTooLong ? "That's long for a cover. Try under 70 characters." : "Short titles read best on a cover."}
+                {a.title.length}/{TITLE_MAX} ·{" "}
+                {a.title.length > 40 ? "Long titles get smaller type on the cover." : "Short titles read best on a cover."}
               </p>
             </div>
             <div>
@@ -163,7 +167,7 @@ export function TitleStep() {
               <input
                 id="own-subtitle"
                 value={a.subtitle}
-                maxLength={90}
+                maxLength={80}
                 placeholder="Subtitle (optional)"
                 onChange={(e) =>
                   edit((d) => {
@@ -187,7 +191,7 @@ export function TitleStep() {
             <input
               id="author"
               value={a.author}
-              maxLength={60}
+              maxLength={40}
               placeholder="Your name"
               autoComplete="name"
               onChange={(e) =>

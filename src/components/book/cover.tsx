@@ -59,7 +59,7 @@ export function Cover({
   const light = 1 + brightness * 0.1;
   const len = title.length;
   // Long titles step down so they never overflow; titleScale comes from the cover chat ("bigger title").
-  const base = (len > 34 ? 9.5 : len > 22 ? 11.5 : 14) * titleScale;
+  const base = (len > 48 ? 8 : len > 34 ? 9.5 : len > 22 ? 11.5 : 14) * titleScale;
   const authorText = author.trim();
 
   const shell = cn(

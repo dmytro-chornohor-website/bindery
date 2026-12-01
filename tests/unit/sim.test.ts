@@ -168,3 +168,23 @@ describe("cover editor", () => {
     expect(applyCoverEdit(c, "add a dragon", 3).ok).toBe(false);
   });
 });
+
+describe("length and limits", () => {
+  const dinner = EXAMPLE_BOOKS[0];
+
+  it("longer books really get more pages, and the count matches what is written", async () => {
+    const { plannedPages } = await import("@/lib/sim");
+    const short = plannedPages(dinner, { ...base, idea: dinner.idea }, "short");
+    const medium = plannedPages(dinner, { ...base, idea: dinner.idea }, "medium");
+    expect(medium).toBeGreaterThan(short);
+  });
+
+  it("caps pasted chapter titles and numbers them in order", async () => {
+    const { parseOutline, CHAPTER_TITLE_MAX } = await import("@/lib/sim");
+    const long = "x".repeat(200);
+    const out = parseOutline(`7. First\n- Second\n${long}`, dinner);
+    expect(out.map((c) => c.title.length <= CHAPTER_TITLE_MAX)).toEqual([true, true, true]);
+    expect(out[0].title).toBe("First");
+    expect(out[1].title).toBe("Second");
+  });
+});

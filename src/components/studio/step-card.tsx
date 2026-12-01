@@ -4,11 +4,13 @@ import Image from "next/image";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { SubmitHint } from "@/components/ui/kbd";
 import { cn } from "@/lib/cn";
+import { INTERVIEW_STEPS, useDraft } from "@/lib/store";
 
 interface StepCardProps {
   art: string;
+  /** Focal point of the illustration (CSS object-position), so faces never get cropped. */
+  artPosition?: string;
   artLabel: string;
   title: ReactNode;
   lead?: ReactNode;
@@ -25,10 +27,11 @@ interface StepCardProps {
 
 /**
  * One interview question per screen: illustration strip, question, answer, footer actions.
- * ⌘/Ctrl + Enter continues from anywhere on the step.
+ * Ctrl/⌘ + Enter still continues (announced on the button), but no Mac-only hint is shown.
  */
 export function StepCard({
   art,
+  artPosition = "50% 35%",
   artLabel,
   title,
   lead,
@@ -62,8 +65,16 @@ export function StepCard({
         className,
       )}
     >
-      <div className="relative h-[6.25rem] overflow-hidden rounded-lg bg-muted">
-        <Image src={art} alt="" fill sizes="720px" priority className="object-cover" />
+      <div className="relative aspect-[16/5] max-h-[14rem] overflow-hidden rounded-lg bg-muted">
+        <Image
+          src={art}
+          alt=""
+          fill
+          sizes="(min-width: 768px) 50rem, 100vw"
+          priority
+          className="object-cover"
+          style={{ objectPosition: artPosition }}
+        />
         <span className="absolute left-3.5 top-3.5 rounded-full bg-surface px-3 py-1 text-label-s font-medium text-ink shadow-soft">
           {artLabel}
         </span>
@@ -78,6 +89,7 @@ export function StepCard({
       <div className="mt-6 flex flex-1 flex-col">{children}</div>
       <footer className={cn("mt-10 flex items-center gap-3", stickyActions)}>
         {onBack && <BackButton onClick={onBack} />}
+        <StepProgress />
         {footerNote}
         <div className="ml-auto flex items-center gap-3 max-sm:flex-1 max-sm:justify-end">
           {onSkip && (
@@ -85,7 +97,6 @@ export function StepCard({
               Skip for now
             </Button>
           )}
-          <SubmitHint />
           <Button
             onClick={onNext}
             disabled={nextDisabled}
@@ -98,6 +109,34 @@ export function StepCard({
         </div>
       </footer>
     </section>
+  );
+}
+
+/** Five small segments by the main action: how many steps are done and left, where the eye lands last. */
+export function StepProgress() {
+  const draft = useDraft();
+  if (!draft) return null;
+  const current = INTERVIEW_STEPS.indexOf(draft.step);
+  return (
+    <div className="flex items-center gap-2.5">
+      <ol className="flex gap-1" aria-label={`Step ${current + 1} of ${INTERVIEW_STEPS.length}`}>
+        {INTERVIEW_STEPS.map((s, i) => (
+          <li
+            key={s}
+            aria-current={i === current ? "step" : undefined}
+            className={cn(
+              "h-1.5 rounded-full transition-colors duration-[var(--dur-base)]",
+              i === current ? "w-6 bg-inverse" : "w-3",
+              i < current && "bg-icon-sky",
+              i > current && "bg-line-strong",
+            )}
+          />
+        ))}
+      </ol>
+      <span className="hidden text-caption text-ink-3 lg:inline" aria-hidden>
+        {current + 1} of {INTERVIEW_STEPS.length}
+      </span>
+    </div>
   );
 }
 
@@ -147,4 +186,4 @@ export function FieldLabel({
 }
 
 export const inputCls =
-  "w-full rounded-lg border border-line bg-surface px-4 text-body-l text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] duration-[var(--dur-fast)] hover:border-line-strong focus:border-line-focus focus:outline-none focus:ring-4 focus:ring-[var(--orange-50)]";
+  "w-full rounded-lg border border-line bg-surface px-4 text-body-l text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] duration-[var(--dur-fast)] hover:border-line-strong focus:border-line-focus focus:outline-none focus:ring-4 focus:ring-[var(--sky-50)]";

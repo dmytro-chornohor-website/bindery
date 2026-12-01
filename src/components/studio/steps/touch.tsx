@@ -55,6 +55,7 @@ export function TouchStep() {
   return (
     <StepCard
       art="/images/step-your-touch.jpg"
+      artPosition="50% 30%"
       artLabel="Step 3 of 5 · Your touch · optional"
       title="Make it yours"
       lead={
@@ -70,8 +71,8 @@ export function TouchStep() {
         className={cn(
           "rounded-lg border-2 bg-surface p-[1.125rem] transition-[border-color,box-shadow] duration-[var(--dur-base)]",
           speech.listening
-            ? "border-line-focus shadow-[0_0_0_0.25rem_var(--orange-50)]"
-            : "border-line focus-within:border-line-focus focus-within:shadow-[0_0_0_0.25rem_var(--orange-50)]",
+            ? "border-line-focus shadow-[0_0_0_0.25rem_var(--sky-50)]"
+            : "border-line focus-within:border-line-focus focus-within:shadow-[0_0_0_0.25rem_var(--sky-50)]",
         )}
       >
         <div className="mb-2 flex h-6 items-center justify-between">
@@ -174,7 +175,7 @@ export function TouchStep() {
           />
         </div>
         <div>
-          <FieldLabel>Leave out</FieldLabel>
+          <FieldLabel hint="topics the book should never bring up">Leave out</FieldLabel>
           <TagList
             label="Leave out"
             tone="danger"

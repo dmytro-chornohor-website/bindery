@@ -210,6 +210,8 @@ export function alternativeOutline(book: SourceBook, a: Answers, current: Outlin
 }
 
 /** Paste my own outline: one chapter per non-empty line ("1. Title — summary" works too). */
+export const CHAPTER_TITLE_MAX = 80;
+
 export function parseOutline(text: string, book: SourceBook): OutlineChapter[] {
   const icons = book.chapters.map((c) => c.icon);
   return text
@@ -221,8 +223,9 @@ export function parseOutline(text: string, book: SourceBook): OutlineChapter[] {
       const [title, ...rest] = line.split(/\s+[—–-]\s+/);
       return {
         id: `own-${i}-${Math.random().toString(36).slice(2, 7)}`,
-        title: title.trim(),
-        summary: rest.join(" — ").trim(),
+        // Same limits as renaming a chapter by hand.
+        title: title.trim().slice(0, CHAPTER_TITLE_MAX),
+        summary: rest.join(" — ").trim().slice(0, 120),
         icon: icons[i % icons.length],
         sourceId: book.chapters[i % book.chapters.length]?.id ?? null,
       };
@@ -231,9 +234,33 @@ export function parseOutline(text: string, book: SourceBook): OutlineChapter[] {
 
 // ---------------------------------------------------------------- chapter text
 
+export function wordsIn(blocks: Block[]) {
+  return blocks.reduce(
+    (n, b) => n + ("text" in b ? b.text : "items" in b ? b.items.join(" ") : "").split(/\s+/).filter(Boolean).length,
+    0,
+  );
+}
+
+/** Pages a chapter fills in the A5 PDF (~170 words a page, each chapter starts on a new page). */
+export function chapterPages(blocks: Block[]) {
+  return Math.max(1, Math.ceil(wordsIn(blocks) / 170));
+}
+
+/** What a book of this length would really come to: front matter + every chapter as written + about the author. */
+export function plannedPages(book: SourceBook, a: Answers, length: LengthId) {
+  const answers = { ...a, length };
+  const outline = buildOutline(book, answers);
+  return 3 + outline.reduce((n, ch, i) => n + chapterPages(chapterBlocks(book, ch, i, answers)), 0) + (a.author.trim() ? 1 : 0);
+}
+
 export function chapterBlocks(book: SourceBook, ch: OutlineChapter, index: number, a: Answers): Block[] {
   const source = book.chapters.find((c) => c.id === ch.sourceId) ?? book.chapters[index % book.chapters.length];
   const blocks = source.blocks.map((b) => fillBlock(b, a));
+  // Longer books go deeper: every chapter gets its worked example.
+  if (a.length !== "short" && source.extraExample) {
+    const lastP = blocks.map((b) => b.type).lastIndexOf("p");
+    blocks.splice(lastP >= 0 ? lastP : blocks.length, 0, fillBlock(source.extraExample, a));
+  }
   // The author's own story goes in verbatim, as in the design ("From the author"):
   // into the chapter that mentions one of the "must include" items, or the second chapter.
   const touch = a.touch.trim();
@@ -352,7 +379,14 @@ export function applyEdit(blocks: Block[], request: string, ctx: EditContext): E
     kinds.push(RX.tone.test(text) ? "tone" : "simpler");
   }
 
-  if (RX.examples.test(text)) {
+  const hasExample = next.some(
+    (b) =>
+      b.type === ctx.source.extraExample.type &&
+      "text" in b &&
+      "text" in ctx.source.extraExample &&
+      b.text === ctx.source.extraExample.text,
+  );
+  if (RX.examples.test(text) && !hasExample) {
     const lastP = next.map((b) => b.type).lastIndexOf("p");
     next.splice(lastP >= 0 ? lastP : next.length, 0, ctx.source.extraExample);
     done.push("I added a concrete example");
