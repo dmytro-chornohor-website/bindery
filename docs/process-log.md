@@ -490,3 +490,19 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 **Corrections**
 - Real page counts showed Medium and Long were identical — labels now show what each length produces instead of "~60" and "~200".
 - The mic button's hidden label didn't match its visible word — fixed (label in name).
+
+### Published: GitHub and Vercel
+
+**My decisions**
+- Go ahead with a public repository and a Vercel deploy. Keep the git history as it is; remove it from the current files.
+
+**What Claude did**
+- Checked the repository for secrets and personal data before the first push; translated the internal notes; created `github.com/dmytro-chornohor-website/bindery` and deployed to Vercel (https://bindery-flax.vercel.app), with every push to `main` deploying automatically.
+- Measured the live site in Chrome: largest content painted in 1.3 s on desktop and 0.8 s on a throttled phone profile, no layout shift, about 1 MB per visit. (Google PageSpeed's free daily quota was exhausted, so the numbers come from the browser's own performance API.)
+- Ran the whole flow on the live site, down to the PDF (3 MB with illustrations) and the share link opening in the reader — no errors.
+
+**Corrections**
+- CI failed three times on a clean, slower machine while everything passed locally: Next's generated types didn't exist yet; the inertia test timed milliseconds; Chromium ships an unprefixed `SpeechRecognition` the mock didn't cover; smooth scrolling made clicks wait for moving targets. Fixed the causes (generate types first, measure scroll duration instead of time between commands, stub both names, reduced motion by default in tests). CI is green: 29 of 29.
+
+**Learned**
+- "Passes on my machine" isn't the bar. The first CI run is where timing assumptions show up.
