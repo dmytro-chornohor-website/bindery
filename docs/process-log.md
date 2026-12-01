@@ -412,3 +412,15 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - Check on the screen the person actually uses. A note about responsiveness meant large desktop monitors, not phones.
+
+### Animated background
+
+**My decisions**
+- Gave Claude a WebGL shader ("Mesh drift", from the 21st.dev Shader Builder) and asked for an animated background like it, everywhere.
+
+**What Claude did**
+- One canvas behind every page, recoloured from the reference's dark magenta to the Bindery canvas palette (cream, peach, sky, lilac, butter), so the light design and the white panels stay as they are.
+- Kept it light on the machine: rendered at reduced resolution and 30 fps (a soft blur doesn't need more), paused when the tab is hidden; phones, tablets and reduced-motion get one still frame; without WebGL the old CSS gradient shows.
+
+**Corrections**
+- The first version showed plain white: React's development double-mount released the WebGL context and the second mount drew on a dead one. Restored the reference's deferred release.

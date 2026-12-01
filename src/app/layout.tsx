@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { ShaderBackground } from "@/components/ui/shader-background";
 import "./globals.css";
 
 const ui = Plus_Jakarta_Sans({ variable: "--font-ui", subsets: ["latin"], display: "swap" });
@@ -22,7 +23,10 @@ export const viewport: Viewport = { themeColor: "#f6f3ef" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${ui.variable} ${book.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        <ShaderBackground className="pointer-events-none fixed inset-0 -z-10 size-full" />
+        {children}
+      </body>
     </html>
   );
 }
