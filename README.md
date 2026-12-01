@@ -8,7 +8,7 @@ Built for the Contrast UX *Product Design Builder* home assignment.
 - **Process — how the work used AI:** [`docs/process.md`](docs/process.md) (the short version) · full log in [`docs/process-log.md`](docs/process-log.md)
 - **Usability tests:** five people went through the prototype; results and plan in [`docs/usability-test-plan.md`](docs/usability-test-plan.md)
 - **Research:** [`docs/research.md`](docs/research.md) · [`docs/insights-to-decisions.md`](docs/insights-to-decisions.md) · [`docs/product-strategy.md`](docs/product-strategy.md)
-- **Design (Figma):** research boards, flow, design system and all screen versions; exported screens are in [`docs/screens/`](docs/screens/)
+- **Design system:** lives in the code: tokens in [`src/app/globals.css`](src/app/globals.css), primitives in [`src/components/ui`](src/components/ui); reference in [`docs/design-system.md`](docs/design-system.md)
 
 ## Try it in two minutes
 
@@ -35,8 +35,7 @@ There is no AI model behind the prototype, by design — the brief asks for a si
 - **Illustration depth varies.** "Dinner in Twenty" is fully illustrated (chapter art, six covers, a long version); the other examples have drawn covers but no chapter art, and their Long equals Medium.
 - **English only.** The usability participants needed a translation; the interface in the user's language is the first thing to build after launch.
 - **No EPUB.** PDF and a share link; the Kindle panel explains what stores need.
-- **Research:** desk research and five usability sessions; no interviews and no hands-on competitor testing.
-- **Figma** holds the design up to v3; the coded prototype went further (home page, interview polish, a few contrast fixes) and Figma has not been updated to match.
+- **Research:** desk research, a hands-on first-run check of three competitors (up to their sign-up walls) and five usability sessions; no interviews.
 
 ## Product decisions worth knowing
 
@@ -49,7 +48,7 @@ Full reasoning, with what we moved away from: [`docs/product-v3.md`](docs/produc
 
 ## Stack
 
-Next.js 16 (App Router, static pages) · React 19 · TypeScript (strict) · Tailwind CSS 4 with design tokens mirrored from Figma · [Animate UI](https://animate-ui.com) primitives on Radix + Motion for interactions · Zustand (autosave) · @react-pdf/renderer · lz-string · Vitest + Playwright + axe-core.
+Next.js 16 (App Router, static pages) · React 19 · TypeScript (strict) · Tailwind CSS 4 on a token-based design system · [Animate UI](https://animate-ui.com) primitives on Radix + Motion for interactions · Zustand (autosave) · @react-pdf/renderer · lz-string · Vitest + Playwright + axe-core.
 
 ## Run locally
 
@@ -72,4 +71,4 @@ npm run test:e2e     # happy path, error paths, autosave, accessibility (axe), m
 | `src/content/books` | The written books and templates |
 | `docs/` | Brief, research, strategy, flow, design system, process log |
 
-Illustrations were generated with Figma AI for this prototype; icons are Vuesax Bulk (free set).
+Illustrations were generated with AI image models for this prototype; icons are Vuesax Bulk (free set).

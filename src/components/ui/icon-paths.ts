@@ -1,4 +1,4 @@
-// Vuesax / Iconsax "Bulk" icons, exported from the project's Figma library (page "03 Design system").
+// Vuesax / Iconsax "Bulk" icons (free set), plus a few drawn in the same style (marked below).
 // Free Iconsax icons may be used in commercial products; reselling the set itself is not allowed.
 // Colours are `currentColor`; the back layer keeps `opacity` so `.icon-soft` can lighten it inside buttons.
 

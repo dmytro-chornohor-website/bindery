@@ -1,6 +1,6 @@
 # Design system — Bindery
 
-Source of truth: Figma page "03 Design system". Built from the owner's reference (calm canvas, large rounded panels, generous consistent spacing, black pill for the main action).
+Source of truth: the code. Tokens live in `src/app/globals.css` (primitives → semantic tokens → Tailwind theme); UI primitives in `src/components/ui`. Built from the owner's reference (calm canvas, large rounded panels, generous consistent spacing, black pill for the main action).
 
 ## Colour (variables, Light mode)
 
@@ -31,7 +31,7 @@ Elements that belong to one unit sit visibly closer than elements of the next un
 | Panel edge | `layout/panel-padding` | 24 | Content ↔ panel edge |
 | Group | `gap/group` | 32 | Separate groups inside a panel: question ↔ answer ↔ action |
 
-In Figma every group is its own auto-layout frame with its own gap token; in code, nested flex/grid wrappers with gap tokens — no one-off margins.
+Every group is its own flex/grid wrapper with its own gap token — no one-off margins.
 
 ## Type
 
@@ -55,7 +55,7 @@ Chosen: **Plus Jakarta Sans** (interface) + **Newsreader** (the book). Owner's p
 
 ## Components
 
-The first Figma set; the coded components keep these roles with the v2 colours above.
+The coded components keep these roles with the colours above.
 
 | Component | Variants | Notes |
 |---|---|---|

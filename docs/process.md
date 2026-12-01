@@ -5,14 +5,14 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 ## Roles
 
 - **I decided:** who the product is for, the flow, every visual direction, what to keep and what to cut. I reviewed every screen myself and sent back concrete feedback.
-- **Claude researched, built and checked:** desk research with sources, design drafts in Figma, all of the code, the tests, and screenshot checks after every change.
+- **Claude researched, built and checked:** desk research with sources, early design drafts, all of the code, the tests, and screenshot checks after every change.
 - **Rules in writing.** Claude worked under my own rules plugin (`CLAUDE.md` → `studio`): ask before anything outward-facing, never invent data, plan before architecture, prove every check with a real run. The project's facts and decision log live in [`08_PROJECT_CONTEXT.md`](08_PROJECT_CONTEXT.md).
 
 ## Timeline
 
 | When | What happened |
 |---|---|
-| Day 1 · Nov 30 | Brief → desk research ([`research.md`](research.md)) → product strategy and insight-to-decision map → flow options (I picked "interview + live book") → design v1, v2 and v3 in Figma after my reviews |
+| Day 1 · Nov 30 | Brief → desk research ([`research.md`](research.md)) → product strategy and insight-to-decision map → flow options (I picked "interview + live book") → design drafts v1–v3 after my reviews (the code became the source of truth from day 2) |
 | Day 2 · Dec 1 | Straight to code: the full flow from idea to PDF and share link; a responsive pass; a new home page built from my reference; large-screen scaling for large desktop monitors; an animated background; smooth scrolling |
 | Day 2 · Dec 1 | My walkthrough of every studio step → three rounds of fixes: interface, illustrations and content, live interactions (dictation, chat, editing) |
 | Day 2 · Dec 1 | Four reviews in a hiring reviewer's shoes (brief fit, UX, code, QA) → bug fixes, docs made to match the product, and a stronger path for a topic of your own |

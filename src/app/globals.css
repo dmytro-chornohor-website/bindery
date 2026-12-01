@@ -4,7 +4,7 @@
 @custom-variant pin (@media (min-width: 1024px) and (min-height: 650px));
 
 /*
-  Bindery design tokens — mirrored from the Figma variables (page "03 Design system").
+  Bindery design tokens — the single source of truth for colour, spacing, radius, shadow, motion and type.
   Primitives are not used directly in components; components use the semantic layer.
 */
 :root {

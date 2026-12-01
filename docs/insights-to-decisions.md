@@ -22,6 +22,7 @@ Every major design decision, the evidence behind it, and where it lives. "Owner"
 | 16 | *Owner:* the flow felt like a constructor — "every book would look the same" | *Your touch* step and the chapter editor, with voice | Your touch, Book |
 | 17 | *Owner:* a first-timer knows PDF, not EPUB | PDF is the main download; "Publishing on Kindle?" explains EPUB, which the prototype doesn't build | Done |
 | 18 | *Owner:* the user chooses length, up to a novel | Length options with honest page counts from the text each length produces | Details, Outline |
+| 19 | Hands-on: Squibler, Automateed and Designrr all ask for an account or payment before showing anything; one pre-ticks consent ([research §1.3](research.md#13-hands-on-first-run-december-1-2026)) | No sign-up: outline, cover and first chapter with no account; consent is never pre-ticked; no countdowns | Whole flow |
 
 ## Research limitations (stated openly)
 

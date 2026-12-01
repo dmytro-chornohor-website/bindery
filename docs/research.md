@@ -6,7 +6,7 @@ Desk research for the Contrast UX home assignment (brief: `docs/brief/assignment
 - **Fact** means I read it on the linked page. Every fact has a link next to it.
 - **Inference** means it is my interpretation. These are labelled, and so is every "Implications" list.
 - **Not verified** means I looked and could not confirm it. I left it out rather than guess.
-- Vendor marketing pages describe *claimed* features. I did not test any product hands-on (no accounts were created). Review-site scores are self-selected and unverified by the platforms themselves.
+- Vendor marketing pages describe *claimed* features. Hands-on, I took three tools through their first run up to the sign-up wall (§1.3); no accounts were created. Review-site scores are self-selected and unverified by the platforms themselves.
 
 ---
 
@@ -45,6 +45,23 @@ Not included: **Jasper** is a marketing-copy platform, and I found no dedicated 
 - "The AI said it changed it but didn't" (Gamma) is a trust killer. Every adjustment must show a visible before/after.
 - Showing an outline before the full build (Gamma, Automateed, Lovable's plan mode in §3) is the cheapest place to fix structure. Adopt it.
 - Upsells and paywalls on export or covers are a common source of resentment. Download and share should feel included, not gated.
+
+### 1.3 Hands-on first run (December 1, 2026)
+
+I gave three tools the same idea I use to test Bindery, *"A beginner's guide to sourdough baking at home"*, and went as far as each allows without creating an account. Screenshots are in [`research-teardown/`](research-teardown/).
+
+| Tool | What happens after you type the idea | Value before sign-up |
+|---|---|---|
+| **Squibler** | A warm one-line reply about sourdough, then "Create your Squibler account" (Google, or email + password twice). The form mixed languages: an English heading over Russian-localised fields ([screenshot](research-teardown/squibler-signup-wall.jpg)) | One sentence |
+| **Automateed** | Straight to a registration page: first and last name, email, password, optional phone, reCAPTCHA. **"I agree to the Terms of Service" was already ticked** ([screenshot](research-teardown/automateed-signup-wall.jpg)) | None |
+| **Designrr** | "Get Started" opens the pricing page, with a "Limited time offer" countdown pop-up, a chat bubble and a cookie banner on top. There is no way to try it ([screenshot](research-teardown/designrr-pricing-first.jpg)) | None |
+
+Not reached: Visme and Gamma (my browser setup didn't allow those sites during this session).
+
+**Implications for our design** *(inference)*
+- Every tool I could reach asks for an account or payment **before showing anything**. Bindery shows the outline, the cover and the first chapter with no account. That is our clearest difference, so the "no sign-up" decision stays and is worth protecting if accounts are added later (ask at save or share, not at the start).
+- A pre-ticked consent box and a countdown are pressure, not help. Bindery never pre-ticks consent and never uses urgency to sell.
+- The mixed-language form is a small version of what our usability sessions showed: language has to be handled as a whole, not field by field.
 
 ---
 
@@ -238,7 +255,7 @@ After the build, five people who had never seen Bindery went through it (some mo
 - Format: research suggests EPUB as a secondary download; we ship PDF first, because first-time users know PDF. A "Publishing on Kindle or Apple Books?" panel explains EPUB and carries KDP's AI-disclosure note; EPUB export itself is not built.
 
 **Known gaps:**
-- No hands-on testing of competitor tools (no accounts were created).
+- Hands-on testing stopped at each tool's sign-up wall (no accounts were created); Visme and Gamma were not reached.
 - G2, Canva and UX Collective blocked direct fetches, so their claims are marked second-hand.
 - No primary data was found on coaches or small businesses specifically.
 - No first-party documentation was found on whether Gamma, v0 or Midjourney stream partial output.
