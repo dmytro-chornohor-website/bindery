@@ -6,6 +6,7 @@ export type AnalyticsEvent =
   | "welcome_viewed"
   | "start_clicked"
   | "draft_resumed"
+  | "draft_deleted"
   | "step_completed"
   | "kind_overridden"
   | "touch_dictation_started"

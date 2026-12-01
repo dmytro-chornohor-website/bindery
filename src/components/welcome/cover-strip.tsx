@@ -99,11 +99,26 @@ export function CoverStrip({ covers }: { covers: HomeCover[] }) {
     measure();
     const resize = new ResizeObserver(measure);
     tracks.forEach((t) => resize.observe(t.group));
-    const view = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(raf);
-      last = 0;
-      if (entry.isIntersecting) raf = requestAnimationFrame(tick);
-    });
+    // Hold still until the row is almost fully on screen, so the first cover is seen whole; rewind once it's gone.
+    const view = new IntersectionObserver(
+      ([entry]) => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        last = 0;
+        if (entry.intersectionRatio >= 0.75) {
+          const startAt = performance.now() + 1000;
+          tracks.forEach((t) => (t.resumeAt = Math.max(t.resumeAt, startAt)));
+          raf = requestAnimationFrame(tick);
+        } else if (!entry.isIntersecting) {
+          tracks.forEach((t) => {
+            t.pos = 0;
+            t.lane.scrollLeft = 0;
+            t.rendered = t.lane.scrollLeft;
+          });
+        }
+      },
+      { threshold: [0, 0.75] },
+    );
     view.observe(el);
     return () => {
       resize.disconnect();
@@ -133,7 +148,7 @@ export function CoverStrip({ covers }: { covers: HomeCover[] }) {
             role="group"
             aria-label="Example book covers"
             style={{ x, opacity }}
-            className="flex overflow-x-auto overflow-y-hidden overscroll-x-contain py-4 [overflow-anchor:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex overflow-x-auto overflow-y-hidden overscroll-x-contain py-4 pl-[calc(clamp(1.25rem,5vw,10rem)+1.875rem)] [overflow-anchor:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {[0, 1, 2].map((copy) => (
               <div

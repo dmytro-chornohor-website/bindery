@@ -452,3 +452,25 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 - The cover strip is one row of large covers sized by the screen height, so the section always fits one screen. Every home section is at least a screen tall with generous padding.
 - Page scrollbar hidden (inner scrollers like the chat keep theirs); Lenis smoothing halved (lerp 0.09 → 0.045).
 - Test: each home section is at least one screen; the cover section fits in one (1440×860 and 3440×1300).
+
+### Draft card, hovers, centred features, strip start, full-width thread
+
+**My decisions**
+- The unfinished book on the home page needs a cross to delete it (with confirmation), and clicking it should continue the book.
+- Buttons had no hover and no hand cursor — they must.
+- The three-steps section: fully centred, not a full screen tall.
+- The cover row was still cut off at the start.
+- The last section didn't feel responsive: run the thread to the screen edges; the button sat too close to the content.
+
+**What Claude did**
+- Draft card is now one big button (resume) with a delete cross in its corner; deleting asks first ("can't be undone; shared links keep working").
+- Root cause of the missing hand cursor: Tailwind 4 resets buttons to the arrow cursor → one global rule for everything clickable. Main buttons got a visible hover (lift, shadow, arrow nudge).
+- The cover row now waits until it is almost fully on screen, holds for a second, then glides; it rewinds when out of view, so the first cover is always seen whole.
+- The thread is drawn in the field's own coordinates and extended to both screen edges, so it still meets the cards at any width. "Start yours now" became a spaced pill button.
+- Tests: card resumes, delete with cancel/confirm survives reload, hand cursor.
+
+**Corrections**
+- I had removed the Lenis pause for open dialogs because one test passed without it. Repeating the test exposed it as flaky (~1 in 9 runs the page behind moved ~40 px) → the pause is back; 59 of 60 repeat runs pass, the one miss was a timeout under load.
+
+**Learned**
+- One green run proves little for timing-sensitive behaviour; repeat it before deleting a safeguard.

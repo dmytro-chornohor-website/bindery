@@ -2,7 +2,7 @@
 
 import { motion, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Icon } from "@/components/ui/icon";
 import { PEOPLE, type Person } from "@/content/home";
 import { cn } from "@/lib/cn";
@@ -15,18 +15,30 @@ const PLATE: Record<Person["plate"], string> = {
   mint: "var(--mint-100)",
 };
 
-const WAVES = [
-  {
-    cls: "hidden md:block",
-    box: "0 0 1120 390",
-    d: "M -20 190 C 60 190 66 134 140 134 S 300 234 420 234 S 582 114 700 114 S 864 214 980 214 S 1080 170 1140 170",
-  },
-  {
-    cls: "md:hidden",
-    box: "0 0 400 560",
-    d: "M -16 150 C 35 150 45 110 100 110 S 245 175 300 175 C 425 175 420 390 300 390 S 155 335 100 335 C 10 335 -5 470 50 520",
-  },
-];
+const WIDE_WAVE = "C 60 190 66 134 140 134 S 300 234 420 234 S 582 114 700 114 S 864 214 980 214 S 1080 170 1140 170";
+const PHONE_WAVE =
+  "M -16 150 C 35 150 45 110 100 110 S 245 175 300 175 C 425 175 420 390 300 390 S 155 335 100 335 C 10 335 -5 470 50 520";
+
+/**
+ * How far (in the wave's 1120-wide units) the thread must run past the field on each side to reach the
+ * screen edges. The field keeps its own coordinates, so the curve still meets the cards.
+ */
+function useBleed(field: RefObject<HTMLDivElement | null>) {
+  const [ext, setExt] = useState<number | null>(null);
+  useEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    const measure = () => {
+      const f = el.offsetWidth;
+      const vw = document.documentElement.clientWidth;
+      setExt(f ? Math.max(0, ((vw - f) / 2) * (1120 / f)) : 0);
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [field]);
+  return ext;
+}
 
 const DOTS = [
   { cls: "left-[3%] top-[56%] max-md:left-[52%] max-md:top-[4%]", dot: "size-2.5 bg-icon-sky" },
@@ -117,6 +129,9 @@ export function People() {
   const p = useScene(section, ["start 72%", "center 55%"]);
   const lineY = useSlice(p, 0, 0.8, [40, 0]);
   const trace = useSlice(p, 0.05, 0.85, [0, 1]);
+  const field = useRef<HTMLDivElement>(null);
+  const ext = useBleed(field);
+  const e = ext ?? 0;
 
   return (
     <section
@@ -129,19 +144,38 @@ export function People() {
         A book for everyone <span className="text-ink-sky">in your life.</span>
       </h2>
       <p className="mt-4 px-5 text-body text-ink-2 md:text-body-l">Everyone has one book only they can write.</p>
-      <div className="relative isolate mx-auto mt-5 h-[33.125rem] w-[min(26.25rem,100%)] md:h-[24.375rem] md:w-[min(80rem,100%)]">
-        {WAVES.map((w) => (
-          <motion.svg
-            key={w.box}
-            aria-hidden
-            viewBox={w.box}
-            preserveAspectRatio="none"
-            style={{ y: lineY }}
-            className={cn("pointer-events-none absolute inset-0 -z-10 size-full", w.cls)}
-          >
-            <motion.path d={w.d} fill="none" stroke="var(--border-strong)" strokeWidth={1.5} style={{ pathLength: trace }} />
-          </motion.svg>
-        ))}
+      <div
+        ref={field}
+        className="relative isolate mx-auto mt-5 h-[33.125rem] w-[min(26.25rem,100%)] md:h-[24.375rem] md:w-[min(80rem,100%)]"
+      >
+        {/* Wide screens: the thread runs from screen edge to screen edge. */}
+        <motion.svg
+          aria-hidden
+          viewBox={`${-e} 0 ${1120 + 2 * e} 390`}
+          preserveAspectRatio="none"
+          style={{ y: lineY }}
+          className={cn(
+            "pointer-events-none absolute inset-y-0 -z-10 hidden h-full md:block",
+            ext === null ? "inset-x-0 w-full" : "left-[calc(50%-50vw)] w-screen",
+          )}
+        >
+          <motion.path
+            d={`M ${-e} 190 H -20 ${WIDE_WAVE} H ${1120 + e}`}
+            fill="none"
+            stroke="var(--border-strong)"
+            strokeWidth={1.5}
+            style={{ pathLength: trace }}
+          />
+        </motion.svg>
+        <motion.svg
+          aria-hidden
+          viewBox="0 0 400 560"
+          preserveAspectRatio="none"
+          style={{ y: lineY }}
+          className="pointer-events-none absolute inset-0 -z-10 size-full md:hidden"
+        >
+          <motion.path d={PHONE_WAVE} fill="none" stroke="var(--border-strong)" strokeWidth={1.5} style={{ pathLength: trace }} />
+        </motion.svg>
         {DOTS.map((_, i) => (
           <Dot key={i} p={p} i={i} />
         ))}
@@ -153,10 +187,14 @@ export function People() {
       </div>
       <a
         href="#top"
-        className="mt-2 inline-flex min-h-11 items-center gap-2 text-label font-semibold text-ink-sky hover:underline"
+        className="group mt-[clamp(2.5rem,7vh,5rem)] inline-flex h-12 items-center gap-2.5 rounded-full border border-line bg-surface/80 px-6 text-label font-semibold text-ink shadow-soft transition-[background-color,border-color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-px hover:border-line-strong hover:bg-surface hover:shadow-raised"
       >
         Start yours now
-        <Icon name="arrow-right" size={16} className="-rotate-45" />
+        <Icon
+          name="arrow-right"
+          size={18}
+          className="-rotate-45 text-icon-sky transition-transform duration-[var(--dur-base)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        />
       </a>
     </section>
   );

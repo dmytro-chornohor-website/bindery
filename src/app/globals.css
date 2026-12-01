@@ -270,6 +270,18 @@
     text-wrap: pretty;
   }
 
+  /* Tailwind 4 gives buttons the arrow cursor; everything clickable shows the hand. */
+  :where(button, [role="button"], [role="radio"], [role="switch"], [role="tab"], summary, label[for], select):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+    cursor: pointer;
+  }
+
+  :where(button, [role="button"]):is(:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+
   :focus-visible {
     outline: 0.125rem solid var(--border-focus);
     outline-offset: 0.125rem;

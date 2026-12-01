@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Cover, coverLayouts } from "@/components/book/cover";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { Dialog } from "@/components/ui/dialog";
 import { track } from "@/lib/analytics";
 import { DUR, EASE_OUT } from "@/lib/motion";
@@ -31,11 +33,25 @@ export function StartActions() {
   const router = useRouter();
   const hydrated = useHydrateStore();
   const draft = useStore((s) => s.draft);
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState<"new" | "delete" | null>(null);
   const hasDraft = !!draft && (draft.answers.idea.trim().length > 0 || draft.phase !== "interview");
 
   useEffect(() => track("welcome_viewed", { returning: hasDraft }), [hasDraft]);
   useEffect(() => router.prefetch("/create"), [router]);
+
+  const resume = () => {
+    if (!draft) return;
+    track("draft_resumed", { phase: draft.phase });
+    router.push("/create");
+  };
+
+  const remove = () => {
+    track("draft_deleted", { phase: draft?.phase });
+    setConfirm(null);
+    useStore.getState().discard();
+  };
+
+  const draftTitle = draft ? draft.answers.title || draft.answers.idea || "Your book" : "";
 
   const start = () => {
     track("start_clicked");
@@ -56,37 +72,49 @@ export function StartActions() {
             transition={{ duration: DUR.base, ease: EASE_OUT }}
             className="flex flex-col items-start gap-3"
           >
-            <div className="flex items-center gap-3 rounded-lg border border-line bg-subtle p-2 pr-4">
-              <Cover
-                compact
-                className="w-10 shrink-0"
-                title={draft.answers.title || draft.answers.idea.slice(0, 24) || "Your book"}
-                kicker={kickerOf(draft)}
-                author={draft.answers.author}
-                mood={draft.answers.mood}
-                art={getBook(draft.baseId).coverArt}
-                layout={coverLayouts(!!getBook(draft.baseId).coverArt)[draft.cover.variant]}
-                sizes="40px"
+            <div className="group relative">
+              <button
+                type="button"
+                onClick={resume}
+                aria-label={`Continue “${draftTitle}”`}
+                className="flex items-center gap-3 rounded-lg border border-line bg-surface/80 p-2 pr-4 text-left shadow-soft transition-[border-color,box-shadow,background-color] duration-[var(--dur-fast)] hover:border-line-strong hover:bg-surface hover:shadow-card"
+              >
+                <Cover
+                  compact
+                  className="w-10 shrink-0"
+                  title={draft.answers.title || draft.answers.idea.slice(0, 24) || "Your book"}
+                  kicker={kickerOf(draft)}
+                  author={draft.answers.author}
+                  mood={draft.answers.mood}
+                  art={getBook(draft.baseId).coverArt}
+                  layout={coverLayouts(!!getBook(draft.baseId).coverArt)[draft.cover.variant]}
+                  sizes="40px"
+                />
+                <div className="min-w-0">
+                  <p className="max-w-[18rem] truncate text-label font-medium text-ink">
+                    {draft.answers.title || draft.answers.idea}
+                  </p>
+                  <p className="text-body-s text-ink-3">{where(draft)}</p>
+                </div>
+                <Icon
+                  name="arrow-right"
+                  size={18}
+                  className="ml-2 text-icon-2 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:text-icon"
+                />
+              </button>
+              <IconButton
+                icon="close-circle"
+                label={`Delete “${draftTitle}”`}
+                size="sm"
+                onClick={() => setConfirm("delete")}
+                className="absolute -right-3 -top-3"
               />
-              <div className="min-w-0">
-                <p className="max-w-[15rem] truncate text-label font-medium text-ink">
-                  {draft.answers.title || draft.answers.idea}
-                </p>
-                <p className="text-body-s text-ink-3">{where(draft)}</p>
-              </div>
             </div>
             <div className="flex gap-3">
-              <Button
-                size="lg"
-                iconRight="arrow-right"
-                onClick={() => {
-                  track("draft_resumed", { phase: draft.phase });
-                  router.push("/create");
-                }}
-              >
+              <Button size="lg" iconRight="arrow-right" onClick={resume}>
                 Continue your book
               </Button>
-              <Button size="lg" variant="ghost" onClick={() => setConfirm(true)}>
+              <Button size="lg" variant="ghost" onClick={() => setConfirm("new")}>
                 New book
               </Button>
             </div>
@@ -100,16 +128,30 @@ export function StartActions() {
         )}
       </AnimatePresence>
       <Dialog
-        open={confirm}
-        onOpenChange={setConfirm}
+        open={confirm === "new"}
+        onOpenChange={(open) => !open && setConfirm(null)}
         title="Start a new book?"
         description="You can only keep one draft on this device for now. Starting a new book replaces the one you have."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setConfirm(false)}>
+            <Button variant="secondary" onClick={() => setConfirm(null)}>
               Continue my draft
             </Button>
             <Button onClick={start}>Replace and start</Button>
+          </>
+        }
+      />
+      <Dialog
+        open={confirm === "delete"}
+        onOpenChange={(open) => !open && setConfirm(null)}
+        title="Delete this book?"
+        description={`“${draftTitle}” and everything you wrote for it will be removed from this device. This can’t be undone. Links you already shared keep working.`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirm(null)}>
+              Keep it
+            </Button>
+            <Button onClick={remove}>Delete book</Button>
           </>
         }
       />
