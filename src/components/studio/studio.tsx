@@ -174,6 +174,8 @@ export function Studio() {
   const [examples, setExamples] = useState(false);
   const [finishCheck, setFinishCheck] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // An example picked while a draft has work in it waits here for "Start a new book".
+  const [replaceWith, setReplaceWith] = useState<string | null>(null);
   const stepIndex = !draft
     ? 0
     : draft.phase === "interview"
@@ -268,9 +270,30 @@ export function Studio() {
           setExamples(false);
           const d = useStore.getState().draft;
           const hasWork = d && (d.phase !== "interview" || d.reached > 0);
-          if (hasWork && !window.confirm("Start a new book from this idea? Your current draft will be replaced.")) return;
-          useStore.getState().newDraft(idea);
+          if (hasWork) setReplaceWith(idea);
+          else useStore.getState().newDraft(idea);
         }}
+      />
+      <Dialog
+        open={replaceWith !== null}
+        onOpenChange={(open) => !open && setReplaceWith(null)}
+        title="Start a new book from this idea?"
+        description="Your current draft will be replaced."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setReplaceWith(null)}>
+              Keep this book
+            </Button>
+            <Button
+              onClick={() => {
+                if (replaceWith !== null) useStore.getState().newDraft(replaceWith);
+                setReplaceWith(null);
+              }}
+            >
+              Start a new book
+            </Button>
+          </>
+        }
       />
       {draft.phase === "book" && <FinishCheck open={finishCheck} onOpenChange={setFinishCheck} draft={draft} />}
     </div>

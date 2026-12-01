@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { Cover } from "@/components/book/cover";
 import {
   CHAPTER_TITLE_MAX,
@@ -164,16 +164,20 @@ export function OutlineStep() {
     dispatch(startWriting);
   };
 
+  // ⌘/Ctrl+Enter writes the book. Subscribed once; the event always sees the current outline.
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      write();
+    }
+  });
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        write();
-      }
-    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
+
+  // Parsed once per edit of the pasted text, so the preview, the count and "Use this outline" share the same ids.
+  const parsed = useMemo(() => parseOutline(pasted, book), [pasted, book]);
 
   const meta = [
     a.kind === "guide" ? "Guide" : "Story",
@@ -320,9 +324,9 @@ export function OutlineStep() {
               Cancel
             </Button>
             <Button
-              disabled={parseOutline(pasted, book).length < MIN_CHAPTERS}
+              disabled={parsed.length < MIN_CHAPTERS}
               onClick={() => {
-                dispatch(setOutline, parseOutline(pasted, book));
+                dispatch(setOutline, parsed);
                 setPasteOpen(false);
                 setPasted("");
               }}
@@ -343,20 +347,15 @@ export function OutlineStep() {
           placeholder={"1. Why I started\n2. The first month\n3. What I'd do differently"}
           className="block min-h-[13.75rem] w-full resize-y rounded-lg border border-line bg-subtle p-4 text-body-l text-ink focus:border-line-focus focus:outline-none"
         />
-        <p
-          className={cn(
-            "mt-2 text-caption",
-            pasted && parseOutline(pasted, book).length < MIN_CHAPTERS ? "text-ink-danger" : "text-ink-3",
-          )}
-        >
-          {parseOutline(pasted, book).length} of {MAX_CHAPTERS} chapters · at least {MIN_CHAPTERS} needed · titles up to{" "}
-          {CHAPTER_TITLE_MAX} characters
+        <p className={cn("mt-2 text-caption", pasted && parsed.length < MIN_CHAPTERS ? "text-ink-danger" : "text-ink-3")}>
+          {parsed.length} of {MAX_CHAPTERS} chapters · at least {MIN_CHAPTERS} needed · titles up to {CHAPTER_TITLE_MAX}{" "}
+          characters
           {pasted.split("\n").filter((l) => l.trim()).length > MAX_CHAPTERS && ` · only the first ${MAX_CHAPTERS} lines are used`}
         </p>
         {/* Numbers are added for you: whatever the pasted lines start with, the chapters come out 1, 2, 3… */}
-        {parseOutline(pasted, book).length > 0 && (
+        {parsed.length > 0 && (
           <ol className="mt-3 max-h-48 overflow-y-auto rounded-lg border border-line-subtle bg-surface p-3 text-body-s text-ink">
-            {parseOutline(pasted, book).map((c, i) => (
+            {parsed.map((c, i) => (
               <li key={c.id} className="flex gap-2 py-0.5">
                 <span className="w-6 shrink-0 text-right tabular-nums text-ink-3">{i + 1}.</span>
                 <span className="min-w-0 truncate">

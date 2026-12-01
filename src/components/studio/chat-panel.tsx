@@ -2,7 +2,7 @@
 
 import { ShimmeringText } from "@animate-ui/react/primitives/texts/shimmering";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Chip } from "@/components/ui/chip";
 import { IconButton } from "@/components/ui/icon-button";
 import { LogoMark } from "@/components/ui/logo";
@@ -55,6 +55,7 @@ export function ChatPanel({
   /** True once this message was (partly) dictated — its meta then shows "Voice · 0:06". */
   const [voiceUsed, setVoiceUsed] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputId = useId();
   const speech = useSpeech((phrase) => setText((t) => (t.trim() ? `${t.trim()} ${phrase}` : phrase)), demoVoice);
 
   useEffect(() => {
@@ -172,11 +173,11 @@ export function ChatPanel({
             send(text);
           }}
         >
-          <label htmlFor={`${label}-input`} className="sr-only">
+          <label htmlFor={inputId} className="sr-only">
             {placeholder}
           </label>
           <input
-            id={`${label}-input`}
+            id={inputId}
             value={speech.listening && speech.interim ? `${text} ${speech.interim}`.trim() : text}
             onChange={(e) => {
               setText(e.target.value);
