@@ -5,7 +5,8 @@ A desktop web prototype of an AI eBook builder for people with no writing or des
 Built for the Contrast UX *Product Design Builder* home assignment.
 
 - **Live prototype:** _link added after deploy_
-- **Process — how the work used AI:** [`docs/process-log.md`](docs/process-log.md)
+- **Process — how the work used AI:** [`docs/process.md`](docs/process.md) (the short version) · full log in [`docs/process-log.md`](docs/process-log.md)
+- **Usability test plan:** [`docs/usability-test-plan.md`](docs/usability-test-plan.md)
 - **Research:** [`docs/research.md`](docs/research.md) · [`docs/insights-to-decisions.md`](docs/insights-to-decisions.md) · [`docs/product-strategy.md`](docs/product-strategy.md)
 - **Design (Figma):** research boards, flow, design system and all screen versions; exported screens are in [`docs/screens/`](docs/screens/)
 
