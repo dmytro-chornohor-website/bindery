@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
-import type { Block, BookStyle } from "@/lib/types";
+import { shows, type Block, type BookStyle } from "@/lib/book";
 
 interface ChapterViewProps {
   number: number;
@@ -22,13 +22,6 @@ interface ChapterViewProps {
   /** Before/After: the earlier version's blocks (as JSON); anything not among them is marked as changed. */
   changedAgainst?: Set<string>;
   className?: string;
-}
-
-/** Rich = everything; Classic = text with chapter art; Plain = just the text (the author's own words always stay). */
-export function shows(block: Block, style: BookStyle) {
-  if (style === "rich") return true;
-  if (style === "classic") return block.type !== "tip" && block.type !== "quote";
-  return block.type === "p" || block.type === "h" || block.type === "list" || block.type === "author";
 }
 
 export function ChapterView({

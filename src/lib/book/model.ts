@@ -67,3 +67,52 @@ export interface SourceBook {
   coverArt?: string;
   chapters: SourceChapter[];
 }
+
+/** Everything the interview collects. */
+export interface Answers {
+  idea: string;
+  kind: BookKind;
+  kindOverridden: boolean;
+  audience: string;
+  outcome: string;
+  genre: string;
+  hero: string;
+  readerAge: ReaderAge;
+  mood: MoodId;
+  length: LengthId;
+  touch: string;
+  include: string[];
+  exclude: string[];
+  title: string;
+  subtitle: string;
+  author: string;
+}
+
+export interface KindGuess {
+  kind: BookKind;
+  /** True when the idea gives a clear signal; otherwise we still guess "guide" but don't claim it loudly. */
+  confident: boolean;
+}
+
+export interface OutlineChapter {
+  id: string;
+  title: string;
+  summary: string;
+  icon: IconName;
+  /** Source chapter the text comes from; null for a chapter the user added. */
+  sourceId: string | null;
+}
+
+export type EditResult =
+  { ok: true; blocks: Block[]; reply: string; kinds: string[] } | { ok: false; coach: string; suggestions: string[] };
+
+export type CoverLayout = "art" | "orbit" | "bands" | "type";
+
+export interface CoverSettings {
+  variant: number;
+  brightness: number;
+  titleScale: number;
+  seed: number;
+}
+
+export type CoverEdit = { ok: true; next: CoverSettings; reply: string } | { ok: false; coach: string };

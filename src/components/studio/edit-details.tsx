@@ -5,11 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { TEXT_LIMITS as LIMITS } from "@/lib/book";
 import { useDraft, useEdit } from "@/lib/store";
 import { FieldLabel, inputCls } from "./step-card";
-
-/** Same limits as the Title step, so the cover can always fit what's typed. */
-const LIMITS = { title: 60, subtitle: 80, author: 40 } as const;
 
 function Fields({ onDone }: { onDone: () => void }) {
   const draft = useDraft()!;

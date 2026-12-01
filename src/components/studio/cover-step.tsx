@@ -4,13 +4,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useTimeout } from "@/lib/use-timeout";
 import { Cover, LAYOUT_NAMES } from "@/components/book/cover";
-import { coverOptions } from "@/lib/covers";
+import { applyCoverEdit, COVER_QUICK_EDITS, coverOptions, getBook } from "@/lib/book";
 import { Button } from "@/components/ui/button";
 import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT, SPRING } from "@/design/motion";
-import { applyCoverEdit, getBook } from "@/lib/sim";
 import { kickerOf, uid, useDraft, useEdit } from "@/lib/store";
 import { ChatPanel } from "./chat-panel";
 
@@ -196,7 +195,7 @@ export function CoverStep() {
           busy={busy}
           busyText="Redrawing the cover…"
           placeholder="Describe a change…"
-          quickReplies={[{ label: "Brighter" }, { label: "Darker" }, { label: "Bigger title" }, { label: "Different picture" }]}
+          quickReplies={COVER_QUICK_EDITS.map((label) => ({ label }))}
           footer={
             <Button size="lg" className="mt-4 w-full" iconRight="arrow-right" onClick={useCover} disabled={busy}>
               Use this cover

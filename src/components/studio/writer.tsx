@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { track } from "@/lib/analytics";
-import { chapterBlocks, getBook } from "@/lib/sim";
+import { chapterBlocks, getBook } from "@/lib/book";
 import { uid, useOnline, useStore, type Draft } from "@/lib/store";
 
 const TICK = 200;

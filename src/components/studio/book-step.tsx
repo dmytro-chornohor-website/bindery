@@ -6,7 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import { useTimeout } from "@/lib/use-timeout";
 import { ChapterView, BlockView } from "@/components/book/chapter-view";
 import { Cover } from "@/components/book/cover";
-import { coverPick } from "@/lib/covers";
+import {
+  applyEdit,
+  ASK_STORY,
+  type Block,
+  type BookStyle,
+  chapterImage,
+  coverPick,
+  getBook,
+  MIN_CHAPTERS,
+  type OutlineChapter,
+  QUICK_EDITS,
+} from "@/lib/book";
 import { EditDetailsButton } from "./edit-details";
 import { secondsLeft } from "./writer";
 import { Banner } from "@/components/ui/banner";
@@ -17,9 +28,7 @@ import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT, SPRING } from "@/design/motion";
-import { applyEdit, ASK_STORY, chapterImage, getBook, type OutlineChapter } from "@/lib/sim";
 import { kickerOf, uid, useDraft, useEdit, useOnline, useStore, type Draft } from "@/lib/store";
-import type { Block, BookStyle } from "@/lib/types";
 import { useMediaQuery, WIDE } from "@/lib/use-media";
 import { ChatPanel } from "./chat-panel";
 import { StyleToggle } from "./style-picker";
@@ -685,7 +694,7 @@ export function BookStep() {
                   title={chapter.title}
                   onRetry={retry}
                   onRemove={remove}
-                  canRemove={draft.outline.length > 3}
+                  canRemove={draft.outline.length > MIN_CHAPTERS}
                 />
               ) : editingText ? (
                 <TextEditor
@@ -833,12 +842,7 @@ export function BookStep() {
               ) : undefined
             }
             placeholder="Ask for a change…"
-            quickReplies={[
-              { label: "Shorter", icon: "minus" },
-              { label: "Simpler", icon: "magicpen" },
-              { label: "More examples", icon: "lamp-on" },
-              { label: "Add an illustration", icon: "gallery" },
-            ]}
+            quickReplies={QUICK_EDITS}
             footer={<p className="mt-3 text-caption text-ink-3">AI can make mistakes — check facts before you share.</p>}
           />
         </div>

@@ -10,7 +10,7 @@ import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
 import { Button } from "@/components/ui/button";
-import { detectKind, isVague } from "@/lib/sim";
+import { detectKind, isVague } from "@/lib/book";
 import { useDraft, useEdit } from "@/lib/store";
 import { useStepNav } from "../nav";
 import { StepCard } from "../step-card";

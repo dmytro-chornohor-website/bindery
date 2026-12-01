@@ -4,30 +4,29 @@ import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react"
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Cover } from "@/components/book/cover";
-import { coverOptions } from "@/lib/covers";
+import {
+  alternativeOutline,
+  type BookStyle,
+  CHAPTER_TITLE_MAX,
+  coverOptions,
+  getBook,
+  LENGTHS,
+  MAX_CHAPTERS,
+  MIN_CHAPTERS,
+  type OutlineChapter,
+  outlinePages,
+  parseOutline,
+} from "@/lib/book";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
-import { MOODS } from "@/content/catalog";
+import { COVER_ARTS, MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
-import { COVER_ARTS } from "@/content/catalog";
-import {
-  alternativeOutline,
-  CHAPTER_TITLE_MAX,
-  chapterBlocks,
-  chapterImage,
-  chapterPages,
-  getBook,
-  LENGTHS,
-  parseOutline,
-  type OutlineChapter,
-} from "@/lib/sim";
 import { kickerOf, uid, useDraft, useEdit, type Draft } from "@/lib/store";
-import type { BookStyle } from "@/lib/types";
 import { useStepNav } from "../nav";
 import { BackButton, StepProgress, stickyActions } from "../step-card";
 import { StylePicker } from "../style-picker";
@@ -167,11 +166,8 @@ export function OutlineStep() {
   const book = getBook(draft.baseId);
   // The cover the book will start with, so the summary card already looks like the book.
   const preview = coverOptions(book, 0, a.mood)[0];
-  const tooFew = draft.outline.length < 3;
-  const pages = draft.outline.map((ch, i) =>
-    chapterPages(chapterBlocks(book, ch, i, a, draft.outline), draft.style, !!chapterImage(book, ch)),
-  );
-  const totalPages = 3 + pages.reduce((n, p) => n + p, 0) + (a.author.trim() ? 1 : 0);
+  const tooFew = draft.outline.length < MIN_CHAPTERS;
+  const { perChapter: pages, total: totalPages } = outlinePages(book, a, draft.outline, draft.style);
   // A portrait illustration of this book fits the tall column; templates keep the generic one.
   const asideArt = COVER_ARTS[book.id]?.[1] ?? "/images/step-outline.jpg";
 
@@ -259,7 +255,7 @@ export function OutlineStep() {
                 ch={ch}
                 index={i}
                 pages={pages[i]}
-                canDelete={draft.outline.length > 3}
+                canDelete={draft.outline.length > MIN_CHAPTERS}
                 onRename={(title) => setOutline(draft.outline.map((c) => (c.id === ch.id ? { ...c, title } : c)))}
                 onDelete={() => setOutline(draft.outline.filter((c) => c.id !== ch.id))}
                 onMove={(delta) => {
@@ -279,7 +275,7 @@ export function OutlineStep() {
         </Reorder.Group>
         {tooFew && (
           <p role="alert" className="mt-2 text-body-s text-ink-danger">
-            A book needs at least 3 chapters. Add one or try another outline.
+            A book needs at least {MIN_CHAPTERS} chapters. Add one or try another outline.
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -287,7 +283,7 @@ export function OutlineStep() {
             variant="tool"
             size="sm"
             icon="add-circle"
-            disabled={draft.outline.length >= 20}
+            disabled={draft.outline.length >= MAX_CHAPTERS}
             onClick={() =>
               setOutline([
                 ...draft.outline,
@@ -364,7 +360,7 @@ export function OutlineStep() {
               Cancel
             </Button>
             <Button
-              disabled={parseOutline(pasted, book).length < 3}
+              disabled={parseOutline(pasted, book).length < MIN_CHAPTERS}
               onClick={() => {
                 setOutline(parseOutline(pasted, book));
                 setPasteOpen(false);
@@ -388,10 +384,14 @@ export function OutlineStep() {
           className="block min-h-[13.75rem] w-full resize-y rounded-lg border border-line bg-subtle p-4 text-body-l text-ink focus:border-line-focus focus:outline-none"
         />
         <p
-          className={cn("mt-2 text-caption", pasted && parseOutline(pasted, book).length < 3 ? "text-ink-danger" : "text-ink-3")}
+          className={cn(
+            "mt-2 text-caption",
+            pasted && parseOutline(pasted, book).length < MIN_CHAPTERS ? "text-ink-danger" : "text-ink-3",
+          )}
         >
-          {parseOutline(pasted, book).length} of 20 chapters · at least 3 needed · titles up to {CHAPTER_TITLE_MAX} characters
-          {pasted.split("\n").filter((l) => l.trim()).length > 20 && " · only the first 20 lines are used"}
+          {parseOutline(pasted, book).length} of {MAX_CHAPTERS} chapters · at least {MIN_CHAPTERS} needed · titles up to{" "}
+          {CHAPTER_TITLE_MAX} characters
+          {pasted.split("\n").filter((l) => l.trim()).length > MAX_CHAPTERS && ` · only the first ${MAX_CHAPTERS} lines are used`}
         </p>
         {/* Numbers are added for you: whatever the pasted lines start with, the chapters come out 1, 2, 3… */}
         {parseOutline(pasted, book).length > 0 && (

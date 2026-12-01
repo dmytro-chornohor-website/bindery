@@ -6,7 +6,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { MOODS, MOODS_BY_KIND } from "@/content/catalog";
 import { cn } from "@/lib/cn";
 import { SPRING } from "@/design/motion";
-import type { BookKind, MoodId } from "@/lib/types";
+import type { BookKind, MoodId } from "@/lib/book";
 
 /** Mood as pictures, not colour swatches (v3 change #7). The selection ring slides between cards. */
 export function MoodPicker({ kind, value, onChange }: { kind: BookKind; value: MoodId; onChange: (m: MoodId) => void }) {

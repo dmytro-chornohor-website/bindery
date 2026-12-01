@@ -1,15 +1,12 @@
-import { coverPick } from "./covers";
-import { chapterImage, chapterPages, getBook, wordsIn } from "./sim";
+import { bookPages, chapterImage, coverPick, getBook, wordsIn } from "@/lib/book";
 import { kickerOf, type Draft } from "./store";
 import type { SharedBook } from "./share";
 
-/** Pages as they come out in the A5 PDF: cover, title page, contents, ~170 words a page, each chapter on a new page. */
+/** Words and pages of the finished book, as they come out in the A5 PDF. */
 export function bookStats(book: SharedBook) {
   const words = book.chapters.reduce((n, c) => n + wordsIn(c.blocks), 0);
-  const pages =
-    3 +
-    book.chapters.reduce((n, c) => n + chapterPages(c.blocks, book.style, !!c.image), 0) +
-    (book.author || book.photo ? 1 : 0);
+  const chapters = book.chapters.map((c) => ({ blocks: c.blocks, hasImage: !!c.image }));
+  const pages = bookPages(chapters, book.style, !!(book.author || book.photo));
   return { words, pages };
 }
 

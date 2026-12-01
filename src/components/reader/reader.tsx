@@ -3,7 +3,8 @@
 import { motion, useScroll, useSpring } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BlockView, ChapterArt, shows } from "@/components/book/chapter-view";
+import { BlockView, ChapterArt } from "@/components/book/chapter-view";
+import { shows } from "@/lib/book";
 import { Cover } from "@/components/book/cover";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";

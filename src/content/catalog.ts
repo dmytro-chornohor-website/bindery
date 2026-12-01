@@ -1,5 +1,5 @@
 import type { IconName } from "@/design/icons";
-import type { BookKind, MoodId, ReaderAge } from "@/lib/types";
+import type { BookKind, MoodId, ReaderAge } from "@/lib/book";
 
 export interface Mood {
   id: MoodId;

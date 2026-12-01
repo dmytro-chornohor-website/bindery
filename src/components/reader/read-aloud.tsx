@@ -2,13 +2,12 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { shows } from "@/components/book/chapter-view";
+import { type Block, shows } from "@/lib/book";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { track } from "@/lib/analytics";
 import { DUR, EASE_OUT } from "@/design/motion";
 import type { SharedBook } from "@/lib/share";
-import type { Block } from "@/lib/types";
 
 /** One thing the voice says, tied to the element on the page it comes from (`data-say`). */
 interface Segment {

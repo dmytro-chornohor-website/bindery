@@ -1,6 +1,5 @@
-import type { CoverLayout } from "@/components/book/cover";
 import { COVER_ARTS, MOOD_ARTS, MOODS_BY_KIND } from "@/content/catalog";
-import type { MoodId, SourceBook } from "./types";
+import type { CoverLayout, MoodId, SourceBook } from "./model";
 
 export interface CoverPick {
   layout: CoverLayout;

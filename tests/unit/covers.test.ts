@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { TEMPLATES } from "@/content/books";
 import { ART_TONE, MOOD_ARTS, MOODS_BY_KIND } from "@/content/catalog";
-import { coverOptions, coverPick } from "@/lib/covers";
+import { coverOptions, coverPick, getBook } from "@/lib/book";
 import { decodeBook, encodeBook } from "@/lib/share";
 import { exampleShared } from "@/lib/export";
-import { getBook } from "@/lib/sim";
 
 describe("cover options", () => {
   const custom = TEMPLATES.guide;

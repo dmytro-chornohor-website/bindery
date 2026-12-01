@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_BOOKS, TEMPLATES } from "@/content/books";
 import {
+  type Answers,
   applyCoverEdit,
   applyEdit,
+  type Block,
   buildOutline,
   chapterBlocks,
   detectKind,
@@ -13,9 +15,7 @@ import {
   titleOptions,
   titleTopic,
   topicFrom,
-  type Answers,
-} from "@/lib/sim";
-import type { Block } from "@/lib/types";
+} from "@/lib/book";
 
 const base: Answers = {
   idea: "Starting a vegetable garden on a small balcony",
@@ -174,14 +174,14 @@ describe("length and limits", () => {
   const dinner = EXAMPLE_BOOKS[0];
 
   it("longer books really get more pages, and the count matches what is written", async () => {
-    const { plannedPages } = await import("@/lib/sim");
+    const { plannedPages } = await import("@/lib/book");
     const short = plannedPages(dinner, { ...base, idea: dinner.idea }, "short");
     const medium = plannedPages(dinner, { ...base, idea: dinner.idea }, "medium");
     expect(medium).toBeGreaterThan(short);
   });
 
   it("caps pasted chapter titles and numbers them in order", async () => {
-    const { parseOutline, CHAPTER_TITLE_MAX } = await import("@/lib/sim");
+    const { parseOutline, CHAPTER_TITLE_MAX } = await import("@/lib/book");
     const long = "x".repeat(200);
     const out = parseOutline(`7. First\n- Second\n${long}`, dinner);
     expect(out.map((c) => c.title.length <= CHAPTER_TITLE_MAX)).toEqual([true, true, true]);
@@ -223,7 +223,7 @@ describe("the author's story and Leave out", () => {
 });
 
 describe("chapter editor", async () => {
-  const { applyEdit, ASK_STORY } = await import("@/lib/sim");
+  const { applyEdit, ASK_STORY } = await import("@/lib/book");
   const ch = EXAMPLE_BOOKS[0].chapters[0];
   const ctx = { source: ch, touch: "", illustration: "/x.jpg", kind: "guide" as const };
 

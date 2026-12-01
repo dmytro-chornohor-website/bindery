@@ -4,19 +4,20 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { looksLikeDraft, throttledLocalStorage } from "./draft/persist";
-import type { Block, BookStyle } from "./types";
 import {
+  type Answers,
+  type Block,
+  type BookStyle,
   buildOutline,
+  type CoverSettings,
   detectKind,
   findBaseBook,
   getBook,
   kickerFor,
   moodForIdea,
-  titleOptions,
-  type Answers,
-  type CoverSettings,
   type OutlineChapter,
-} from "./sim";
+  titleOptions,
+} from "@/lib/book";
 
 export type InterviewStep = "idea" | "details" | "touch" | "title" | "outline";
 export type Phase = "interview" | "cover" | "book" | "done";

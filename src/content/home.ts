@@ -1,8 +1,7 @@
-import type { CoverLayout } from "@/components/book/cover";
 import type { IconName } from "@/design/icons";
 import { EXAMPLE_BOOKS } from "@/content/books";
 import { COVER_ARTS } from "@/content/catalog";
-import type { BookKind, MoodId } from "@/lib/types";
+import type { CoverLayout, BookKind, MoodId } from "@/lib/book";
 
 export interface HomeCover {
   key: string;

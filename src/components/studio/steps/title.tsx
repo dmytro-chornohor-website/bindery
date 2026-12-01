@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { shrinkImage, shrinkSignature } from "@/lib/images";
 import { DUR, EASE_OUT, SPRING } from "@/design/motion";
-import { getBook, titleOptions } from "@/lib/sim";
+import { getBook, TEXT_LIMITS, titleOptions } from "@/lib/book";
 import { useDraft, useEdit } from "@/lib/store";
 import { useStepNav } from "../nav";
 import { SignaturePad } from "../signature-pad";
@@ -28,9 +28,7 @@ export function TitleStep() {
   const photoInput = useRef<HTMLInputElement>(null);
   const sigInput = useRef<HTMLInputElement>(null);
 
-  // The cover steps the type down for long titles; past this it can't stay readable.
-  const TITLE_MAX = 60;
-  const titleTooLong = a.title.length > TITLE_MAX;
+  const titleTooLong = a.title.length > TEXT_LIMITS.title;
   const titleEmpty = !a.title.trim();
 
   const pick = (title: string, subtitle: string) => {
@@ -143,7 +141,7 @@ export function TitleStep() {
                 id="own-title"
                 autoFocus
                 value={a.title}
-                maxLength={TITLE_MAX}
+                maxLength={TEXT_LIMITS.title}
                 placeholder="Your title"
                 aria-invalid={titleTooLong}
                 aria-describedby="title-hint"
@@ -155,7 +153,7 @@ export function TitleStep() {
                 className={cn(inputCls, "h-12 font-serif text-[1.25rem]")}
               />
               <p id="title-hint" className={cn("mt-1.5 text-caption", titleTooLong ? "text-ink-danger" : "text-ink-3")}>
-                {a.title.length}/{TITLE_MAX} ·{" "}
+                {a.title.length}/{TEXT_LIMITS.title} ·{" "}
                 {a.title.length > 40 ? "Long titles get smaller type on the cover." : "Short titles read best on a cover."}
               </p>
             </div>
@@ -166,7 +164,7 @@ export function TitleStep() {
               <input
                 id="own-subtitle"
                 value={a.subtitle}
-                maxLength={80}
+                maxLength={TEXT_LIMITS.subtitle}
                 placeholder="Subtitle (optional)"
                 onChange={(e) =>
                   edit((d) => {
@@ -190,7 +188,7 @@ export function TitleStep() {
             <input
               id="author"
               value={a.author}
-              maxLength={40}
+              maxLength={TEXT_LIMITS.author}
               placeholder="Your name"
               autoComplete="name"
               onChange={(e) =>

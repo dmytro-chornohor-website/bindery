@@ -4,10 +4,9 @@
  * accented Latin and Vietnamese; emoji are dropped because no font in the PDF can draw them.
  */
 import { Document, Font, Image, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
-import { shows } from "@/components/book/chapter-view";
+import { type Block, shows } from "@/lib/book";
 import { ART_TONE, MOODS } from "@/content/catalog";
 import type { SharedBook } from "./share";
-import type { Block } from "./types";
 
 // No automatic hyphenation: "Gar-den" on a cover looks broken.
 Font.registerHyphenationCallback((word) => [word]);

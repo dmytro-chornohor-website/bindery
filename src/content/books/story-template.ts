@@ -1,4 +1,4 @@
-import type { SourceBook } from "@/lib/types";
+import type { SourceBook } from "@/lib/book";
 
 /**
  * Fallback story for any idea. Placeholders:

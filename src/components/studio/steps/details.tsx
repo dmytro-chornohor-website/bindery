@@ -3,9 +3,8 @@
 import { Chip } from "@/components/ui/chip";
 import { AUDIENCE_CHIPS, GENRE_CHIPS, HERO_CHIPS, OUTCOME_CHIPS, READER_AGES } from "@/content/catalog";
 import { cn } from "@/lib/cn";
-import { getBook, LENGTHS, plannedPages, titleTopic } from "@/lib/sim";
+import { getBook, type LengthId, LENGTHS, plannedPages, type ReaderAge, titleTopic } from "@/lib/book";
 import { useDraft, useEdit } from "@/lib/store";
-import type { LengthId, ReaderAge } from "@/lib/types";
 import { useStepNav } from "../nav";
 import { MoodPicker, OptionCards } from "../pickers";
 import { FieldLabel, inputCls, StepCard } from "../step-card";

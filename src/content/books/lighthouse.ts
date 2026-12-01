@@ -1,4 +1,4 @@
-import type { SourceBook } from "@/lib/types";
+import type { SourceBook } from "@/lib/book";
 
 export const lighthouse: SourceBook = {
   id: "lighthouse",

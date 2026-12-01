@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Cover } from "@/components/book/cover";
-import { coverPick } from "@/lib/covers";
+import { coverPick, getBook } from "@/lib/book";
 import { EditDetailsButton } from "./edit-details";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,6 @@ import { cn } from "@/lib/cn";
 import { bookStats, toShared } from "@/lib/export";
 import { DUR, EASE_OUT } from "@/design/motion";
 import { shareUrl } from "@/lib/share";
-import { getBook } from "@/lib/sim";
 import { kickerOf, useDraft, useEdit, useStore } from "@/lib/store";
 
 type PdfState = "idle" | "building" | "error";

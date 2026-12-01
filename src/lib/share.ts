@@ -1,7 +1,6 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
-import type { CoverSettings } from "./sim";
+import type { Block, BookStyle, CoverSettings, MoodId } from "@/lib/book";
 import { MOODS } from "@/content/catalog";
-import type { Block, BookStyle, MoodId } from "./types";
 
 /**
  * The whole finished book travels inside the link (after #), so a friend can open it on any

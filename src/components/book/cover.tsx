@@ -1,9 +1,7 @@
 import Image from "next/image";
 import { ART_TONE, MOODS } from "@/content/catalog";
 import { cn } from "@/lib/cn";
-import type { MoodId } from "@/lib/types";
-
-export type CoverLayout = "art" | "orbit" | "bands" | "type";
+import type { CoverLayout, MoodId } from "@/lib/book";
 
 export const LAYOUT_NAMES: Record<CoverLayout, { name: string; hint: string }> = {
   art: { name: "Illustrated", hint: "Picture + title" },
@@ -11,11 +9,6 @@ export const LAYOUT_NAMES: Record<CoverLayout, { name: string; hint: string }> =
   bands: { name: "Stripes", hint: "Typographic" },
   type: { name: "Big type", hint: "Typographic" },
 };
-
-/** Three covers within the chosen mood. Example books lead with their illustration. */
-export function coverLayouts(hasArt: boolean): CoverLayout[] {
-  return hasArt ? ["art", "bands", "type"] : ["orbit", "bands", "type"];
-}
 
 export interface CoverProps {
   title: string;

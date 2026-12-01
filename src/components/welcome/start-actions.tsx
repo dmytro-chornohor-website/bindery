@@ -4,14 +4,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Cover } from "@/components/book/cover";
-import { coverPick } from "@/lib/covers";
+import { coverPick, getBook } from "@/lib/book";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { Dialog } from "@/components/ui/dialog";
 import { track } from "@/lib/analytics";
 import { DUR, EASE_OUT } from "@/design/motion";
-import { getBook } from "@/lib/sim";
 import { kickerOf, useHydrateStore, useStore, type Draft } from "@/lib/store";
 
 const STEP_NAMES: Record<string, string> = {
