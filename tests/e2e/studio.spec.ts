@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cont, toBook } from "./helpers";
+import { cont, demo, toBook } from "./helpers";
 
 test("without browser voice typing, Dictate plays a demo dictation that Stop keeps", async ({ page }) => {
   await page.addInitScript(() => {
@@ -103,4 +103,42 @@ test("no confetti with reduced motion", async ({ page }) => {
   await finishBook(page); // the suite runs with reduced motion
   await page.waitForTimeout(600);
   expect(await canvasCount(page)).toBe(1);
+});
+
+test("own topic: new covers come in other moods, the title can be fixed later, the editor asks for the story", async ({
+  page,
+}) => {
+  await page.goto("/create");
+  await page.locator("#idea").fill("Beginner sourdough baking at home");
+  await cont(page); // idea
+  await cont(page); // details
+  await cont(page); // your touch: skipped, so the editor will ask for the story
+  await cont(page); // title
+  await page.getByRole("button", { name: "Write my book" }).click();
+
+  // "3 new covers" on a typographic cover shows the layouts in other moods, and picking one keeps that mood
+  const firstHints = await page.getByRole("radiogroup", { name: "Cover designs" }).innerText();
+  await page.getByRole("button", { name: "3 new covers" }).click();
+  const options = page.getByRole("radiogroup", { name: "Cover designs" }).getByRole("radio");
+  await expect(page.getByRole("radiogroup", { name: "Cover designs" })).not.toHaveText(firstHints);
+  await options.nth(1).click();
+  await page.getByRole("button", { name: "Use this cover" }).click();
+  await expect(page.getByRole("complementary", { name: /Chapter \d editor/ })).toBeVisible();
+
+  // A typo in the title is fixed without starting over
+  await page.getByRole("button", { name: /^Your book — step/ }).click(); // the stepper step opens Title & author
+  await page.getByRole("dialog").getByLabel("Title", { exact: true }).fill("Sourdough Sundays");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("navigation", { name: "Chapters" }).getByRole("button", { name: "Cover" }).click();
+  await expect(page.getByRole("region", { name: "Chapter text" }).getByText("Sourdough Sundays").first()).toBeVisible();
+
+  // Asking for "my story" without one: the editor asks, and the next message becomes the story
+  await demo(page, /Skip wait/, "button");
+  await page.getByRole("button", { name: /^Chapter 1:/ }).click();
+  await page.getByLabel("Ask for a change…").fill("add my story");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("I don't have your story yet")).toBeVisible();
+  await page.getByLabel("Ask for a change…").fill("My first loaf came out flat as a pancake.");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("My first loaf came out flat as a pancake.").last()).toBeVisible();
 });

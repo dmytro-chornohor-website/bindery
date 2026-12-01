@@ -7,6 +7,7 @@ export type AnalyticsEvent =
   | "start_clicked"
   | "draft_resumed"
   | "draft_deleted"
+  | "book_details_edited"
   | "step_completed"
   | "demo_idea_typed"
   | "kind_overridden"

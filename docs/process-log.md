@@ -530,3 +530,22 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - canvas-confetti reads the reduced-motion setting once when it loads; the test sets the preference before the page runs.
+
+### Reviewed as a hiring reviewer would
+
+**My decisions**
+- Run checks from different points of view, as the person grading this assignment would, and give an honest score.
+- Order of work after the score (about 7/10): bugs and docs first, then the path for a topic of your own. Smooth scroll and the hidden scrollbar stay on the home page only; the studio scrolls normally. Step pictures lose their caption and get shorter.
+
+**What Claude did**
+- Four reviews: fit to the brief, UX, code and QA. The weakest areas: a custom topic felt like a template, the docs promised more than the product did, and a few real bugs.
+- Bugs: the PDF cover lost its title and non-Latin names printed as boxes (fonts now embedded in full); the author's story landed in the wrong chapter; page counts ignored pictures; a share link could carry a broken book; two tabs could overwrite each other.
+- Docs: every claim checked against the running product and corrected where it overpromised.
+- A topic of your own: the topic now appears in chapter summaries; an honest note says the text follows a template; title and author can be fixed after writing; the editor asks for your story and adds it word for word; changed paragraphs are highlighted when comparing; the wait shows seconds left; the cover mood follows the idea; "3 new covers" shows the designs in other moods, and the one you pick sets the book's colours.
+
+**Corrections**
+- The first version of "3 new covers" for a custom topic reshuffled the same three designs in the same mood — nothing visibly changed. Now each press brings three other moods; the lead text and the chat message were rewritten so they don't promise "same mood" any more.
+- A story beginning "My grandma…" was read as a command, because "grandma" is also a trigger word for adding the author's story. While the editor waits for a story, that word no longer counts as a command; a test covers it.
+
+**Learned**
+- A reviewer tries their own topic first, not the example. The path with no prepared content has to hold up on its own.

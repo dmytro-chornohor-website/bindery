@@ -19,6 +19,8 @@ export interface QuickReply {
 }
 
 interface ChatPanelProps {
+  /** Shown in the empty log instead of the default hint (e.g. what is being written right now). */
+  emptyState?: ReactNode;
   /** What a simulated dictation "says" when the browser has no voice typing (prototype demo). */
   demoVoice?: string;
   messages: ChatMessage[];
@@ -47,6 +49,7 @@ export function ChatPanel({
   className,
   label,
   demoVoice,
+  emptyState,
 }: ChatPanelProps) {
   const [text, setText] = useState("");
   /** True once this message was (partly) dictated — its meta then shows "Voice · 0:06". */
@@ -80,11 +83,13 @@ export function ChatPanel({
         className="flex min-h-[10rem] flex-1 flex-col gap-4 overflow-y-auto rounded-lg bg-subtle p-3"
       >
         <div className="mt-auto" />
-        {messages.length === 0 && !busy && (
-          <p className="mb-auto self-center px-6 text-center text-body-s text-ink-3">
-            {lockedReason ?? "Ask for a change — or tap a suggestion below."}
-          </p>
-        )}
+        {messages.length === 0 &&
+          !busy &&
+          (emptyState ?? (
+            <p className="mb-auto self-center px-6 text-center text-body-s text-ink-3">
+              {lockedReason ?? "Ask for a change — or tap a suggestion below."}
+            </p>
+          ))}
         <AnimatePresence initial={false}>
           {messages.map((m) => (
             <motion.div

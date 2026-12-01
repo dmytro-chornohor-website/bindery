@@ -10,6 +10,7 @@ import {
   findBaseBook,
   getBook,
   kickerFor,
+  moodForIdea,
   titleOptions,
   type Answers,
   type CoverSettings,
@@ -138,6 +139,7 @@ export function applyIdea(d: Draft) {
   if (!a.kindOverridden) a.kind = detectKind(a.idea).kind;
   const base = findBaseBook(a.idea, a.kind);
   if (base.id !== d.baseId) {
+    const fromExample = !getBook(d.baseId).template;
     d.baseId = base.id;
     d.outline = [];
     d.outlineDirty = false;
@@ -152,7 +154,14 @@ export function applyIdea(d: Draft) {
       a.readerAge = base.defaults.readerAge ?? a.readerAge;
       a.mood = base.defaultMood;
     } else {
-      a.mood = base.defaultMood;
+      // Coming from an example book: its answers ("Busy parents…") don't belong to a new topic.
+      if (fromExample) {
+        a.audience = "";
+        a.outcome = "";
+        a.genre = "";
+        a.hero = "";
+      }
+      a.mood = moodForIdea(a.idea, a.kind) ?? base.defaultMood;
     }
   }
 }

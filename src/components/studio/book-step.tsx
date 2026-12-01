@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChapterView, BlockView } from "@/components/book/chapter-view";
 import { Cover } from "@/components/book/cover";
 import { coverPick } from "@/lib/covers";
+import { EditDetailsButton } from "./edit-details";
+import { secondsLeft } from "./writer";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -14,7 +16,7 @@ import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT, SPRING } from "@/lib/motion";
-import { applyEdit, chapterImage, getBook, type OutlineChapter } from "@/lib/sim";
+import { applyEdit, ASK_STORY, chapterImage, getBook, type OutlineChapter } from "@/lib/sim";
 import { kickerOf, uid, useDraft, useEdit, useOnline, useStore, type Draft } from "@/lib/store";
 import type { Block, BookStyle } from "@/lib/types";
 import { useMediaQuery, WIDE } from "@/lib/use-media";
@@ -41,8 +43,15 @@ export function bookProgress(d: Draft) {
 
 // ------------------------------------------------------------------ chapter pills
 
+/** "about 18 s left" / "about 1 min left": rounded so it doesn't tick distractingly. */
+function timeLeft(seconds: number) {
+  if (seconds < 50) return `about ${Math.max(5, Math.ceil(seconds / 5) * 5)} s left`;
+  return `about ${Math.round(seconds / 60) || 1} min left`;
+}
+
 function ChapterPills({ draft, view, onView }: { draft: Draft; view: string; onView: (id: string) => void }) {
   const p = bookProgress(draft);
+  const online = useOnline();
   return (
     <nav aria-label="Chapters" className="flex min-w-0 items-center gap-1.5 overflow-x-auto py-0.5">
       <button
@@ -103,9 +112,14 @@ function ChapterPills({ draft, view, onView }: { draft: Draft; view: string; onV
           </button>
         );
       })}
-      {p.writingIndex >= 0 && (
+      {p.busy && !online && (
+        <span className="ml-1 hidden shrink-0 text-label-s font-medium text-ink-warning xl:inline">
+          Paused — waiting for a connection
+        </span>
+      )}
+      {p.writingIndex >= 0 && online && (
         <ShimmeringText
-          text={`Writing chapter ${p.writingIndex + 1}…`}
+          text={`Writing chapter ${p.writingIndex + 1}… · ${timeLeft(secondsLeft(draft))}`}
           className="ml-1 hidden shrink-0 text-label-s font-medium xl:inline"
           color="var(--text-accent)"
           shimmeringColor="var(--orange-500)"
@@ -113,6 +127,34 @@ function ChapterPills({ draft, view, onView }: { draft: Draft; view: string; onV
         />
       )}
     </nav>
+  );
+}
+
+/** Fills the editor while a chapter is still being written: what it covers, how long, and what to do meanwhile. */
+function UpNext({
+  chapter,
+  index,
+  writing,
+  seconds,
+}: {
+  chapter: OutlineChapter;
+  index: number;
+  writing: boolean;
+  seconds: number;
+}) {
+  return (
+    <div className="mb-auto flex flex-col gap-3 rounded-lg border border-line-subtle bg-surface p-4 shadow-soft">
+      <p className="text-overline font-semibold uppercase text-ink-accent">
+        Chapter {index + 1} · {writing ? "being written" : "up next"}
+      </p>
+      <p className="font-serif text-[1.25rem] font-semibold leading-tight text-ink">{chapter.title}</p>
+      {chapter.summary && <p className="text-body-s text-ink-2">{chapter.summary}.</p>}
+      <p className="text-caption text-ink-3">Whole book: {timeLeft(seconds)}.</p>
+      <p className="border-t border-line-subtle pt-3 text-body-s text-ink-2">
+        Meanwhile, read the chapters that are ready, or try another book style above. You can edit this chapter as soon as
+        it&apos;s written.
+      </p>
+    </div>
   );
 }
 
@@ -375,11 +417,16 @@ export function BookStep() {
           });
           return;
         }
+        const lastAi = [...s.chat].reverse().find((m) => m.from === "ai");
         const res = applyEdit(s.blocks, text, {
           source,
           touch: d.answers.touch.trim(),
           illustration: ILLUSTRATIONS[d.baseId] ?? MOODS[d.answers.mood].image,
+          kind: d.answers.kind,
+          awaitingStory: lastAi?.text === ASK_STORY,
         });
+        // A story sent in the chat becomes the book's "Your touch" too, so it isn't asked for again.
+        if (res.ok && res.kinds.includes("story-added") && !d.answers.touch.trim()) d.answers.touch = text;
         if (res.ok) {
           // On small screens close the sheet so Before / After is in view.
           setSheet(false);
@@ -443,6 +490,28 @@ export function BookStep() {
 
   const comparing = !!state?.pending;
   const shownBlocks = comparing && compareView === "after" ? state!.pending!.blocks : (state?.blocks ?? []);
+  // What the change actually did, so "After" is never a guess: changed blocks are marked, and counted in the bar.
+  const pending = state?.pending;
+  const diff = pending
+    ? (() => {
+        const before = new Set(state!.blocks.map((b) => JSON.stringify(b)));
+        const after = new Set(pending.blocks.map((b) => JSON.stringify(b)));
+        return {
+          before,
+          added: pending.blocks.filter((b) => !before.has(JSON.stringify(b))).length,
+          removed: state!.blocks.filter((b) => !after.has(JSON.stringify(b))).length,
+        };
+      })()
+    : null;
+
+  // Bring the first change into view when "After" is shown.
+  useEffect(() => {
+    if (!comparing || compareView !== "after") return;
+    const id = requestAnimationFrame(() =>
+      scrollRef.current?.querySelector("[data-changed]")?.scrollIntoView({ block: "center", behavior: "smooth" }),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [comparing, compareView, pending]);
   const lockedReason = !state
     ? "Pick a chapter to edit it."
     : state.status === "waiting" || state.status === "writing"
@@ -509,6 +578,14 @@ export function BookStep() {
             <Icon name="refresh-2" size={20} className="text-icon-sky" />
             <p className="text-body-s text-ink">
               <span className="font-medium">Your change:</span> “{state!.pending!.request}”
+              {diff && (diff.added || diff.removed) ? (
+                <span className="ml-2 text-ink-2">
+                  ·{" "}
+                  {[diff.added && `${diff.added} new or rewritten`, diff.removed && `${diff.removed} removed`]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              ) : null}
             </p>
             <div
               role="radiogroup"
@@ -583,6 +660,7 @@ export function BookStep() {
                     <p className="text-overline font-semibold uppercase text-ink-accent">{kickerOf(draft)}</p>
                     <h2 className="mt-2 font-serif text-book-title font-semibold text-ink">{a.title}</h2>
                     {a.subtitle && <p className="mt-2 font-serif text-[1.1875rem] italic text-ink-2">{a.subtitle}</p>}
+                    <EditDetailsButton className="mt-4" />
                     <ol className="mt-6 flex flex-col gap-1.5 text-left text-body text-ink-2">
                       {draft.outline.map((c, i) => (
                         <li key={c.id}>
@@ -624,6 +702,7 @@ export function BookStep() {
                     icon={chapter.icon}
                     image={chapterImage(book, chapter)}
                     blocks={shownBlocks}
+                    changedAgainst={comparing && compareView === "after" ? diff?.before : undefined}
                     style={draft.style}
                     live={state.status === "writing"}
                     visible={
@@ -743,6 +822,11 @@ export function BookStep() {
             onSend={sendEdit}
             busy={busy}
             lockedReason={lockedReason}
+            emptyState={
+              chapter && state && (state.status === "waiting" || state.status === "writing") ? (
+                <UpNext chapter={chapter} index={index} writing={state.status === "writing"} seconds={secondsLeft(draft)} />
+              ) : undefined
+            }
             placeholder="Ask for a change…"
             quickReplies={[
               { label: "Shorter", icon: "minus" },

@@ -3,7 +3,7 @@
 import { Chip } from "@/components/ui/chip";
 import { AUDIENCE_CHIPS, GENRE_CHIPS, HERO_CHIPS, OUTCOME_CHIPS, READER_AGES } from "@/content/catalog";
 import { cn } from "@/lib/cn";
-import { getBook, LENGTHS, plannedPages } from "@/lib/sim";
+import { getBook, LENGTHS, plannedPages, titleTopic } from "@/lib/sim";
 import { useDraft, useEdit } from "@/lib/store";
 import type { LengthId, ReaderAge } from "@/lib/types";
 import { useStepNav } from "../nav";
@@ -83,7 +83,7 @@ export function DetailsStep() {
               label="Readers"
               value={a.audience}
               onChange={(v) => set("audience", v)}
-              placeholder="e.g. busy parents with young kids"
+              placeholder={book.template ? "e.g. complete beginners" : "e.g. busy parents with young kids"}
               chips={AUDIENCE_CHIPS}
             />
             <TextField
@@ -91,7 +91,11 @@ export function DetailsStep() {
               label="After reading, they'll be able to…"
               value={a.outcome}
               onChange={(v) => set("outcome", v)}
-              placeholder="e.g. cook a healthy dinner in 20 minutes"
+              placeholder={
+                book.template
+                  ? `e.g. get started with ${titleTopic(a.idea)} this month`
+                  : "e.g. cook a healthy dinner in 20 minutes"
+              }
               chips={OUTCOME_CHIPS}
             />
           </>

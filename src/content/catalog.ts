@@ -60,7 +60,7 @@ export interface ExampleChip {
   icon: IconName;
 }
 
-/** The first four have fully written books; the garden one shows how a custom topic is handled. */
+/** Each chip leads to a fully written example book; any other idea uses a template. */
 export const EXAMPLE_CHIPS: ExampleChip[] = [
   {
     label: "Quick family dinners",
@@ -78,7 +78,6 @@ export const EXAMPLE_CHIPS: ExampleChip[] = [
     icon: "moon",
   },
   { label: "A bedtime story for my kid", idea: "A bedtime story for my kid — a small girl, a kite and the moon", icon: "star" },
-  { label: "Starting a vegetable garden", idea: "Starting a vegetable garden on a small balcony", icon: "tree" },
 ];
 
 export const AUDIENCE_CHIPS = ["Complete beginners", "Busy parents", "Students on a budget", "People over 60"];

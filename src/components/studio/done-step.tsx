@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Cover } from "@/components/book/cover";
 import { coverPick } from "@/lib/covers";
+import { EditDetailsButton } from "./edit-details";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -154,6 +155,7 @@ export function DoneStep() {
           <p className="mt-2 text-body-l text-ink-2">
             Download it, or send a link that opens on any phone — no app or account needed.
           </p>
+          <EditDetailsButton className="mt-4" />
         </motion.div>
 
         <div className="mt-8 flex flex-col gap-3">

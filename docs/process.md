@@ -15,11 +15,12 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 | Day 1 · Nov 30 | Brief → desk research ([`research.md`](research.md)) → product strategy and insight-to-decision map → flow options (I picked "interview + live book") → design v1, v2 and v3 in Figma after my reviews |
 | Day 2 · Dec 1 | Straight to code: the full flow from idea to PDF and share link; a responsive pass; a new home page built from my reference; large-screen scaling for large desktop monitors; an animated background; smooth scrolling |
 | Day 2 · Dec 1 | My walkthrough of every studio step → three rounds of fixes: interface, illustrations and content, live interactions (dictation, chat, editing) |
+| Day 2 · Dec 1 | Four reviews in a hiring reviewer's shoes (brief fit, UX, code, QA) → bug fixes, docs made to match the product, and a stronger path for a topic of your own |
 
 ## Where AI made the biggest difference
 
 - **Speed from decision to working screen.** A direction I chose in the morning was a tested, working screen the same day: the home page, the large-screen scaling and the studio fixes each took hours, not days.
-- **Breadth I couldn't cover alone.** Accessibility checks (axe), 29 browser tests, a PDF generator, a share link that carries the whole book with no server.
+- **Breadth I couldn't cover alone.** Accessibility checks (axe), 36 browser tests, a PDF generator, a share link that carries the whole book with no server.
 - **Assets.** 15 cover illustrations, 10 chapter illustrations and 4 portraits generated in one consistent style, sized and checked for stray text.
 
 ## Where AI got it wrong, and how we caught it
@@ -43,4 +44,4 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 
 ## Quality
 
-TypeScript strict, ESLint and Prettier; 26 unit tests and 29 browser tests (happy path, errors, autosave, accessibility, responsive from 375 to 3440 px, smooth scroll, dictation); reduced motion respected everywhere. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Next step with real people: [`usability-test-plan.md`](usability-test-plan.md).
+TypeScript strict, ESLint and Prettier; 43 unit tests and 36 browser tests (happy path, errors, autosave, accessibility, responsive from 375 to 3440 px, smooth scroll, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Next step with real people: [`usability-test-plan.md`](usability-test-plan.md).

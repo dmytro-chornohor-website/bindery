@@ -19,6 +19,8 @@ interface ChapterViewProps {
   visible?: number;
   /** Animate blocks in as they appear (writing). */
   live?: boolean;
+  /** Before/After: the earlier version's blocks (as JSON); anything not among them is marked as changed. */
+  changedAgainst?: Set<string>;
   className?: string;
 }
 
@@ -29,7 +31,19 @@ export function shows(block: Block, style: BookStyle) {
   return block.type === "p" || block.type === "h" || block.type === "list" || block.type === "author";
 }
 
-export function ChapterView({ number, title, summary, icon, image, blocks, style, visible, live, className }: ChapterViewProps) {
+export function ChapterView({
+  number,
+  title,
+  summary,
+  icon,
+  image,
+  blocks,
+  style,
+  visible,
+  live,
+  changedAgainst,
+  className,
+}: ChapterViewProps) {
   const shown = blocks.slice(0, visible ?? blocks.length).filter((b) => shows(b, style));
   return (
     <article className={cn("mx-auto w-full max-w-[38.75rem]", className)}>
@@ -62,16 +76,21 @@ export function ChapterView({ number, title, summary, icon, image, blocks, style
         {summary && <p className="mt-2 font-serif text-[1.0625rem] italic leading-6 text-ink-2">{summary}.</p>}
       </header>
       <div className="flex flex-col gap-5">
-        {shown.map((block, i) => (
-          <motion.div
-            key={`${i}-${block.type}`}
-            initial={live ? { opacity: 0, y: 6 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: DUR.slow, ease: EASE_OUT }}
-          >
-            <BlockView block={block} />
-          </motion.div>
-        ))}
+        {shown.map((block, i) => {
+          const changed = !!changedAgainst && !changedAgainst.has(JSON.stringify(block));
+          return (
+            <motion.div
+              key={`${i}-${block.type}`}
+              initial={live ? { opacity: 0, y: 6 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DUR.slow, ease: EASE_OUT }}
+              data-changed={changed || undefined}
+              className={cn(changed && "-mx-3 rounded-md border-l-[3px] border-accent bg-tint-butter px-3 py-2")}
+            >
+              <BlockView block={block} />
+            </motion.div>
+          );
+        })}
       </div>
     </article>
   );

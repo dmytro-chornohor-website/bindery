@@ -4,6 +4,7 @@
  * (src/content/books) and fills the user's own words into them.
  */
 import { EXAMPLE_BOOKS, TEMPLATES } from "@/content/books";
+import { MOODS_BY_KIND } from "@/content/catalog";
 import type { IconName } from "@/components/ui/icon-paths";
 import type { Block, BookKind, BookStyle, LengthId, MoodId, ReaderAge, SourceBook, TitleOption } from "./types";
 
@@ -70,6 +71,21 @@ const EXAMPLE_HINTS: Record<string, RegExp> = {
   kite: /\bkite\b/i,
 };
 
+/** A mood that fits a custom idea (a garden reads fresh, a bedtime story playful); null when nothing stands out. */
+const MOOD_HINTS: [RegExp, MoodId][] = [
+  [/\b(garden|plant|grow|hik|outdoor|nature|yoga|health|fit|run|walk|travel|trip)/i, "fresh"],
+  [/\b(kid|child|bedtime|toddler|bunny|dragon|magic|fairy)/i, "playful"],
+  [/\b(murder|mystery|ghost|war|night|dark|thriller|crime|storm)/i, "dark"],
+  [/\b(start-?up|launch|sell|sales|market|pitch|sport|race)/i, "bold"],
+  [/\b(money|budget|calm|mind|sleep|meditat|minimal|declutter|retire)/i, "calm"],
+  [/\b(cook|bak|food|recipe|kitchen|family|home|grandm)/i, "warm"],
+];
+export function moodForIdea(idea: string, kind: BookKind): MoodId | null {
+  const allowed = MOODS_BY_KIND[kind];
+  const hit = MOOD_HINTS.find(([rx, mood]) => rx.test(idea) && allowed.includes(mood));
+  return hit ? hit[1] : null;
+}
+
 export function findBaseBook(idea: string, kind: BookKind): SourceBook {
   const text = idea.trim().toLowerCase();
   const exact = EXAMPLE_BOOKS.find((b) => b.idea.toLowerCase() === text);
@@ -116,10 +132,14 @@ export function titleTopic(idea: string) {
 
 export function fill(text: string, a: Pick<Answers, "idea" | "audience" | "outcome" | "hero">) {
   const topic = topicFrom(a.idea);
+  // {short}: the core of the topic, for chapter lines ("starting a vegetable garden", not "... on a small balcony").
+  const short = titleTopic(a.idea);
   const audience = a.audience.trim() ? a.audience.trim().replace(/^./, (c) => c.toLowerCase()) : "beginners";
   const outcome = a.outcome.trim() ? a.outcome.trim().replace(/^./, (c) => c.toLowerCase()) : "get started with confidence";
   const hero = a.hero.trim() || "Nora";
   return text
+    .replaceAll("{Short}", capitalize(short))
+    .replaceAll("{short}", short)
     .replaceAll("{Topic}", capitalize(topic))
     .replaceAll("{topic}", topic)
     .replaceAll("{audience}", audience)
@@ -336,7 +356,12 @@ interface EditContext {
   source: { extraExample: Block; simplerOpening: string };
   touch: string;
   illustration: string;
+  kind?: BookKind;
+  /** The editor just asked for the author's story: this message is that story. */
+  awaitingStory?: boolean;
 }
+
+export const ASK_STORY = "I don't have your story yet. Type or dictate it here and I'll add it in your words.";
 
 const RX = {
   shorter: /\b(shorter|shorten|cut it|trim|too long|less text|condense|tighter)\b/i,
@@ -349,6 +374,8 @@ const RX = {
   tone: /\b(friendl(y|ier)|warm(er)?|funn(y|ier)|lighter|tone|casual|formal)\b/i,
   list: /\b(list|checklist|shopping)\b/i,
 };
+
+const WARM_NOTE = "If this feels like a lot, that's completely normal.";
 
 const VAGUE = /^(make it )?(better|good|great|nicer|improve( it)?|fix( it)?|change( it)?|redo( it)?|again)\.?$/i;
 
@@ -364,6 +391,20 @@ export function applyEdit(blocks: Block[], request: string, ctx: EditContext): E
     suggestions: ["Shorter", "More examples", "Friendlier tone"],
   };
   if (!text || VAGUE.test(text)) return coach;
+
+  // Answering "send me your story": anything that isn't a recognisable command is the story itself, word for word.
+  // A story naturally mentions "grandma" or "my words", so the author pattern doesn't count as a command here.
+  const isCommand = Object.entries(RX).some(([key, rx]) => key !== "author" && rx.test(text));
+  if (ctx.awaitingStory && !isCommand && text.split(/\s+/).length >= 4 && !blocks.some((b) => b.type === "author")) {
+    const next = blocks.map((b) => ({ ...b })) as Block[];
+    next.splice(Math.max(1, firstParagraphIndex(next) + 1), 0, { type: "author", text });
+    return {
+      ok: true,
+      blocks: next,
+      reply: "Done — your story is in, word for word, as a “From the author” note.",
+      kinds: ["author", "story-added"],
+    };
+  }
 
   let next = blocks.map((b) => ({ ...b })) as Block[];
   const done: string[] = [];
@@ -386,6 +427,8 @@ export function applyEdit(blocks: Block[], request: string, ctx: EditContext): E
     }
   }
 
+  // No story yet: do the rest of the request, then ask for it (a combined request must not lose its other half).
+  let needStory = false;
   if (RX.author.test(text)) {
     if (ctx.touch && !next.some((b) => b.type === "author")) {
       const at = Math.max(1, firstParagraphIndex(next) + 1);
@@ -393,11 +436,7 @@ export function applyEdit(blocks: Block[], request: string, ctx: EditContext): E
       done.push("your story is in as a “From the author” note");
       kinds.push("author");
     } else if (!ctx.touch) {
-      return {
-        ok: false,
-        coach: "I don't have your story yet. Type or dictate it here and I'll add it in your words.",
-        suggestions: ["Shorter", "More examples"],
-      };
+      needStory = true;
     }
   }
 
@@ -413,11 +452,22 @@ export function applyEdit(blocks: Block[], request: string, ctx: EditContext): E
     kinds.push("shorter");
   }
 
-  if (RX.simpler.test(text) || RX.tone.test(text)) {
+  if (RX.simpler.test(text)) {
     const i = firstParagraphIndex(next);
     if (i >= 0) next[i] = { type: "p", text: ctx.source.simplerOpening };
-    done.push(RX.tone.test(text) ? "the tone is friendlier and more direct" : "the opening is simpler, with shorter sentences");
-    kinds.push(RX.tone.test(text) ? "tone" : "simpler");
+    done.push("the opening is simpler, with shorter sentences");
+    kinds.push("simpler");
+  }
+
+  // A warmer tone is its own change, not the "simpler" rewrite: a direct, encouraging word to the reader after the opening.
+  if (RX.tone.test(text) && ctx.kind !== "story" && !next.some((b) => b.type === "p" && b.text.startsWith(WARM_NOTE))) {
+    const i = firstParagraphIndex(next);
+    next.splice(i + 1, 0, {
+      type: "p",
+      text: `${WARM_NOTE} Start with one small step tonight; the rest gets easier from there.`,
+    });
+    done.push("I added a warmer, encouraging word to the reader after the opening");
+    kinds.push("tone");
   }
 
   const hasExample = next.some(
@@ -451,17 +501,18 @@ export function applyEdit(blocks: Block[], request: string, ctx: EditContext): E
   }
 
   if (!kinds.length) {
-    return done.length
-      ? { ok: false, coach: capitalize(done.join("; ")) + ".", suggestions: ["Shorter", "More examples"] }
-      : {
-          ok: false,
-          coach:
-            "I can change length, tone and examples, add your own story or an illustration. What should change in this chapter?",
-          suggestions: ["Shorter", "Simpler", "More examples"],
-        };
+    if (needStory) return { ok: false, coach: ASK_STORY, suggestions: ["Shorter", "More examples"] };
+    if (done.length) return { ok: false, coach: capitalize(done.join("; ")) + ".", suggestions: ["Shorter", "More examples"] };
+    const asked = text.length > 60 ? text.slice(0, 57).trimEnd() + "…" : text;
+    return {
+      ok: false,
+      coach: `I can't do “${asked}” in this prototype yet. Closest options: make it shorter or simpler, add an example or a checklist, add your own story or an illustration.`,
+      suggestions: ["Shorter", "Simpler", "More examples"],
+    };
   }
 
-  return { ok: true, blocks: next, reply: `Done — ${done.join(", and ")}.`, kinds };
+  const tail = needStory ? " Send me your story and I'll add it too." : "";
+  return { ok: true, blocks: next, reply: `Done — ${done.join(", and ")}.${tail}`, kinds };
 }
 
 // ---------------------------------------------------------------- cover editor

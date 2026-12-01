@@ -238,6 +238,16 @@ export function OutlineStep() {
           <h1 className="text-h1 font-semibold text-ink">Check your chapters</h1>
           <p className="text-body-s text-ink-3">≈ {totalPages} pages · fixing the structure now is free</p>
         </div>
+        {book.template && (
+          // Honest about the simulation: reviewers will try their own topic.
+          <p className="mt-3 flex items-start gap-2 rounded-md border border-line-sky bg-tint-sky px-3 py-2 text-body-s text-ink-2">
+            <Icon name="info-circle" size={16} className="mt-0.5 shrink-0 text-icon-sky" />
+            <span>
+              Prototype note: the four example books are written in full. For your own topic, your words go into the title,
+              chapter lines and your story; the chapter text is sample text adapted to your topic.
+            </span>
+          </p>
+        )}
         <Reorder.Group axis="y" values={draft.outline} onReorder={setOutline} className="mt-5 flex flex-col gap-2">
           <AnimatePresence initial={false}>
             {draft.outline.map((ch, i) => (

@@ -29,7 +29,7 @@ export const guideTemplate: SourceBook = {
     {
       id: "start-small",
       title: "Why start small",
-      summary: "Begin with less than you think",
+      summary: "The smallest version of {short} that still counts",
       icon: "lamp-on",
       blocks: [
         {
@@ -83,7 +83,7 @@ export const guideTemplate: SourceBook = {
     {
       id: "basics",
       title: "The few basics that matter",
-      summary: "What to learn first, and what to skip",
+      summary: "What to learn first about {short}, and what to skip",
       icon: "book",
       blocks: [
         {
@@ -137,7 +137,7 @@ export const guideTemplate: SourceBook = {
     {
       id: "tools",
       title: "Tools and setup",
-      summary: "Buy less than you think you need",
+      summary: "What {short} really needs, and what can wait",
       icon: "wallet-money",
       optional: true,
       blocks: [
@@ -190,7 +190,7 @@ export const guideTemplate: SourceBook = {
     },
     {
       id: "first-week",
-      title: "Your first week",
+      title: "Your first week of {short}",
       summary: "Seven short, doable sessions",
       icon: "timer",
       blocks: [
@@ -243,7 +243,7 @@ export const guideTemplate: SourceBook = {
     {
       id: "mistakes",
       title: "Mistakes almost everyone makes",
-      summary: "And how to get past them",
+      summary: "The usual traps in {short}, and how to get past them",
       icon: "danger",
       blocks: [
         {
@@ -302,7 +302,7 @@ export const guideTemplate: SourceBook = {
     {
       id: "learning-from-others",
       title: "Learning from other people",
-      summary: "Teachers, peers and good examples",
+      summary: "Teachers, peers and good examples in {short}",
       icon: "profile-2user",
       optional: true,
       blocks: [
@@ -355,7 +355,7 @@ export const guideTemplate: SourceBook = {
     {
       id: "keeping-going",
       title: "Keeping going",
-      summary: "What to do when the novelty fades",
+      summary: "Keeping {short} going when the novelty fades",
       icon: "refresh-2",
       blocks: [
         {
@@ -409,7 +409,7 @@ export const guideTemplate: SourceBook = {
     {
       id: "measuring-progress",
       title: "Measuring progress",
-      summary: "How to know it's working",
+      summary: "How to know {short} is working",
       icon: "tick-circle",
       blocks: [
         {

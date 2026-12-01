@@ -21,7 +21,7 @@ export function CoverStep() {
   const a = draft.answers;
   const book = getBook(draft.baseId);
   const c = draft.cover;
-  const options = coverOptions(book, c.seed);
+  const options = coverOptions(book, c.seed, a.mood);
   const drawn = options.every((o) => o.layout === "art");
   const coverProps = {
     title: a.title,
@@ -56,6 +56,8 @@ export function CoverStep() {
     });
     track("writing_started", { chapters: draft.outline.length, length: a.length, style: draft.style });
     edit((d) => {
+      // A typographic cover picked in another mood makes that mood the book's palette everywhere.
+      d.answers.mood = options[d.cover.variant]?.mood ?? d.answers.mood;
       d.phase = "book";
     });
   };
@@ -69,8 +71,12 @@ export function CoverStep() {
           <div>
             <h1 className="text-h1 font-semibold text-ink">Choose your cover</h1>
             <p className="mt-1 text-body text-ink-2">
-              {drawn ? "Three covers drawn for your book." : `Three takes on ${MOODS[a.mood].label}.`} Pick one, or describe what
-              you want in the chat.
+              {drawn
+                ? "Three covers drawn for your book."
+                : c.seed === 0
+                  ? `Three takes on ${MOODS[a.mood].label}.`
+                  : "Three takes in other moods — the one you pick sets the colours of your book."}{" "}
+              Pick one, or describe what you want in the chat.
             </p>
           </div>
           <Button
@@ -85,7 +91,7 @@ export function CoverStep() {
                   from: "ai",
                   text: drawn
                     ? "Here are three new pictures for your cover."
-                    : "Here are three new takes — same mood, new arrangements.",
+                    : "Here are the same three designs in other moods. Pick one and its colours become your book's.",
                 });
               })
             }
@@ -106,6 +112,7 @@ export function CoverStep() {
               >
                 <Cover
                   {...coverProps}
+                  mood={options[c.variant].mood ?? a.mood}
                   layout={options[c.variant].layout}
                   art={options[c.variant].art}
                   brightness={c.brightness}
@@ -119,7 +126,7 @@ export function CoverStep() {
             </AnimatePresence>
           </div>
           <div role="radiogroup" aria-label="Cover designs" className="flex w-full max-w-[13.75rem] flex-col gap-3">
-            {options.map(({ layout, art }, i) => {
+            {options.map(({ layout, art, mood }, i) => {
               const on = c.variant === i;
               return (
                 <button
@@ -144,13 +151,28 @@ export function CoverStep() {
                       className="absolute -inset-px rounded-lg border-2 border-line-selected"
                     />
                   )}
-                  <Cover {...coverProps} layout={layout} art={art} seed={c.seed} compact className="w-14 shrink-0" sizes="56px" />
+                  <Cover
+                    {...coverProps}
+                    mood={mood ?? a.mood}
+                    layout={layout}
+                    art={art}
+                    seed={c.seed}
+                    compact
+                    className="w-14 shrink-0"
+                    sizes="56px"
+                  />
                   <span>
                     <span className="block text-label font-medium text-ink">
                       {drawn ? `Picture ${i + 1}` : LAYOUT_NAMES[layout].name}
                     </span>
                     <span className={cn("block text-body-s", on ? "text-ink-success" : "text-ink-3")}>
-                      {on ? "Selected" : drawn ? "Illustrated" : LAYOUT_NAMES[layout].hint}
+                      {on
+                        ? "Selected"
+                        : drawn
+                          ? "Illustrated"
+                          : mood && mood !== a.mood
+                            ? MOODS[mood].label
+                            : LAYOUT_NAMES[layout].hint}
                     </span>
                   </span>
                 </button>

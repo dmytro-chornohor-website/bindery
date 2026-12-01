@@ -22,6 +22,7 @@ import { Stepper, type StepDef } from "./stepper";
 import { DetailsStep } from "./steps/details";
 import { IdeaStep } from "./steps/idea";
 import { OutlineStep } from "./steps/outline";
+import { EditDetailsDialog } from "./edit-details";
 import { STACK_STEPS, StepStack } from "./step-stack";
 import { TitleStep } from "./steps/title";
 import { TouchStep } from "./steps/touch";
@@ -48,12 +49,13 @@ function useInterviewSteps(draft: Draft): StepDef[] {
   }));
 }
 
-function writingSteps(draft: Draft, edit: ReturnType<typeof useEdit>): StepDef[] {
+function writingSteps(draft: Draft, edit: ReturnType<typeof useEdit>, onEditDetails: () => void): StepDef[] {
   const p = bookProgress(draft);
   const phase = draft.phase;
   const started = p.ready + p.failed > 0 || p.writingIndex >= 0;
   return [
-    { id: "book", label: "Your book", icon: "book-saved", state: "done" },
+    // "Your book" opens the title and author for small fixes; the answers that shaped the chapters stay settled.
+    { id: "book", label: "Your book", icon: "book-saved", state: "done", onSelect: onEditDetails },
     {
       id: "cover",
       label: "Cover",
@@ -177,6 +179,7 @@ export function Studio() {
   const [help, setHelp] = useState(false);
   const [examples, setExamples] = useState(false);
   const [finishCheck, setFinishCheck] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const stepIndex = !draft
     ? 0
     : draft.phase === "interview"
@@ -234,7 +237,7 @@ export function Studio() {
           {draft.phase === "interview" ? (
             <InterviewStepper draft={draft} />
           ) : (
-            <Stepper label="Writing progress" steps={writingSteps(draft, edit)} />
+            <Stepper label="Writing progress" steps={writingSteps(draft, edit, () => setDetailsOpen(true))} />
           )}
         </div>
         <div className="flex items-center justify-end gap-3 sm:gap-4">
@@ -269,6 +272,7 @@ export function Studio() {
         </AnimatePresence>
       </main>
 
+      <EditDetailsDialog open={detailsOpen} onOpenChange={setDetailsOpen} />
       <Writer />
       <DemoPanel />
       <HelpDialog open={help} onOpenChange={setHelp} />

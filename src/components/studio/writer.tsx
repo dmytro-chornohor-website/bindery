@@ -13,6 +13,15 @@ function chapterSeconds(d: Draft, index: number) {
   return d.answers.length === "short" ? 5.5 : 4.5;
 }
 
+/** Seconds until every chapter is written, from the same pacing the writer uses. */
+export function secondsLeft(d: Draft) {
+  return d.outline.reduce((n, ch, i) => {
+    const s = d.chapters[ch.id];
+    if (!s || s.status === "ready" || s.status === "failed") return n;
+    return n + chapterSeconds(d, i) * (s.status === "writing" ? 1 - s.progress : 1);
+  }, 0);
+}
+
 export function finishAll(d: Draft) {
   // "Skip wait" in the demo panel: everything that's waiting or being written is done at once.
   const book = getBook(d.baseId);

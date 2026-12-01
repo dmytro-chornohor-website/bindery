@@ -221,3 +221,37 @@ describe("the author's story and Leave out", () => {
     expect(all.some((b) => b.type === "author" && b.text.includes("pasta"))).toBe(true);
   });
 });
+
+describe("chapter editor", async () => {
+  const { applyEdit, ASK_STORY } = await import("@/lib/sim");
+  const ch = EXAMPLE_BOOKS[0].chapters[0];
+  const ctx = { source: ch, touch: "", illustration: "/x.jpg", kind: "guide" as const };
+
+  it("asks for the story, then takes the next message as that story, word for word", () => {
+    const ask = applyEdit(ch.blocks, "add my story here", ctx);
+    expect(ask.ok).toBe(false);
+    expect(!ask.ok && ask.coach).toBe(ASK_STORY);
+    const story = "Every Sunday my grandma made soup for the whole street.";
+    const res = applyEdit(ch.blocks, story, { ...ctx, awaitingStory: true });
+    expect(res.ok && res.blocks.find((b) => b.type === "author")).toEqual({ type: "author", text: story });
+  });
+
+  it("does the rest of a combined request when the story is missing, and asks for it", () => {
+    const res = applyEdit(ch.blocks, "add my story and make it shorter", ctx);
+    expect(res.ok).toBe(true);
+    expect(res.ok && res.kinds).toContain("shorter");
+    expect(res.ok && res.reply).toContain("Send me your story");
+  });
+
+  it("makes a warmer tone a different change from simpler", () => {
+    const warm = applyEdit(ch.blocks, "make it warmer", ctx);
+    const simple = applyEdit(ch.blocks, "make it simpler", ctx);
+    expect(warm.ok && simple.ok && JSON.stringify(warm.blocks) !== JSON.stringify(simple.blocks)).toBe(true);
+    expect(warm.ok && warm.kinds).toEqual(["tone"]);
+  });
+
+  it("repeats a request it can't do and names the closest options", () => {
+    const res = applyEdit(ch.blocks, "make it more about tomatoes on my balcony", ctx);
+    expect(!res.ok && res.coach).toContain("“make it more about tomatoes on my balcony”");
+  });
+});
