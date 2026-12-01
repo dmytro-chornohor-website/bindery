@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ART_TONE, MOODS } from "@/content/catalog";
+import { coverArt } from "@/design/tokens";
 import { cn } from "@/lib/cn";
 import type { CoverLayout, MoodId } from "@/lib/book";
 
@@ -69,7 +70,7 @@ export function Cover({
 
   if (layout === "art" && art) {
     const tone = ART_TONE[art] ?? "light";
-    const ink = tone === "dark" ? "#2a1a12" : "#fbf7f0";
+    const ink = tone === "dark" ? coverArt.inkDark : coverArt.inkLight;
     return (
       <div className={shell} role="img" aria-label={authorText ? `Cover: ${title} by ${authorText}` : `Cover: ${title}`}>
         <Image

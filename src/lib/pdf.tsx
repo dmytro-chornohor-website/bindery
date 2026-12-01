@@ -6,6 +6,7 @@
 import { Document, Font, Image, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { type Block, shows } from "@/lib/book";
 import { ART_TONE, MOODS } from "@/content/catalog";
+import { color, coverArt } from "@/design/tokens";
 import type { SharedBook } from "./share";
 
 // No automatic hyphenation: "Gar-den" on a cover looks broken.
@@ -54,7 +55,7 @@ const s = StyleSheet.create({
     fontFamily: SERIF,
     fontSize: 11.5,
     lineHeight: 1.6,
-    color: "#141413",
+    color: color.textPrimary,
   },
   folio: {
     position: "absolute",
@@ -63,17 +64,24 @@ const s = StyleSheet.create({
     right: 0,
     textAlign: "center",
     fontSize: 9,
-    color: "#73736d",
+    color: color.textTertiary,
     fontFamily: SANS,
   },
-  kicker: { fontFamily: SANS, fontWeight: 700, fontSize: 8, letterSpacing: 1.6, textTransform: "uppercase", color: "#b8410f" },
+  kicker: {
+    fontFamily: SANS,
+    fontWeight: 700,
+    fontSize: 8,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: color.textAccent,
+  },
   chapterTitle: { fontFamily: SERIF, fontWeight: 600, fontSize: 24, lineHeight: 1.2, marginTop: 8, marginBottom: 24 },
   p: { marginBottom: 10, textAlign: "justify" },
   h: { fontFamily: SANS, fontWeight: 700, fontSize: 12, marginTop: 8, marginBottom: 8 },
   li: { flexDirection: "row", marginBottom: 4 },
-  bullet: { width: 14, color: "#ff6b35" },
-  tip: { backgroundColor: "#e3f5ec", borderRadius: 6, padding: 12, marginBottom: 12 },
-  tipTitle: { fontFamily: SANS, fontWeight: 700, fontSize: 9.5, color: "#1a7a43", marginBottom: 4 },
+  bullet: { width: 14, color: color.bgAccent },
+  tip: { backgroundColor: color.tintMint, borderRadius: 6, padding: 12, marginBottom: 12 },
+  tipTitle: { fontFamily: SANS, fontWeight: 700, fontSize: 9.5, color: color.textSuccess, marginBottom: 4 },
   tipText: { fontFamily: SANS, fontSize: 10, lineHeight: 1.5 },
   quote: {
     fontFamily: SERIF,
@@ -82,11 +90,17 @@ const s = StyleSheet.create({
     textAlign: "center",
     marginVertical: 12,
     paddingVertical: 10,
-    borderTop: "0.5pt solid #c9d6e6",
-    borderBottom: "0.5pt solid #c9d6e6",
+    borderTop: `0.5pt solid ${color.borderStrong}`,
+    borderBottom: `0.5pt solid ${color.borderStrong}`,
   },
-  author: { backgroundColor: "#fdede3", borderRadius: 6, padding: 14, marginBottom: 12, borderLeft: "2pt solid #ff6b35" },
-  authorLabel: { fontFamily: SANS, fontWeight: 700, fontSize: 8, letterSpacing: 1.4, color: "#b8410f", marginBottom: 6 },
+  author: {
+    backgroundColor: color.tintPeach,
+    borderRadius: 6,
+    padding: 14,
+    marginBottom: 12,
+    borderLeft: `2pt solid ${color.bgAccent}`,
+  },
+  authorLabel: { fontFamily: SANS, fontWeight: 700, fontSize: 8, letterSpacing: 1.4, color: color.textAccent, marginBottom: 6 },
   authorText: { fontFamily: SERIF, fontStyle: "italic", fontSize: 12 },
   image: { width: "100%", height: 170, objectFit: "cover", borderRadius: 6, marginBottom: 12 },
   chapterHero: { width: "100%", height: 200, objectFit: "cover", borderRadius: 6, marginBottom: 18 },
@@ -143,8 +157,8 @@ function CoverPage({ book, origin }: { book: SharedBook; origin: string }) {
   const art = book.layout === "art" ? book.coverArt : undefined;
   const layout = book.layout;
   const tone = art ? (ART_TONE[art] ?? "light") : null;
-  const ink = art ? (tone === "dark" ? "#2a1a12" : "#fbf7f0") : layout === "orbit" ? p.ink : p.paper;
-  const bg = art ? "#1c1a17" : layout === "type" ? p.c : layout === "bands" ? p.bg : p.paper;
+  const ink = art ? (tone === "dark" ? coverArt.inkDark : coverArt.inkLight) : layout === "orbit" ? p.ink : p.paper;
+  const bg = art ? coverArt.backdrop : layout === "type" ? p.c : layout === "bands" ? p.bg : p.paper;
   const title = printable(book.title);
   return (
     <Page size="A5" style={{ backgroundColor: bg, padding: 0 }}>
@@ -264,7 +278,7 @@ export function BookPdf({ book, origin }: { book: SharedBook; origin: string }) 
           {printable(book.title)}
         </Text>
         {book.subtitle ? (
-          <Text style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 13, marginTop: 8, color: "#5a5a55" }}>
+          <Text style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 13, marginTop: 8, color: color.textSecondary }}>
             {printable(book.subtitle)}
           </Text>
         ) : null}
@@ -302,7 +316,7 @@ export function BookPdf({ book, origin }: { book: SharedBook; origin: string }) 
           {book.photo ? <Image src={book.photo} style={{ width: 90, height: 90, borderRadius: 45, marginBottom: 18 }} /> : null}
           <Text style={s.kicker}>About the author</Text>
           <Text style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 18, marginTop: 8 }}>{author || "The author"}</Text>
-          <Text style={{ marginTop: 12, color: "#5a5a55", fontSize: 10.5 }}>
+          <Text style={{ marginTop: 12, color: color.textSecondary, fontSize: 10.5 }}>
             This book was written with Bindery, using the author&apos;s own ideas and words.
           </Text>
         </Page>

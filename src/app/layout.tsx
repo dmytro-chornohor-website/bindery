@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { ShaderBackground } from "@/components/ui/shader-background";
+import { color } from "@/design/tokens";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#f6f3ef" };
+export const viewport: Viewport = { themeColor: color.bgCanvas };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

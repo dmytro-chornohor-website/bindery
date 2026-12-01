@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { color } from "@/design/tokens";
 
 /** Draw a signature with mouse, finger or pen. Exported as a transparent PNG. */
 export function SignaturePad({ onSave, onCancel }: { onSave: (dataUrl: string) => void; onCancel: () => void }) {
@@ -19,7 +20,7 @@ export function SignaturePad({ onSave, onCancel }: { onSave: (dataUrl: string) =
     ctx.lineWidth = 2.4;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#141413";
+    ctx.strokeStyle = color.textPrimary;
   }, []);
 
   const point = (e: React.PointerEvent) => {

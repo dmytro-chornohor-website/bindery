@@ -5,6 +5,7 @@
 // The CSS gradient on <body> stays underneath as the fallback when WebGL is unavailable.
 
 import { useEffect, useRef } from "react";
+import { shaderPalette } from "@/design/tokens";
 
 const VERT = `attribute vec2 a_position;
 void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`;
@@ -130,7 +131,7 @@ void main() {
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
 
 // Bindery canvas palette: cream base, then peach, sky, lilac and butter blobs.
-const COLORS = ["#f6f1ea", "#ffc2a1", "#b9d1f3", "#d4c4fa", "#f7d993"].map(hex);
+const COLORS = shaderPalette.map(hex);
 
 const S = {
   scale: 1.02,
