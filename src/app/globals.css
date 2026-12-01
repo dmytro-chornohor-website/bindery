@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Scroll-pinned scenes only where the screen is wide and tall enough to hold them. */
+@custom-variant pin (@media (min-width: 1024px) and (min-height: 650px));
+
 /*
   Bindery design tokens — mirrored from the Figma variables (page "03 Design system").
   Primitives are not used directly in components; components use the semantic layer.
@@ -186,6 +189,13 @@
   --ease-in-out: var(--ease-in-out);
 
   /* type scale (UI/* and Book/* text styles) */
+  /* Marketing headings scale fluidly with the screen. */
+  --text-hero: clamp(2.75rem, 1.6rem + 4.2vw, 5.25rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.04em;
+  --text-section: clamp(2rem, 1.35rem + 2.3vw, 3.25rem);
+  --text-section--line-height: 1.1;
+  --text-section--letter-spacing: -0.035em;
   --text-display: 56px;
   --text-display--line-height: 62px;
   --text-display--letter-spacing: -0.02em;

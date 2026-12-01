@@ -32,7 +32,8 @@ export const MOODS: Record<MoodId, Mood> = {
     id: "calm",
     label: "Calm & minimal",
     image: "/images/mood-calm.jpg",
-    palette: { bg: "#e8e5de", paper: "#f6f4ef", ink: "#2c3133", a: "#8aa29e", b: "#cdb99a", c: "#5f7f7a" },
+    // c darkened from #5f7f7a: paper text on the "Big type" cover now passes 4.5:1, kicker included (axe, 2026-12-01)
+    palette: { bg: "#e8e5de", paper: "#f6f4ef", ink: "#2c3133", a: "#8aa29e", b: "#cdb99a", c: "#3f5a56" },
   },
   playful: {
     id: "playful",

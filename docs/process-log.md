@@ -374,3 +374,24 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - The root cause of most overflow was one CSS default (a grid column won't shrink below its content). Finding the cause fixed three screens at once.
+
+### New home page
+
+**My decisions**
+- I gave Claude a reference landing page (an editorial photo site built on GSAP) and asked for a home page like it.
+- Approved the plan: a 3D wall of covers that unfurls on scroll, three features, a gliding strip of covers, an "edit by asking" scene, a "who it's for" block. No dark theme (the app has none), no GSAP (Motion is already in the project).
+- Chose four kinds of people for "who it's for" instead of the reference's invented creators.
+
+**What Claude did**
+- Built every visual from what the app really produces: the wall and strip are the app's own covers for each title Bindery suggests in the example books; the editing scene shows the real "simpler" edit from *Dinner in Twenty*.
+- Replaced the reference's made-up counter ("322,572") with a true figure: 5–20 minutes from idea to book.
+- Generated four portraits in the project's illustration style for the people block; each links to the matching example book.
+- One scroll-progress hook drives every scene; with reduced motion it jumps to the finished state. The strip can be paused and still scrolls by hand.
+- Tests: a cover opens its example book; with reduced motion every scene is fully visible.
+
+**Corrections**
+- The new heading sizes didn't show up until the dev server was restarted (stale CSS).
+- axe found the "Big type" cover in the calm mood at 3.97:1 contrast — a real issue in the app too → that palette colour darkened.
+
+**Learned**
+- A reference is a direction, not a source of facts: keep its motion and composition, replace every number and name with real ones.

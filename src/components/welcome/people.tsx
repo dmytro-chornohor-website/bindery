@@ -1,0 +1,163 @@
+"use client";
+
+import { motion, useTransform, type MotionValue } from "motion/react";
+import Image from "next/image";
+import { useRef } from "react";
+import { Icon } from "@/components/ui/icon";
+import { PEOPLE, type Person } from "@/content/home";
+import { cn } from "@/lib/cn";
+import { useScene, useSlice } from "./use-scene";
+
+const PLATE: Record<Person["plate"], string> = {
+  lilac: "repeating-linear-gradient(35deg, var(--lilac-50) 0 9px, var(--lilac-100) 9px 11px)",
+  peach: "var(--orange-100)",
+  butter: "repeating-linear-gradient(-35deg, var(--butter-50) 0 9px, var(--butter-100) 9px 11px)",
+  mint: "var(--mint-100)",
+};
+
+const WAVES = [
+  {
+    cls: "hidden md:block",
+    box: "0 0 1120 390",
+    d: "M -20 190 C 60 190 66 134 140 134 S 300 234 420 234 S 582 114 700 114 S 864 214 980 214 S 1080 170 1140 170",
+  },
+  {
+    cls: "md:hidden",
+    box: "0 0 400 560",
+    d: "M -16 150 C 35 150 45 110 100 110 S 245 175 300 175 C 425 175 420 390 300 390 S 155 335 100 335 C 10 335 -5 470 50 520",
+  },
+];
+
+const DOTS = [
+  { cls: "left-[3%] top-[56%] max-md:left-[52%] max-md:top-[4%]", dot: "size-2.5 bg-icon-sky" },
+  { cls: "left-[29%] top-[9%] max-md:left-[10%] max-md:top-[44%]", dot: "size-[15px] bg-accent" },
+  { cls: "left-[50%] top-[94%] max-md:left-[87%] max-md:top-[51%]", dot: "size-1.5 bg-inverse" },
+  { cls: "left-[91%] top-[8%]", dot: "size-[9px] bg-accent" },
+];
+
+function Dot({ p, i }: { p: MotionValue<number>; i: number }) {
+  const dir = i % 2 ? -1 : 1;
+  // Three points read as an arc rather than a straight slide.
+  const x = useTransform(p, [i * 0.03, 0.4, 0.85], [`${-dir * 9}vw`, `${-dir * 1.8}vw`, "0vw"]);
+  const y = useTransform(p, [i * 0.03, 0.4, 0.85], [62, -48 - i * 7, 0]);
+  const opacity = useSlice(p, i * 0.03, 0.3, [0, 1]);
+  return (
+    <motion.span aria-hidden style={{ x, y, opacity }} className={cn("pointer-events-none absolute", DOTS[i].cls)}>
+      <i className={cn("block rounded-full", DOTS[i].dot)} />
+    </motion.span>
+  );
+}
+
+function PersonCard({ person, i, p }: { person: Person; i: number; p: MotionValue<number> }) {
+  const inner = i === 1 || i === 2;
+  const side = i < 2 ? -1 : 1;
+  const at = inner ? 0.12 + (i - 1) * 0.06 : 0.55 + (i === 3 ? 0.05 : 0);
+
+  const innerY = useSlice(p, 0, 0.45, [110, 0]);
+  const outerX = useTransform(p, [0.25, 0.5, 0.75], [`${side * 100}%`, `${side * 43}%`, "0%"]);
+  const outerY = useTransform(p, [0.25, 0.5, 0.75], [56, -28, 0]);
+  const scale = useSlice(p, inner ? 0 : 0.25, inner ? 0.45 : 0.75, [0.72, 1]);
+  const plateO = useSlice(p, inner ? 0 : 0.15, inner ? 0.4 : 0.5, [0, 1]);
+  const plateR = useSlice(p, inner ? 0 : 0.15, inner ? 0.45 : 0.6, [person.tilt + side * 16, person.tilt]);
+  const avatarS = useSlice(p, at, at + 0.2, [0.1, 1]);
+  const avatarO = useSlice(p, at, at + 0.12, [0, 1]);
+  const bodyS = useSlice(p, at + 0.08, at + 0.28, [0.3, 1]);
+  const bodyO = useSlice(p, at + 0.08, at + 0.2, [0, 1]);
+  const capY = useSlice(p, at + 0.2, at + 0.32, [8, 0]);
+  const capO = useSlice(p, at + 0.2, at + 0.32, [0, 1]);
+
+  return (
+    <motion.li
+      style={inner ? { y: innerY, scale } : { x: outerX, y: outerY, scale }}
+      className={cn("flex justify-center", ["pt-6 md:pt-10", "pt-20 md:pt-[140px]", "pt-3 md:pt-5", "pt-16 md:pt-[120px]"][i])}
+    >
+      <a
+        href={`/b#example=${person.example}`}
+        aria-label={`${person.who}: ${person.book}. Open the example book`}
+        className="group inline-grid justify-items-center rounded-xl"
+      >
+        <span className="relative block aspect-square w-[clamp(130px,35vw,155px)] md:w-[clamp(148px,15vw,188px)]">
+          <motion.span
+            aria-hidden
+            style={{ opacity: plateO, rotate: plateR, background: PLATE[person.plate] }}
+            className="absolute inset-0 rounded-[28%]"
+          />
+          <motion.span
+            aria-hidden
+            style={{ scale: bodyS, opacity: bodyO }}
+            className="absolute inset-x-[10%] inset-y-[9%] origin-[50%_27%] rounded-[17px] bg-surface shadow-soft"
+          />
+          <motion.span
+            style={{ scale: avatarS, opacity: avatarO }}
+            className="absolute left-[31%] top-[17%] aspect-square w-[38%] overflow-hidden rounded-full"
+          >
+            <Image src={person.portrait} alt="" fill sizes="80px" className="object-cover object-[center_25%]" />
+          </motion.span>
+          <motion.span
+            style={{ y: capY, opacity: capO }}
+            className="absolute inset-x-[11%] top-[59%] grid justify-items-center gap-1.5 text-center"
+          >
+            <strong className="text-[clamp(11px,0.95vw,13px)] font-bold leading-tight tracking-[-0.015em] text-ink group-hover:text-ink-sky">
+              {person.who}
+            </strong>
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-ink-2">
+              Example
+              <Icon name="arrow-right" size={10} className="-rotate-45" />
+            </span>
+          </motion.span>
+        </span>
+        <span className="mt-4 max-w-[20ch] text-center text-caption text-ink-3 md:mt-5 md:text-body-s">{person.book}</span>
+      </a>
+    </motion.li>
+  );
+}
+
+export function People() {
+  const section = useRef<HTMLElement>(null);
+  const p = useScene(section, ["start 72%", "center 55%"]);
+  const lineY = useSlice(p, 0, 0.8, [40, 0]);
+  const trace = useSlice(p, 0.05, 0.85, [0, 1]);
+
+  return (
+    <section
+      id="people"
+      ref={section}
+      aria-labelledby="people-title"
+      className="scroll-mt-6 overflow-clip pb-10 pt-12 text-center md:pb-20 md:pt-10"
+    >
+      <h2 id="people-title" className="mx-auto max-w-[16ch] px-5 text-section font-bold text-ink">
+        A book for everyone <span className="text-ink-sky">in your life.</span>
+      </h2>
+      <p className="mt-4 px-5 text-body text-ink-2 md:text-body-l">Everyone has one book only they can write.</p>
+      <div className="relative isolate mx-auto mt-5 h-[530px] w-[min(420px,100%)] md:h-[390px] md:w-[min(1120px,100%)]">
+        {WAVES.map((w) => (
+          <motion.svg
+            key={w.box}
+            aria-hidden
+            viewBox={w.box}
+            preserveAspectRatio="none"
+            style={{ y: lineY }}
+            className={cn("pointer-events-none absolute inset-0 -z-10 size-full", w.cls)}
+          >
+            <motion.path d={w.d} fill="none" stroke="var(--border-strong)" strokeWidth={1.5} style={{ pathLength: trace }} />
+          </motion.svg>
+        ))}
+        {DOTS.map((_, i) => (
+          <Dot key={i} p={p} i={i} />
+        ))}
+        <ul className="grid grid-cols-2 grid-rows-[240px_240px] md:grid-cols-4 md:grid-rows-1">
+          {PEOPLE.map((person, i) => (
+            <PersonCard key={person.id} person={person} i={i} p={p} />
+          ))}
+        </ul>
+      </div>
+      <a
+        href="#top"
+        className="mt-2 inline-flex min-h-11 items-center gap-2 text-label font-semibold text-ink-sky hover:underline"
+      >
+        Start yours now
+        <Icon name="arrow-right" size={16} className="-rotate-45" />
+      </a>
+    </section>
+  );
+}

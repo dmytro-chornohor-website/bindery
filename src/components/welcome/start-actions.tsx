@@ -54,7 +54,7 @@ export function StartActions() {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: DUR.base, ease: EASE_OUT }}
-            className="flex flex-col gap-4 sm:flex-row sm:items-center"
+            className="flex flex-col items-start gap-3"
           >
             <div className="flex items-center gap-3 rounded-lg border border-line bg-subtle p-2 pr-4">
               <Cover
