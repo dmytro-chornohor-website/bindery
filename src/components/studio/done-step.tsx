@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Cover } from "@/components/book/cover";
+import { DraftCover } from "./draft-cover";
 import { EditDetailsButton } from "./edit-details";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -14,19 +14,9 @@ import { cn } from "@/lib/cn";
 import { bookStats, toShared } from "@/lib/export";
 import { DUR, EASE_OUT } from "@/design/motion";
 import { shareUrl } from "@/lib/share";
-import { coverOf, kickerOf, setPhase } from "@/lib/draft";
+import { setPhase } from "@/lib/draft";
+import { usePdfDownload } from "@/lib/pdf-download";
 import { useDispatch, useRequiredDraft, useStore } from "@/lib/store";
-
-type PdfState = "idle" | "building" | "error";
-
-function slug(s: string) {
-  return (
-    s
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "") || "my-book"
-  );
-}
 
 export function DoneStep() {
   const draft = useRequiredDraft();
@@ -41,11 +31,9 @@ export function DoneStep() {
     void import("@/lib/celebrate").then((m) => m.celebrate());
   }, [draft.finishedAt]);
   const dispatch = useDispatch();
-  const cover = coverOf(draft);
   const shared = useMemo(() => toShared(draft), [draft]);
   // The studio renders only in the browser (after the saved draft loads), so window is available.
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const [pdfState, setPdfState] = useState<PdfState>("idle");
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [kindle, setKindle] = useState(false);
@@ -55,28 +43,11 @@ export function DoneStep() {
   const url = origin ? shareUrl(shared, origin) : "";
   const { words, pages } = bookStats(shared);
 
-  const downloadPdf = async () => {
-    setPdfState("building");
-    try {
-      if (useStore.getState().demo.failPdf) {
-        await new Promise((r) => setTimeout(r, 900));
-        throw new Error("demo");
-      }
-      const { renderPdf } = await import("@/lib/pdf");
-      const blob = await renderPdf(shared, window.location.origin);
-      const href = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = href;
-      a.download = `${slug(shared.title)}.pdf`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(href), 4000);
-      track("pdf_downloaded", { chapters: shared.chapters.length });
-      setPdfState("idle");
-    } catch {
-      track("pdf_failed");
-      setPdfState("error");
-    }
-  };
+  const { state: pdfState, download: downloadPdf } = usePdfDownload(shared, {
+    simulateFailure: () => useStore.getState().demo.failPdf,
+    onDone: () => track("pdf_downloaded", { chapters: shared.chapters.length }),
+    onFail: () => track("pdf_failed"),
+  });
 
   const copy = async () => {
     try {
@@ -111,21 +82,7 @@ export function DoneStep() {
           transition={{ duration: DUR.slow * 1.5, ease: EASE_OUT }}
           className="relative w-[min(18.75rem,56%)] lg:w-[min(18.75rem,70%)]"
         >
-          <Cover
-            className="shadow-cover"
-            title={shared.title}
-            subtitle={shared.subtitle}
-            kicker={kickerOf(draft)}
-            author={shared.author}
-            mood={shared.mood}
-            art={cover.art}
-            layout={cover.layout}
-            brightness={draft.cover.brightness}
-            titleScale={draft.cover.titleScale}
-            seed={draft.cover.seed}
-            sizes="300px"
-            priority
-          />
+          <DraftCover draft={draft} className="shadow-cover" sizes="300px" priority />
         </motion.div>
         <div className="relative mt-8 flex flex-wrap justify-center gap-2 whitespace-nowrap text-label-s">
           <span className="rounded-full bg-surface/90 px-3 py-1.5 font-medium text-ink shadow-soft">

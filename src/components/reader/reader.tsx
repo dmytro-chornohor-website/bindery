@@ -3,7 +3,7 @@
 import { motion, useScroll, useSpring } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BlockView, ChapterArt } from "@/components/book/chapter-view";
+import { BlockView, ChapterHeaderArt } from "@/components/book/chapter-view";
 import { shows } from "@/lib/book";
 import { Cover } from "@/components/book/cover";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { track } from "@/lib/analytics";
 import { exampleShared } from "@/lib/export";
 import { DUR, EASE_OUT } from "@/design/motion";
 import { cn } from "@/lib/cn";
+import { usePdfDownload } from "@/lib/pdf-download";
 import { decodeBook, type SharedBook } from "@/lib/share";
 import { ListenBar, ListenButton, useReadAloud } from "./read-aloud";
 
@@ -76,32 +77,11 @@ export function Reader() {
 }
 
 function BookPage({ book }: { book: SharedBook }) {
-  const [pdf, setPdf] = useState<"idle" | "building" | "error">("idle");
+  const { state: pdf, download: downloadPdf } = usePdfDownload(book);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
   const ra = useReadAloud(book);
   const saying = ra.current?.target;
-  const downloadPdf = async () => {
-    setPdf("building");
-    try {
-      const { renderPdf } = await import("@/lib/pdf");
-      const blob = await renderPdf(book, window.location.origin);
-      const href = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = href;
-      a.download = `${
-        book.title
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "") || "my-book"
-      }.pdf`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(href), 4000);
-      setPdf("idle");
-    } catch {
-      setPdf("error");
-    }
-  };
 
   return (
     <div className="min-h-dvh bg-surface">
@@ -184,14 +164,7 @@ function BookPage({ book }: { book: SharedBook }) {
 
         {book.chapters.map((c, i) => (
           <article key={i} id={`ch-${i + 1}`} className="scroll-mt-20 border-b border-line-subtle py-14">
-            {book.style === "rich" && c.image && <ChapterArt src={c.image} variant="hero" />}
-            {book.style === "classic" && c.image && (
-              <div className="mb-6 flex items-center gap-3" aria-hidden>
-                <span className="h-px flex-1 bg-line" />
-                <ChapterArt src={c.image} variant="vignette" />
-                <span className="h-px flex-1 bg-line" />
-              </div>
-            )}
+            <ChapterHeaderArt style={book.style} image={c.image} ruleClassName="mb-6" />
             <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {i + 1}</p>
             <h2
               data-say={`${i}-t`}

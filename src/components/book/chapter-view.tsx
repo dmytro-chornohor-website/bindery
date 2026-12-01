@@ -41,29 +41,7 @@ export function ChapterView({
   return (
     <article className={cn("mx-auto w-full max-w-[38.75rem]", className)}>
       <header className="mb-6">
-        {style === "rich" && image && <ChapterArt src={image} variant="hero" />}
-        {style === "classic" && (image || icon) && (
-          <div className="mb-5 flex items-center gap-3" aria-hidden>
-            <span className="h-px flex-1 bg-line" />
-            {image ? (
-              <ChapterArt src={image} variant="vignette" />
-            ) : (
-              <span className="grid size-10 place-items-center rounded-full bg-tint-peach text-icon-accent">
-                <Icon name={icon!} size={20} />
-              </span>
-            )}
-            <span className="h-px flex-1 bg-line" />
-          </div>
-        )}
-        {style === "rich" && !image && icon && (
-          <div className="mb-5 flex items-center gap-3" aria-hidden>
-            <span className="h-px flex-1 bg-line" />
-            <span className="grid size-10 place-items-center rounded-full bg-tint-peach text-icon-accent">
-              <Icon name={icon} size={20} />
-            </span>
-            <span className="h-px flex-1 bg-line" />
-          </div>
-        )}
+        <ChapterHeaderArt style={style} image={image} icon={icon} />
         <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {number}</p>
         <h2 className="mt-2 font-serif text-book-chapter font-semibold tracking-[-0.01em] text-ink">{title}</h2>
         {summary && <p className="mt-2 font-serif text-[1.0625rem] italic leading-6 text-ink-2">{summary}.</p>}
@@ -89,8 +67,43 @@ export function ChapterView({
   );
 }
 
-/** Rich: a full-width picture over the chapter. Classic: a small round vignette between two rules. */
-export function ChapterArt({ src, variant }: { src: string; variant: "hero" | "vignette" }) {
+/**
+ * The art over a chapter title: Rich shows the picture full width; otherwise the Classic vignette,
+ * or the chapter's icon, sits between two rules. Plain has none.
+ */
+export function ChapterHeaderArt({
+  style,
+  image,
+  icon,
+  ruleClassName = "mb-5",
+}: {
+  style: BookStyle;
+  image?: string;
+  icon?: IconName;
+  ruleClassName?: string;
+}) {
+  if (style === "plain") return null;
+  if (style === "rich" && image) return <ChapterArt src={image} variant="hero" />;
+  const mark =
+    style === "classic" && image ? (
+      <ChapterArt src={image} variant="vignette" />
+    ) : icon ? (
+      <span className="grid size-10 place-items-center rounded-full bg-tint-peach text-icon-accent">
+        <Icon name={icon} size={20} />
+      </span>
+    ) : null;
+  if (!mark) return null;
+  return (
+    <div className={cn("flex items-center gap-3", ruleClassName)} aria-hidden>
+      <span className="h-px flex-1 bg-line" />
+      {mark}
+      <span className="h-px flex-1 bg-line" />
+    </div>
+  );
+}
+
+/** Rich: a full-width picture over the chapter. Classic: a small round vignette. */
+function ChapterArt({ src, variant }: { src: string; variant: "hero" | "vignette" }) {
   if (variant === "vignette")
     return (
       <span className="relative block size-20 shrink-0 overflow-hidden rounded-full shadow-soft ring-4 ring-surface">
