@@ -51,6 +51,8 @@ test("a blocked microphone explains how to allow it and offers the demo", async 
       stop() {}
       abort() {}
     }
+    // Chromium also ships an unprefixed SpeechRecognition, which the app prefers — replace both.
+    (window as unknown as Record<string, unknown>).SpeechRecognition = Blocked;
     (window as unknown as Record<string, unknown>).webkitSpeechRecognition = Blocked;
   });
   await page.goto("/create");

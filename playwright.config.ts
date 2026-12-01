@@ -14,6 +14,10 @@ export default defineConfig({
     // Locally we use the installed Chrome; CI installs Playwright's Chromium.
     channel: process.env.CI ? undefined : "chrome",
     trace: "retain-on-failure",
+    // Smooth scrolling keeps elements moving for a second after every scroll, and Playwright waits for
+    // still targets — on a slow CI machine that adds up to timeouts. Reduced motion turns the smoothing off;
+    // the tests about motion itself opt back in.
+    reducedMotion: "reduce",
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
