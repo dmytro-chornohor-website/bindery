@@ -65,9 +65,12 @@ npm run test:e2e     # happy path, error paths, autosave, accessibility (axe), m
 | Path | What |
 |---|---|
 | `src/app` | Routes: `/` welcome, `/create` studio, `/b` shared reader |
-| `src/components/studio` | Interview steps, cover, book screen, chapter editor, done |
+| `src/components/studio` | Interview steps, cover, book screen (`studio/book/`), chapter editor, done |
 | `src/components/book` | Cover system (4 layouts) and chapter renderer (Rich / Classic / Plain) |
-| `src/lib/sim.ts` | The simulated “AI”: type detection, filling your words, outline, edits |
+| `src/design` | Design-system tokens in code: icons and motion |
+| `src/lib/book` | The book domain and simulated “AI”: type detection, filling your words, outline, pages, edits |
+| `src/lib/draft` | The book being made: its shape, every change as a pure named action, and selectors |
+| `src/lib/store.ts` | Zustand store with autosave; components change the draft with `dispatch(action, …args)` |
 | `src/content/books` | The written books and templates |
 | `docs/` | Brief, research, strategy, flow, design system, process log |
 
