@@ -1,33 +1,24 @@
 "use client";
 
-import {
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useEffect, type RefObject } from "react";
 
 type Offset = NonNullable<Parameters<typeof useScroll>[0]>["offset"];
 
 /**
- * Scroll progress of a scene (0 → 1), lightly smoothed so scrubbing feels weighted.
+ * Scroll progress of a scene (0 → 1). Lenis already gives the scroll its inertia, so no extra smoothing here.
  * With reduced motion it sits at 1, so every scene shows its finished state.
  */
 export function useScene(target: RefObject<HTMLElement | null>, offset: Offset): MotionValue<number> {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target, offset });
-  const smooth = useSpring(scrollYProgress, { stiffness: 170, damping: 32, mass: 0.35 });
   const progress = useMotionValue(0);
-  useMotionValueEvent(smooth, "change", (v) => {
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
     if (!reduce) progress.set(v);
   });
   useEffect(() => {
-    progress.set(reduce ? 1 : smooth.get());
-  }, [reduce, progress, smooth]);
+    progress.set(reduce ? 1 : scrollYProgress.get());
+  }, [reduce, progress, scrollYProgress]);
   return progress;
 }
 

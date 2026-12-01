@@ -17,6 +17,7 @@
     "@animate-ui/react": "^2.4.6",
     "@react-pdf/renderer": "^4.9.2",
     "clsx": "^2.1.1",
+    "lenis": "^1.3.29",
     "lz-string": "^1.5.0",
     "motion": "^14.14.0",
     "next": "16.4.6",

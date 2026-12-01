@@ -424,3 +424,18 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Corrections**
 - The first version showed plain white: React's development double-mount released the WebGL context and the second mount drew on a dead one. Restored the reference's deferred release.
+
+### Home without the white sheet + smooth scroll
+
+**My decisions**
+- The home page must not sit in a white container: content lies directly on the animated background and is laid out to the width of my screen.
+- Connect Lenis for soft, inertial scrolling across the whole site, since the home animations are driven by scroll.
+
+**What Claude did**
+- Removed the sheet; the header floats over the first screen, which now pins at full screen height. The content column spans the screen with side margins that grow with its width (no fixed maximum); the editing scene caps its height to the window so it never outgrows the screen.
+- Small grey text on the coloured background moved one step darker to keep contrast.
+- Lenis 1.3.29 (checked on npm, Nov 27 release): native window scroll, so sticky scenes keep working; nested scrollers (chat, dialogs) scroll natively; reduced motion turns smoothing off. The scenes' own extra smoothing was removed — Lenis gives the inertia now.
+- Tests: the wheel scrolls gradually with inertia; an open dialog stops the page scrolling behind it.
+
+**Learned**
+- A test that passes even with the fix removed proves the fix wasn't needed: Lenis already respects the dialogs' scroll lock, so that code went.

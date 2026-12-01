@@ -106,7 +106,7 @@ function PersonCard({ person, i, p }: { person: Person; i: number; p: MotionValu
             </span>
           </motion.span>
         </span>
-        <span className="mt-4 max-w-[20ch] text-center text-caption text-ink-3 md:mt-5 md:text-body-s">{person.book}</span>
+        <span className="mt-4 max-w-[20ch] text-center text-caption text-ink-2 md:mt-5 md:text-body-s">{person.book}</span>
       </a>
     </motion.li>
   );

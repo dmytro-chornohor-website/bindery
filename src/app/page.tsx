@@ -17,17 +17,14 @@ const NAV = [
 
 export default function Welcome() {
   return (
-    <div
-      id="top"
-      className="mx-auto my-2 w-[calc(100%-1rem)] overflow-x-clip rounded-xl bg-surface shadow-raised md:my-4 md:w-[calc(100%-2rem)] lg:my-7 lg:w-[min(100rem,calc(100%-3.5rem))] lg:rounded-2xl"
-    >
+    <div id="top" className="relative overflow-x-clip">
       <a
         href="#main"
         className="fixed left-2 top-2 z-50 -translate-y-[150%] rounded-md bg-surface px-4 py-3 text-label font-medium shadow-raised focus:translate-y-0"
       >
         Skip to content
       </a>
-      <header className={cn(wrap, "relative z-20 flex h-[4.75rem] items-center justify-between gap-6 bg-surface")}>
+      <header className={cn(wrap, "absolute inset-x-0 top-0 z-20 flex h-[4.75rem] items-center justify-between gap-6")}>
         <Link href="/" aria-label="Bindery home">
           <Lockup />
         </Link>
@@ -52,12 +49,14 @@ export default function Welcome() {
         <People />
       </main>
 
-      <footer className={cn(wrap, "flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-line pb-6 pt-7")}>
+      <footer
+        className={cn(wrap, "flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-ink/10 pb-6 pt-7")}
+      >
         <div>
           <Link href="/" aria-label="Bindery home">
             <Lockup />
           </Link>
-          <p className="mt-2 text-body-s text-ink-3">Bring an idea. Leave with a book.</p>
+          <p className="mt-2 text-body-s text-ink-2">Bring an idea. Leave with a book.</p>
         </div>
         <nav aria-label="Footer" className="flex gap-6 text-body-s text-ink-2">
           {NAV.map((n) => (
@@ -66,7 +65,7 @@ export default function Welcome() {
             </a>
           ))}
         </nav>
-        <p className="basis-full text-caption text-ink-3">
+        <p className="basis-full text-caption text-ink-2">
           Bindery is a design prototype. Books are simulated: no real AI runs here. Your draft stays in this browser.
         </p>
       </footer>

@@ -125,7 +125,7 @@ export function CoverStrip({ lanes }: { lanes: HomeCover[][] }) {
         </h2>
         <p className="mt-3 text-body text-ink-2 md:text-body-l">Real covers Bindery designs: four looks in six moods.</p>
       </div>
-      <div ref={strip} className="py-5 [--card:clamp(132px,13vw,188px)] [--gap:clamp(12px,1.3vw,18px)]">
+      <div ref={strip} className="py-5 [--card:clamp(8.25rem,13vw,15rem)] [--gap:clamp(0.75rem,1.3vw,1.25rem)]">
         <div className="-mx-[1.875rem] grid grid-cols-[minmax(0,1fr)] gap-2.5 rotate-2">
           {lanes.map((lane, i) => (
             <motion.div
@@ -151,7 +151,7 @@ export function CoverStrip({ lanes }: { lanes: HomeCover[][] }) {
           ))}
         </div>
       </div>
-      <div className={cn(wrap, "mt-2 flex items-center justify-between gap-4 text-caption text-ink-3")}>
+      <div className={cn(wrap, "mt-2 flex items-center justify-between gap-4 text-caption text-ink-2")}>
         <span>Every title here is one Bindery suggested for an example book.</span>
         {!reduce && (
           <button

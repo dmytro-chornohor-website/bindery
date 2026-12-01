@@ -48,11 +48,11 @@ export function EditShowcase() {
       className={cn(
         wrap,
         "relative grid scroll-mt-6 items-center gap-9 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-x-[clamp(2rem,5.5vw,5.3125rem)] md:py-[5.3125rem]",
-        "before:pointer-events-none before:absolute before:inset-x-[-0.5rem] before:bottom-3 before:top-[20%] before:rounded-lg before:bg-[linear-gradient(180deg,transparent,var(--tint-lilac)_62%)]",
-        "md:before:inset-auto md:before:bottom-[5.625rem] md:before:left-[20%] md:before:right-[-5%] md:before:top-20 md:before:bg-[linear-gradient(90deg,transparent,var(--tint-lilac)_45%)]",
+        "before:pointer-events-none before:absolute before:inset-x-[-0.5rem] before:bottom-3 before:top-[20%] before:rounded-lg before:bg-surface/55",
+        "md:before:inset-auto md:before:bottom-[5.625rem] md:before:left-[20%] md:before:right-[-5%] md:before:top-20 md:before:rounded-xl",
       )}
     >
-      <figure className="relative z-10 m-0 w-full max-w-[27.5rem] justify-self-center md:max-w-none">
+      <figure className="relative z-10 m-0 w-full max-w-[27.5rem] justify-self-center md:max-w-[min(100%,calc((100dvh-6rem)/1.08))]">
         <div className="@container relative isolate aspect-[1/1.08]">
           <motion.div style={{ scale: mediaScale, y: mediaY }} className="absolute left-[7%] top-0 h-[97%] w-[76%] origin-bottom">
             <div className="flex h-full flex-col overflow-hidden rounded-[6cqw] border border-line-subtle bg-surface shadow-raised">
@@ -163,7 +163,7 @@ export function EditShowcase() {
             <p className="mt-[1.4cqw] font-serif text-[2.9cqw] leading-[1.4] text-ink">{SHOWCASE.after}</p>
           </motion.div>
         </div>
-        <figcaption className="mx-[7%] mt-3 text-caption text-ink-3">
+        <figcaption className="mx-[7%] mt-3 text-caption text-ink-2">
           A real edit from the example book <i>Dinner in Twenty</i>.
         </figcaption>
       </figure>

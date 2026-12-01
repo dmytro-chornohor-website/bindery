@@ -30,3 +30,30 @@ test("with reduced motion every scene shows its finished state", async ({ page }
     await expect.poll(opacity).toBe(1);
   }
 });
+
+test("the wheel scrolls smoothly, with inertia", async ({ page }) => {
+  await page.goto("/");
+  await page.mouse.move(700, 400);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(60);
+  const early = await page.evaluate(() => window.scrollY);
+  await page.waitForTimeout(900);
+  const settled = await page.evaluate(() => window.scrollY);
+  expect(early).toBeLessThan(settled * 0.8);
+  expect(settled).toBeGreaterThan(400);
+});
+
+test("an open dialog stops the page from scrolling behind it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 600 }); // short window, so the page behind can scroll
+  await page.goto("/create");
+  await page.getByRole("button", { name: "Quick family dinners" }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Paste my own" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeGreaterThan(100);
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(40, 400);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+});

@@ -47,7 +47,7 @@ function Track({ covers, y, eager }: { covers: HomeCover[]; y: MotionValue<strin
 
 /** The 3D wall unfurls flat as you scroll; the middle column travels against the outer two. */
 function Wall({ columns, stage, pinned }: { columns: HomeCover[][]; stage: RefObject<HTMLDivElement | null>; pinned: boolean }) {
-  const p = useScene(stage, pinned ? ["start 52px", "end end"] : ["start start", "end start"]);
+  const p = useScene(stage, pinned ? ["start start", "end end"] : ["start start", "end start"]);
   const rotateX = useSlice(p, 0, 1, [18, 3]);
   const rotateY = useSlice(p, 0, 1, [-24, -3]);
   const rotateZ = useSlice(p, 0, 1, [-12, -5]);
@@ -64,7 +64,7 @@ function Wall({ columns, stage, pinned }: { columns: HomeCover[][]; stage: RefOb
       transition={{ duration: DUR.slow * 2, ease: EASE_OUT }}
       style={MASK}
       className={cn(
-        "pointer-events-none relative -ml-[8%] -mr-[14%] -mt-2 flex h-[21.25rem] items-center [--wall-gap:10px] [perspective:1000px]",
+        "pointer-events-none relative -ml-[8%] -mr-[14%] -mt-2 flex h-[21.25rem] items-center [--wall-gap:0.625rem] [perspective:62.5rem]",
         "md:absolute md:inset-y-0 md:left-[43%] md:-right-[9%] md:m-0 md:h-auto md:[--wall-gap:clamp(0.625rem,1.35vw,1.25rem)]",
       )}
     >
@@ -87,17 +87,17 @@ export function Hero({ columns }: { columns: HomeCover[][] }) {
   const pinned = useMediaQuery(PIN);
 
   return (
-    <div ref={stage} className="relative pin:h-[calc(100dvh-6.5rem+60vh)]">
+    <div ref={stage} className="relative pin:h-[calc(100dvh+60vh)]">
       <section
         aria-labelledby="hero-title"
         className={cn(
           "relative isolate grid overflow-clip pb-10",
-          "md:flex md:min-h-[clamp(33.75rem,46vw,43.75rem)] md:items-center md:pb-0",
-          "pin:sticky pin:top-[3.25rem] pin:h-[calc(100dvh-6.5rem)] pin:min-h-[35rem]",
+          "md:flex md:min-h-[clamp(38rem,50vw,48rem)] md:items-center md:pb-0",
+          "pin:sticky pin:top-0 pin:h-dvh pin:min-h-[40rem]",
         )}
       >
         <Wall key={pinned ? "pin" : "free"} columns={columns} stage={stage} pinned={pinned} />
-        <div className={cn(wrap, "relative z-10 row-start-1 pt-8 md:pb-24 md:pt-6")}>
+        <div className={cn(wrap, "relative z-10 row-start-1 pt-28 md:pb-24 md:pt-[4.75rem]")}>
           <h1 id="hero-title" className="max-w-[11ch] text-hero font-bold text-ink">
             Bring an idea. <span className="text-ink-sky">Leave with a book.</span>
           </h1>
@@ -108,16 +108,16 @@ export function Hero({ columns }: { columns: HomeCover[][] }) {
             <StartActions />
           </div>
           <div className="mt-8 flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-full border border-line">
+            <span className="grid size-10 place-items-center rounded-full border border-line bg-surface/70">
               <Icon name="timer" size={18} className="text-icon-2" />
             </span>
             <span>
-              <span className="block text-caption text-ink-3">From idea to finished book</span>
+              <span className="block text-caption text-ink-2">From idea to finished book</span>
               <span className="block text-[1.125rem] font-bold leading-6 tracking-[-0.02em] text-ink">5–20 minutes</span>
             </span>
           </div>
         </div>
-        <div className={cn(wrap, "absolute inset-x-0 bottom-5 z-10 hidden items-center gap-6 text-caption text-ink-3 md:flex")}>
+        <div className={cn(wrap, "absolute inset-x-0 bottom-5 z-10 hidden items-center gap-6 text-caption text-ink-2 md:flex")}>
           <span>No writing or design skills needed.</span>
           <a href="#features" className="flex min-h-11 items-center gap-2 hover:text-ink">
             See how it works <Icon name="arrow-right" size={14} className="rotate-90" />
