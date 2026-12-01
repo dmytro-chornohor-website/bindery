@@ -18,7 +18,7 @@ import { decodeBook, type SharedBook } from "@/lib/share";
 import { ListenBar, ListenButton, useReadAloud } from "./read-aloud";
 
 /** The paragraph being read aloud: a soft butter mark, like a finger following the line. */
-const SAYING = "-mx-3 rounded-md bg-tint-butter px-3 transition-colors duration-[var(--dur-base)]";
+const SAYING = "-mx-3 rounded-md bg-tint-butter px-3 transition-colors duration-base";
 
 type State = { kind: "loading" } | { kind: "broken" } | { kind: "ok"; book: SharedBook };
 
@@ -95,7 +95,7 @@ function BookPage({ book }: { book: SharedBook }) {
           <Link href="/" aria-label="Made with Bindery" className="text-ink">
             <LogoMark size={22} />
           </Link>
-          <p className="min-w-0 flex-1 truncate font-serif text-[1.0625rem] font-semibold text-ink">{book.title}</p>
+          <p className="min-w-0 flex-1 truncate font-serif text-book-body font-semibold text-ink">{book.title}</p>
           <ListenButton ra={ra} />
           <Button size="sm" variant="secondary" icon="document-download" onClick={downloadPdf} disabled={pdf === "building"}>
             <span className="hidden sm:inline">
@@ -131,7 +131,7 @@ function BookPage({ book }: { book: SharedBook }) {
             />
           </motion.div>
           <h1 className="mt-10 font-serif text-book-title font-semibold text-ink">{book.title}</h1>
-          {book.subtitle && <p className="mt-2 font-serif text-[1.1875rem] italic text-ink-2">{book.subtitle}</p>}
+          {book.subtitle && <p className="mt-2 font-serif text-book-subtitle italic text-ink-2">{book.subtitle}</p>}
           {book.author && <p className="mt-4 text-label-s font-semibold uppercase tracking-[0.14em] text-ink-3">{book.author}</p>}
           {book.signature && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -152,7 +152,7 @@ function BookPage({ book }: { book: SharedBook }) {
                     e.preventDefault();
                     document.getElementById(`ch-${i + 1}`)?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="flex gap-3 font-serif text-[1.125rem] text-ink hover:text-ink-accent"
+                  className="flex gap-3 font-serif text-lead leading-normal text-ink hover:text-ink-accent"
                 >
                   <span className="w-6 text-ink-3">{i + 1}</span>
                   {c.title}
@@ -191,7 +191,7 @@ function BookPage({ book }: { book: SharedBook }) {
               <img src={book.photo} alt={book.author || "The author"} className="size-24 rounded-full object-cover shadow-card" />
             )}
             <p className="mt-5 text-overline font-semibold uppercase text-ink-accent">About the author</p>
-            <p className="mt-2 font-serif text-[1.5rem] font-semibold text-ink">{book.author || "The author"}</p>
+            <p className="mt-2 font-serif text-h2 font-semibold tracking-normal text-ink">{book.author || "The author"}</p>
           </section>
         )}
 

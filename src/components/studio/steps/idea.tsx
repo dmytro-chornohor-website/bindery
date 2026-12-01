@@ -90,8 +90,8 @@ export function IdeaStep() {
     >
       <div
         className={cn(
-          "rounded-lg border-2 bg-surface p-[1.125rem] transition-[border-color,box-shadow] duration-[var(--dur-base)]",
-          "border-line focus-within:border-line-focus focus-within:shadow-[0_0_0_0.25rem_var(--sky-50)]",
+          "rounded-lg border-2 bg-surface p-[1.125rem] transition-[border-color,box-shadow] duration-base",
+          "border-line focus-within:border-line-focus focus-within:shadow-focus",
         )}
       >
         <label htmlFor="idea" className="sr-only">
@@ -106,7 +106,7 @@ export function IdeaStep() {
           readOnly={typing}
           onChange={(e) => setIdea(e.target.value)}
           placeholder={`e.g. ${DEMO_IDEA}`}
-          className="block w-full resize-none bg-transparent text-[1.125rem] leading-7 text-ink placeholder:text-ink-3 focus:outline-none focus-visible:outline-none"
+          className="block w-full resize-none bg-transparent text-lead text-ink placeholder:text-ink-3 focus:outline-none focus-visible:outline-none"
         />
         {!idea.trim() && !typing && (
           <div className="mt-3 flex justify-end">

@@ -29,7 +29,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   return (
     <Root open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
-        <DialogOverlay className="fixed inset-0 z-50 bg-[rgb(20_20_19/0.32)] backdrop-blur-[0.125rem]" />
+        <DialogOverlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-[0.125rem]" />
         <DialogContent
           from="bottom"
           className={cn(

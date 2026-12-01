@@ -73,8 +73,8 @@ export function DoneStep() {
   ];
 
   return (
-    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[55rem] gap-4 lg:max-w-[96rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="relative flex flex-col items-center justify-center overflow-hidden rounded-xl bg-[#fbf3e8] px-6 py-10 lg:min-h-[calc(100dvh-7rem)] lg:p-10">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-column gap-gutter lg:max-w-studio lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <section className="relative flex flex-col items-center justify-center overflow-hidden rounded-xl bg-tint-paper px-6 py-10 lg:min-h-panel lg:p-10">
         <Image src="/images/done-book.jpg" alt="" fill sizes="640px" className="object-cover opacity-50" />
         <motion.div
           initial={{ opacity: 0, y: 24, rotate: -3 }}
@@ -95,7 +95,7 @@ export function DoneStep() {
         </div>
       </section>
 
-      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-10 lg:min-h-[calc(100dvh-7rem)]">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-panel md:p-10 lg:min-h-panel">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

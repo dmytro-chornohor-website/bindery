@@ -21,7 +21,7 @@ export function Lockup({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 text-ink", className)}>
       <LogoMark size={24} />
-      <span className="text-[1.1875rem] font-bold leading-6 tracking-[-0.02em]">Bindery</span>
+      <span className="text-title-s font-bold">Bindery</span>
     </span>
   );
 }

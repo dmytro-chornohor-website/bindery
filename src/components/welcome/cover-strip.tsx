@@ -18,7 +18,7 @@ function Card({ c, copy }: { c: HomeCover; copy: boolean }) {
       tabIndex={copy ? -1 : undefined}
       aria-label={copy ? undefined : `${c.title}: open the example book`}
       onMouseDown={copy ? (e) => e.preventDefault() : undefined}
-      className="group relative block w-[var(--card)] flex-none rounded-[3%_6%_6%_3%/2%_4%_4%_2%] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-0.5"
+      className="group relative block w-[var(--card)] flex-none rounded-[3%_6%_6%_3%/2%_4%_4%_2%] transition-transform duration-base ease-out hover:-translate-y-0.5"
     >
       <Cover
         title={c.title}
@@ -28,7 +28,7 @@ function Card({ c, copy }: { c: HomeCover; copy: boolean }) {
         layout={c.layout}
         art={c.art}
         seed={c.seed}
-        className="w-full shadow-card transition-shadow duration-[var(--dur-base)] group-hover:shadow-raised"
+        className="w-full shadow-card transition-shadow duration-base group-hover:shadow-raised"
         sizes="(min-width: 768px) 40vh, 72vw"
       />
       <motion.span

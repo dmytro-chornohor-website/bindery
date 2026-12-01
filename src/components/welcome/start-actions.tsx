@@ -77,7 +77,7 @@ export function StartActions() {
                 type="button"
                 onClick={resume}
                 aria-label={`Continue “${draftTitle}”`}
-                className="flex items-center gap-3 rounded-lg border border-line bg-surface/80 p-2 pr-4 text-left shadow-soft transition-[border-color,box-shadow,background-color] duration-[var(--dur-fast)] hover:border-line-strong hover:bg-surface hover:shadow-card"
+                className="flex items-center gap-3 rounded-lg border border-line bg-surface/80 p-2 pr-4 text-left shadow-soft transition-[border-color,box-shadow,background-color] duration-fast hover:border-line-strong hover:bg-surface hover:shadow-card"
               >
                 <Cover
                   compact
@@ -99,7 +99,7 @@ export function StartActions() {
                 <Icon
                   name="arrow-right"
                   size={18}
-                  className="ml-2 text-icon-2 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:text-icon"
+                  className="ml-2 text-icon-2 transition-transform duration-base ease-out group-hover:translate-x-0.5 group-hover:text-icon"
                 />
               </button>
               <IconButton

@@ -53,6 +53,7 @@ export function EditShowcase() {
       )}
     >
       <figure className="relative z-10 m-0 w-full max-w-[27.5rem] justify-self-center md:max-w-[min(100%,calc((76svh-3rem)/1.08))]">
+        {/* Sizes inside the mock-up are in cqw (container units) on purpose: it scales as one picture, off the type scale. */}
         <div className="@container relative isolate aspect-[1/1.08]">
           <motion.div style={{ scale: mediaScale, y: mediaY }} className="absolute left-[7%] top-0 h-[97%] w-[76%] origin-bottom">
             <div className="flex h-full flex-col overflow-hidden rounded-[6cqw] border border-line-subtle bg-surface shadow-raised">
@@ -179,7 +180,7 @@ export function EditShowcase() {
         <motion.div style={{ x: actX, opacity: actO }} className="mt-7 flex flex-wrap items-center gap-5">
           <a
             href="/b#example=dinner"
-            className="inline-flex h-12 items-center gap-2.5 rounded-full bg-inverse px-6 text-[1rem] font-medium leading-5 text-ink-inverse transition-colors duration-[var(--dur-fast)] hover:bg-inverse-hover"
+            className="inline-flex h-12 items-center gap-2.5 rounded-full bg-inverse px-6 text-label-l font-medium text-ink-inverse transition-colors duration-fast hover:bg-inverse-hover"
           >
             Read an example book
             <Icon name="arrow-right" size={20} />

@@ -18,7 +18,7 @@ export function Chip({ icon, selected, tone = "sky", className, children, ...pro
       aria-pressed={selected}
       className={cn(
         "inline-flex h-8 items-center gap-2 rounded-full px-3 text-label-s font-medium",
-        "transition-[background-color,border-color,color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] active:scale-[0.97]",
+        "transition-[background-color,border-color,color,transform] duration-fast ease-out active:scale-[0.97]",
         tone === "sky" && "bg-tint-sky text-ink hover:bg-muted-hover",
         tone === "white" && "border border-line bg-surface text-ink hover:border-line-strong",
         selected && "bg-inverse text-ink-inverse hover:bg-inverse-hover",

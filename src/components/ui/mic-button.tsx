@@ -40,8 +40,8 @@ export function MicButton({
       aria-label={listening ? "Stop" : "Dictate"}
       className={cn(
         "relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden rounded-full text-label-s font-medium",
-        "transition-[background-color,color,width] duration-[var(--dur-base)] ease-[var(--ease-out)] active:scale-[0.97]",
-        listening ? "bg-accent px-4 text-ink-inverse" : "bg-tint-peach text-icon-accent hover:bg-[var(--orange-100)]",
+        "transition-[background-color,color,width] duration-base ease-out active:scale-[0.97]",
+        listening ? "bg-accent px-4 text-ink-inverse" : "bg-tint-peach text-icon-accent hover:bg-tint-peach-hover",
         compact && !listening ? "w-10" : !listening && "px-4",
         disabled && "opacity-50",
       )}

@@ -126,7 +126,7 @@ function ChapterRow({
       <span className="shrink-0 whitespace-nowrap rounded-full bg-surface px-2.5 py-1 text-caption font-medium text-ink-2 shadow-soft">
         ~{pages} {pages === 1 ? "page" : "pages"}
       </span>
-      <div className="flex opacity-60 transition-opacity duration-[var(--dur-fast)] group-hover:opacity-100 group-focus-within:opacity-100">
+      <div className="flex opacity-60 transition-opacity duration-fast group-hover:opacity-100 group-focus-within:opacity-100">
         <IconButton
           icon="edit-2"
           label={`Rename “${ch.title}”`}
@@ -189,9 +189,9 @@ export function OutlineStep() {
     .join(" · ");
 
   return (
-    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[55rem] gap-4 xl:max-w-[96rem] xl:grid-cols-[minmax(0,31.25rem)_minmax(0,1fr)]">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-column gap-gutter xl:max-w-studio xl:grid-cols-[minmax(0,31.25rem)_minmax(0,1fr)]">
       {/* calm visual on the left, the work on the right (v3 change #17) */}
-      <aside className="relative hidden h-[calc(100dvh-7rem)] overflow-hidden rounded-xl xl:sticky xl:top-[5.5rem] xl:block">
+      <aside className="relative hidden h-panel overflow-hidden rounded-xl xl:sticky xl:top-[5.5rem] xl:block">
         <Image src={asideArt} alt="" fill sizes="32rem" priority className="object-cover object-top" />
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -211,13 +211,13 @@ export function OutlineStep() {
             sizes="56px"
           />
           <div className="min-w-0">
-            <p className="truncate font-serif text-[1.375rem] font-semibold leading-7 text-ink">{a.title}</p>
+            <p className="truncate font-serif text-book-title-s font-semibold text-ink">{a.title}</p>
             <p className="truncate text-body-s text-ink-2">{meta}</p>
           </div>
         </motion.div>
       </aside>
 
-      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:min-h-[calc(100dvh-7rem)] md:px-10 md:py-8">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-panel md:min-h-panel md:px-10 md:py-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-h1 font-semibold text-ink">Check your chapters</h1>
           <p className="text-body-s text-ink-3">≈ {totalPages} pages · fixing the structure now is free</p>

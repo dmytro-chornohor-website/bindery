@@ -58,9 +58,9 @@ export function StepCard({
   return (
     <section
       className={cn(
-        "mx-auto flex w-full max-w-[50rem] flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-10 md:pt-6",
+        "mx-auto flex w-full max-w-[50rem] flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-panel md:p-10 md:pt-6",
         // A full-height card only where the screen is tall enough to hold it; phones scroll naturally.
-        "md:min-h-[calc(100dvh-7rem)]",
+        "md:min-h-panel",
         className,
       )}
     >
@@ -123,7 +123,7 @@ export function StepProgress() {
             key={s}
             aria-current={i === current ? "step" : undefined}
             className={cn(
-              "h-1.5 rounded-full transition-colors duration-[var(--dur-base)]",
+              "h-1.5 rounded-full transition-colors duration-base",
               i === current ? "w-6 bg-inverse" : "w-3",
               i < current && "bg-icon-sky",
               i > current && "bg-line-strong",
@@ -140,10 +140,10 @@ export function StepProgress() {
 
 /**
  * Phones: the step's actions stick to the bottom of the screen, so "Continue" is always one tap away.
- * The negative margins match the card padding (p-5 / sm:p-6) so the bar spans the card edge to edge.
+ * The negative margins match the card padding (p-5 / sm:p-panel) so the bar spans the card edge to edge.
  */
 export const stickyActions =
-  "max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 max-md:-mb-5 max-md:rounded-b-xl max-md:border-t max-md:border-line-subtle max-md:bg-surface/95 max-md:px-5 max-md:py-3 max-md:backdrop-blur sm:max-md:-mx-6 sm:max-md:-mb-6 sm:max-md:px-6";
+  "max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 max-md:-mb-5 max-md:rounded-b-xl max-md:border-t max-md:border-line-subtle max-md:bg-surface/95 max-md:px-5 max-md:py-3 max-md:backdrop-blur sm:max-md:-mx-panel sm:max-md:-mb-panel sm:max-md:px-panel";
 
 /** "Back" — an arrow on phones to leave room for the main action. */
 export function BackButton({ onClick }: { onClick: () => void }) {
@@ -184,4 +184,4 @@ export function FieldLabel({
 }
 
 export const inputCls =
-  "w-full rounded-lg border border-line bg-surface px-4 text-body-l text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] duration-[var(--dur-fast)] hover:border-line-strong focus:border-line-focus focus:outline-none focus:ring-4 focus:ring-[var(--sky-50)]";
+  "w-full rounded-lg border border-line bg-surface px-4 text-body-l text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] duration-fast hover:border-line-strong focus:border-line-focus focus:outline-none focus:ring-4 focus:ring-focus-halo";

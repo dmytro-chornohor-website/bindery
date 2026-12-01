@@ -51,7 +51,7 @@ export function TextEditor({
   const [local, setLocal] = useState(blocks);
   const set = (i: number, b: Block) => setLocal(local.map((x, j) => (j === i ? b : x)));
   return (
-    <div className="mx-auto flex w-full max-w-[38.75rem] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-reading flex-col gap-4">
       <Banner tone="info" icon="edit-2">
         Editing the chapter by hand. Changes save when you press Save.
       </Banner>
@@ -86,7 +86,7 @@ export function TextEditor({
                 label={`Quote ${n}`}
                 value={b.text}
                 onChange={(text) => set(i, { ...b, text })}
-                className="font-serif text-[1.25rem] italic"
+                className="font-serif text-book-heading italic"
               />
             );
           case "tip":

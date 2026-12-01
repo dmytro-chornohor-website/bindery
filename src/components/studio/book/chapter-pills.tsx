@@ -25,8 +25,8 @@ export function ChapterPills({ draft, view, onView }: { draft: Draft; view: stri
         onClick={() => onView("cover")}
         aria-current={view === "cover" ? "true" : undefined}
         className={cn(
-          "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-label-s font-medium transition-colors duration-[var(--dur-fast)]",
-          view === "cover" ? "bg-inverse text-ink-inverse" : "bg-tint-mint text-ink-success hover:bg-[var(--mint-100)]",
+          "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-label-s font-medium transition-colors duration-fast",
+          view === "cover" ? "bg-inverse text-ink-inverse" : "bg-tint-mint text-ink-success hover:bg-tint-mint-hover",
         )}
       >
         <Icon
@@ -49,7 +49,7 @@ export function ChapterPills({ draft, view, onView }: { draft: Draft; view: stri
             aria-label={`Chapter ${i + 1}: ${ch.title} — ${s}`}
             title={ch.title}
             className={cn(
-              "relative grid size-9 shrink-0 place-items-center rounded-full border text-label-s font-medium transition-[background-color,border-color,color] duration-[var(--dur-fast)]",
+              "relative grid size-9 shrink-0 place-items-center rounded-full border text-label-s font-medium transition-[background-color,border-color,color] duration-fast",
               on && "border-transparent text-ink-inverse",
               !on && s === "ready" && "border-line-mint bg-tint-mint text-ink-success",
               !on && s === "writing" && "border-line-peach bg-tint-peach text-ink-accent",
@@ -67,7 +67,7 @@ export function ChapterPills({ draft, view, onView }: { draft: Draft; view: stri
                   cy="18"
                   r="17"
                   fill="none"
-                  stroke="var(--orange-500)"
+                  stroke="var(--bg-accent)"
                   strokeWidth="2"
                   strokeDasharray={`${(draft.chapters[ch.id]?.progress ?? 0) * 106.8} 106.8`}
                   strokeLinecap="round"
@@ -88,7 +88,7 @@ export function ChapterPills({ draft, view, onView }: { draft: Draft; view: stri
           text={`Writing chapter ${p.writingIndex + 1}… · ${timeLeft(secondsLeft(draft))}`}
           className="ml-1 hidden shrink-0 text-label-s font-medium xl:inline"
           color="var(--text-accent)"
-          shimmeringColor="var(--orange-500)"
+          shimmeringColor="var(--bg-accent)"
           duration={1.4}
         />
       )}

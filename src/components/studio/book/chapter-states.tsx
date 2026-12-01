@@ -26,7 +26,7 @@ export function UpNext({
       <p className="text-overline font-semibold uppercase text-ink-accent">
         Chapter {index + 1} · {writing ? "being written" : "up next"}
       </p>
-      <p className="font-serif text-[1.25rem] font-semibold leading-tight text-ink">{chapter.title}</p>
+      <p className="font-serif text-book-heading font-semibold leading-tight text-ink">{chapter.title}</p>
       {chapter.summary && <p className="text-body-s text-ink-2">{chapter.summary}.</p>}
       <p className="text-caption text-ink-3">Whole book: {timeLeft(seconds)}.</p>
       <p className="border-t border-line-subtle pt-3 text-body-s text-ink-2">
@@ -40,7 +40,7 @@ export function UpNext({
 /** A chapter still waiting to be written. */
 export function Skeleton({ chapter, index }: { chapter: OutlineChapter; index: number }) {
   return (
-    <div className="mx-auto w-full max-w-[38.75rem]">
+    <div className="mx-auto w-full max-w-reading">
       <p className="text-overline font-semibold uppercase text-ink-3">Chapter {index + 1}</p>
       <h2 className="mt-2 font-serif text-book-chapter font-semibold text-ink-3">{chapter.title}</h2>
       <p className="mt-4 text-body text-ink-2">Next in line. You can read the chapters that are ready meanwhile.</p>
@@ -49,7 +49,7 @@ export function Skeleton({ chapter, index }: { chapter: OutlineChapter; index: n
           w ? (
             <span
               key={i}
-              className="h-3.5 rounded-full bg-[linear-gradient(90deg,var(--sky-50),var(--sky-100),var(--sky-50))] bg-[length:200%_100%] motion-safe:animate-[shimmer_1.8s_linear_infinite]"
+              className="h-3.5 rounded-full bg-[linear-gradient(90deg,var(--bg-muted),var(--bg-muted-hover),var(--bg-muted))] bg-[length:200%_100%] motion-safe:animate-[shimmer_1.8s_linear_infinite]"
               style={{ width: `${w}%` }}
             />
           ) : (
@@ -75,7 +75,7 @@ export function FailedChapter({
   canRemove: boolean;
 }) {
   return (
-    <div className="mx-auto w-full max-w-[38.75rem]">
+    <div className="mx-auto w-full max-w-reading">
       <p className="text-overline font-semibold uppercase text-ink-3">Chapter {index + 1}</p>
       <h2 className="mt-2 font-serif text-book-chapter font-semibold text-ink">{title}</h2>
       <div role="alert" className="mt-6 rounded-lg border border-line-danger bg-tint-danger p-5">
@@ -106,7 +106,7 @@ export function FailedChapter({
 /** Under the chapter while it is being written. */
 export function WritingIndicator() {
   return (
-    <div className="mx-auto mt-6 flex max-w-[38.75rem] items-center gap-2" aria-live="polite">
+    <div className="mx-auto mt-6 flex max-w-reading items-center gap-2" aria-live="polite">
       <span className="h-5 w-0.5 bg-accent motion-safe:animate-pulse" aria-hidden />
       <ShimmeringText
         text="Writing…"

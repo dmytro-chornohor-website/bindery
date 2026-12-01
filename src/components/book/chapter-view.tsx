@@ -39,12 +39,12 @@ export function ChapterView({
 }: ChapterViewProps) {
   const shown = blocks.slice(0, visible ?? blocks.length).filter((b) => shows(b, style));
   return (
-    <article className={cn("mx-auto w-full max-w-[38.75rem]", className)}>
+    <article className={cn("mx-auto w-full max-w-reading", className)}>
       <header className="mb-6">
         <ChapterHeaderArt style={style} image={image} icon={icon} />
         <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {number}</p>
         <h2 className="mt-2 font-serif text-book-chapter font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-        {summary && <p className="mt-2 font-serif text-[1.0625rem] italic leading-6 text-ink-2">{summary}.</p>}
+        {summary && <p className="mt-2 font-serif text-book-body italic leading-6 text-ink-2">{summary}.</p>}
       </header>
       <div className="flex flex-col gap-5">
         {shown.map((block, i) => {
@@ -146,7 +146,7 @@ export function BlockView({ block }: { block: Block }) {
       );
     case "quote":
       return (
-        <blockquote className="border-y border-line py-4 text-center font-serif text-[1.375rem] italic leading-8 text-ink">
+        <blockquote className="border-y border-line py-4 text-center font-serif text-book-quote italic text-ink">
           {block.text}
         </blockquote>
       );
@@ -155,7 +155,7 @@ export function BlockView({ block }: { block: Block }) {
         <aside className="rounded-lg border border-line-peach bg-tint-peach px-6 py-4">
           <div className="border-l-2 border-accent pl-4">
             <p className="text-overline font-semibold uppercase text-ink-accent">From the author</p>
-            <p className="mt-2 font-serif text-[1.0625rem] italic leading-7 text-ink">{block.text}</p>
+            <p className="mt-2 font-serif text-book-body italic text-ink">{block.text}</p>
           </div>
         </aside>
       );

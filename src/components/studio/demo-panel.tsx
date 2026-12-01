@@ -22,10 +22,7 @@ function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on
         <span className="block text-caption text-white/55">{hint}</span>
       </span>
       <span
-        className={cn(
-          "relative h-5 w-9 shrink-0 rounded-full transition-colors duration-[var(--dur-fast)]",
-          on ? "bg-accent" : "bg-white/20",
-        )}
+        className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors duration-fast", on ? "bg-accent" : "bg-white/20")}
       >
         <motion.span
           layout

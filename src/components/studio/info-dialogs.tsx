@@ -30,7 +30,7 @@ const HOW: { icon: IconName; title: string; text: string }[] = [
 
 export function HelpDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="How Bindery works" className="max-w-[38.75rem]">
+    <Dialog open={open} onOpenChange={onOpenChange} title="How Bindery works" className="max-w-reading">
       <ul className="flex flex-col gap-4">
         {HOW.map((h) => (
           <li key={h.title} className="flex gap-3">
@@ -89,7 +89,7 @@ export function ExamplesDialog({
                 alt=""
                 fill
                 sizes="200px"
-                className="object-cover transition-transform duration-[var(--dur-slow)] group-hover:scale-[1.03]"
+                className="object-cover transition-transform duration-slow group-hover:scale-[1.03]"
               />
             </span>
             <span className="text-label-s font-medium text-ink">{c.title}</span>

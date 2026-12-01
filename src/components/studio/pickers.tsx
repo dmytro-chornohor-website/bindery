@@ -24,7 +24,7 @@ export function MoodPicker({ kind, value, onChange }: { kind: BookKind; value: M
             onClick={() => onChange(id)}
             className={cn(
               "group relative rounded-lg border border-line bg-surface p-1.5 pb-2.5 text-left",
-              "transition-[border-color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-px hover:border-line-strong hover:shadow-card",
+              "transition-[border-color,box-shadow,translate] duration-base ease-out hover:-translate-y-px hover:border-line-strong hover:shadow-card",
             )}
           >
             {on && (
@@ -40,7 +40,7 @@ export function MoodPicker({ kind, value, onChange }: { kind: BookKind; value: M
                 alt=""
                 fill
                 sizes="180px"
-                className="object-cover transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out)] group-hover:scale-[1.04]"
+                className="object-cover transition-transform duration-slow ease-out group-hover:scale-[1.04]"
               />
               {on && (
                 <motion.span
@@ -94,7 +94,7 @@ export function OptionCards<T extends string>({
             aria-checked={on}
             onClick={() => onChange(o.id)}
             className={cn(
-              "relative flex items-center gap-3 rounded-lg border p-3 text-left transition-[border-color,color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)]",
+              "relative flex items-center gap-3 rounded-lg border p-3 text-left transition-[border-color,color,box-shadow,translate] duration-base ease-out",
               on
                 ? "border-transparent text-ink-inverse"
                 : "border-line bg-surface text-ink hover:-translate-y-px hover:border-line-strong hover:shadow-card",
@@ -105,7 +105,7 @@ export function OptionCards<T extends string>({
             )}
             <span
               className={cn(
-                "relative grid size-9 shrink-0 place-items-center rounded-md transition-colors duration-[var(--dur-fast)]",
+                "relative grid size-9 shrink-0 place-items-center rounded-md transition-colors duration-fast",
                 on ? "bg-white/12 text-ink-inverse" : "bg-tint-sky text-icon-sky",
               )}
             >

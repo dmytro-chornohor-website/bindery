@@ -9,10 +9,10 @@ import { cn } from "@/lib/cn";
 import { useScene, useSlice } from "./use-scene";
 
 const PLATE: Record<Person["plate"], string> = {
-  lilac: "repeating-linear-gradient(35deg, var(--lilac-50) 0 9px, var(--lilac-100) 9px 11px)",
-  peach: "var(--orange-100)",
-  butter: "repeating-linear-gradient(-35deg, var(--butter-50) 0 9px, var(--butter-100) 9px 11px)",
-  mint: "var(--mint-100)",
+  lilac: "repeating-linear-gradient(35deg, var(--tint-lilac) 0 9px, var(--border-lilac) 9px 11px)",
+  peach: "var(--border-peach)",
+  butter: "repeating-linear-gradient(-35deg, var(--tint-butter) 0 9px, var(--border-butter) 9px 11px)",
+  mint: "var(--border-mint)",
 };
 
 const WIDE_WAVE = "C 60 190 66 134 140 134 S 300 234 420 234 S 582 114 700 114 S 864 214 980 214 S 1080 170 1140 170";
@@ -112,7 +112,7 @@ function PersonCard({ person, i, p }: { person: Person; i: number; p: MotionValu
             <strong className="text-[clamp(0.6875rem,0.95vw,0.8125rem)] font-bold leading-tight tracking-[-0.015em] text-ink group-hover:text-ink-sky">
               {person.who}
             </strong>
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[0.625rem] font-semibold text-ink-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-micro font-semibold text-ink-2">
               Example
               <Icon name="arrow-right" size={10} className="-rotate-45" />
             </span>
@@ -187,13 +187,13 @@ export function People() {
       </div>
       <a
         href="#top"
-        className="group mt-[clamp(2.5rem,7vh,5rem)] inline-flex h-12 items-center gap-2.5 rounded-full border border-line bg-surface/80 px-6 text-label font-semibold text-ink shadow-soft transition-[background-color,border-color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-px hover:border-line-strong hover:bg-surface hover:shadow-raised"
+        className="group mt-[clamp(2.5rem,7vh,5rem)] inline-flex h-12 items-center gap-2.5 rounded-full border border-line bg-surface/80 px-6 text-label font-semibold text-ink shadow-soft transition-[background-color,border-color,box-shadow,translate] duration-base ease-out hover:-translate-y-px hover:border-line-strong hover:bg-surface hover:shadow-raised"
       >
         Start yours now
         <Icon
           name="arrow-right"
           size={18}
-          className="-rotate-45 text-icon-sky transition-transform duration-[var(--dur-base)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          className="-rotate-45 text-icon-sky transition-transform duration-base group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         />
       </a>
     </section>

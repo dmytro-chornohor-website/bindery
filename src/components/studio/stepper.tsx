@@ -29,9 +29,9 @@ export function Stepper({ steps, label }: { steps: StepDef[]; label: string }) {
                 aria-current={s.state === "active" ? "step" : undefined}
                 className={cn(
                   "relative inline-flex h-9 items-center gap-2 rounded-full px-2.5 text-label-s font-medium sm:px-3.5",
-                  "transition-[color,background-color] duration-[var(--dur-fast)]",
+                  "transition-[color,background-color] duration-fast",
                   s.state === "active" && "text-ink-inverse",
-                  s.state === "done" && "bg-tint-mint text-ink-success hover:bg-[var(--mint-100)]",
+                  s.state === "done" && "bg-tint-mint text-ink-success hover:bg-tint-mint-hover",
                   s.state === "todo" && "text-ink-2",
                   s.state === "locked" && "text-ink-disabled",
                   clickable && s.state === "todo" && "hover:bg-muted",

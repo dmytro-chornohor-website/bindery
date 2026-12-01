@@ -117,7 +117,7 @@ function FinishButton({ draft, onFinish }: { draft: Draft; onFinish: () => void 
           role="status"
           className={cn(
             "pointer-events-none absolute right-0 top-[calc(100%+0.5rem)] z-50 w-max max-w-[17.5rem] rounded-md bg-inverse px-3 py-2 text-body-s text-ink-inverse shadow-raised",
-            "opacity-0 transition-opacity duration-[var(--dur-fast)] group-hover:opacity-100 group-focus-within:opacity-100",
+            "opacity-0 transition-opacity duration-fast group-hover:opacity-100 group-focus-within:opacity-100",
             shown && "opacity-100",
           )}
         >
@@ -213,7 +213,7 @@ export function Studio() {
         {/* Content scrolls under the header: a blurred backing that fades out keeps the stepper readable. */}
         <span
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[rgb(246_243_239/0.55)] backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
+          className="absolute inset-0 -z-10 bg-canvas/55 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
         />
         <div>
           <Link

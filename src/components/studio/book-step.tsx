@@ -99,8 +99,8 @@ export function BookStep() {
   const editorTitle = chapter ? `Chapter ${index + 1} editor` : "Chapter editor";
 
   return (
-    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[96rem] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(21.25rem,27.5rem)]">
-      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface shadow-card max-lg:mb-16 lg:h-[calc(100dvh-7rem)] lg:overflow-hidden">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-studio gap-gutter lg:grid-cols-[minmax(0,1fr)_minmax(21.25rem,27.5rem)]">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface shadow-card max-lg:mb-16 lg:h-panel lg:overflow-hidden">
         <div className="flex flex-wrap items-center gap-3 border-b border-line-subtle px-4 py-3 sm:px-6 sm:py-4">
           <ChapterPills draft={draft} view={view} onView={onView} />
           <FailedChapterLink draft={draft} view={view} onView={onView} />

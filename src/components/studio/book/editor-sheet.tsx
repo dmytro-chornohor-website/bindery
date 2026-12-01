@@ -37,7 +37,7 @@ export function EditorSheet({
             exit={{ opacity: 0 }}
             transition={{ duration: DUR.base }}
             onClick={() => onOpenChange(false)}
-            className="fixed inset-0 z-30 bg-[rgb(20_20_19/0.28)]"
+            className="fixed inset-0 z-30 bg-overlay"
           />
         )}
       </AnimatePresence>
@@ -52,7 +52,7 @@ export function EditorSheet({
         className={cn(
           "flex flex-col border border-line-subtle bg-surface shadow-card",
           "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:h-[min(82dvh,42.5rem)] max-lg:rounded-t-2xl max-lg:px-5 max-lg:pb-5 max-lg:shadow-raised",
-          "lg:h-[calc(100dvh-7rem)] lg:rounded-xl lg:p-6",
+          "lg:h-panel lg:rounded-xl lg:p-panel",
         )}
       >
         <button

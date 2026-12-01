@@ -58,8 +58,8 @@ export function CoverStep() {
   const settingsKey = `${c.variant}-${c.brightness}-${c.titleScale}-${c.seed}`;
 
   return (
-    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[55rem] gap-4 lg:max-w-[96rem] lg:grid-cols-[minmax(0,1fr)_minmax(21.25rem,26.25rem)]">
-      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-8 lg:min-h-[calc(100dvh-7rem)]">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-column gap-gutter lg:max-w-studio lg:grid-cols-[minmax(0,1fr)_minmax(21.25rem,26.25rem)]">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-panel md:p-8 lg:min-h-panel">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-h1 font-semibold text-ink">Choose your cover</h1>
@@ -117,7 +117,7 @@ export function CoverStep() {
                   aria-checked={on}
                   onClick={() => dispatch(pickCover, i)}
                   className={cn(
-                    "relative flex items-center gap-3 rounded-lg border bg-surface p-2 text-left transition-[border-color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)]",
+                    "relative flex items-center gap-3 rounded-lg border bg-surface p-2 text-left transition-[border-color,box-shadow,translate] duration-base ease-out",
                     on ? "border-transparent" : "border-line hover:-translate-y-px hover:border-line-strong hover:shadow-card",
                   )}
                 >
@@ -153,7 +153,7 @@ export function CoverStep() {
         </div>
       </section>
 
-      <aside className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 lg:h-[calc(100dvh-7rem)]">
+      <aside className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-panel lg:h-panel">
         <h2 className="text-h2 font-semibold text-ink">Describe your cover</h2>
         <p className="mt-1 text-body-s text-ink-2">Type or talk — “brighter”, “darker”, “bigger title”.</p>
         <ChatPanel

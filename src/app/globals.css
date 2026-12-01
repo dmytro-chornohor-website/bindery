@@ -5,18 +5,24 @@
 
 /*
   Bindery design tokens — the single source of truth for colour, spacing, radius, shadow, motion and type.
-  Primitives are not used directly in components; components use the semantic layer.
+  Three tiers: primitives (raw palette) → semantic tokens (by role: bg, tint, text, border, icon…) → `@theme inline`,
+  which turns the semantic tokens into Tailwind utilities (bg-surface, text-ink-2, h-panel, duration-base…).
+  Components use the utilities or the semantic layer, never primitives. Living reference: /system.
+  Colours read outside CSS (PDF, canvas, theme-color) come from src/design/tokens.ts; a unit test keeps the two equal.
 */
 :root {
   /* primitives */
   --neutral-0: #ffffff;
   --neutral-400: #9d9d96;
   --neutral-500: #73736d;
+  /* darker than neutral-500 so it passes 4.5:1 on sky tints too (axe, 2026-11-30) */
+  --neutral-550: #65655f;
   --neutral-600: #5a5a55;
   --neutral-800: #262624;
   --neutral-900: #141413;
   --sky-25: #f4f7fb;
   --sky-50: #eaf1f9;
+  --sky-75: #dfeaf7;
   --sky-100: #dce6f2;
   --sky-200: #c9d6e6;
   --sky-600: #2f6fdb;
@@ -27,10 +33,14 @@
   --orange-600: #e8551f;
   --orange-700: #b8410f;
   --peach-50: #fdede3;
+  --peach-100: #fce9de;
+  --sand-50: #f6f3ef;
+  --paper-50: #fbf3e8;
   --mint-50: #e3f5ec;
   --mint-100: #c8ebd6;
   --green-600: #1f8a4c;
   --green-700: #1a7a43;
+  --green-800: #176b3b;
   --lilac-50: #efeafc;
   --lilac-100: #ded5fb;
   --lilac-600: #6a4fd1;
@@ -44,7 +54,8 @@
   --red-700: #b42318;
 
   /* semantic — background */
-  --bg-canvas-gradient: linear-gradient(135deg, #fce9de 0%, #f6f3ef 45%, #dfeaf7 100%);
+  --bg-canvas: var(--sand-50);
+  --bg-canvas-gradient: linear-gradient(135deg, var(--peach-100) 0%, var(--sand-50) 45%, var(--sky-75) 100%);
   --bg-surface: var(--neutral-0);
   --bg-subtle: var(--sky-25);
   --bg-muted: var(--sky-50);
@@ -52,23 +63,30 @@
   --bg-inverse: var(--neutral-900);
   --bg-inverse-hover: var(--neutral-800);
   --bg-accent: var(--orange-500);
+  --bg-accent-hover: var(--orange-600);
+  /* dims the page behind a dialog or the phone editor sheet */
+  --bg-overlay: color-mix(in srgb, var(--neutral-900) 32%, transparent);
+  --bg-selection: var(--orange-100);
   --tint-peach: var(--peach-50);
+  --tint-peach-hover: var(--orange-100);
   --tint-sky: var(--sky-50);
   --tint-mint: var(--mint-50);
+  --tint-mint-hover: var(--mint-100);
   --tint-lilac: var(--lilac-50);
   --tint-butter: var(--butter-50);
   --tint-danger: var(--red-50);
+  /* warm paper behind the finished-book illustration */
+  --tint-paper: var(--paper-50);
 
   /* semantic — text */
   --text-primary: var(--neutral-900);
   --text-secondary: var(--neutral-600);
-  /* darker than neutral-500 so it passes 4.5:1 on sky tints too (axe, 2026-11-30) */
-  --text-tertiary: #65655f;
+  --text-tertiary: var(--neutral-550);
   --text-disabled: var(--neutral-400);
   --text-inverse: var(--neutral-0);
   --text-accent: var(--orange-700);
   --text-sky: var(--sky-700);
-  --text-success: #176b3b;
+  --text-success: var(--green-800);
   --text-warning: var(--amber-700);
   --text-danger: var(--red-700);
 
@@ -77,6 +95,8 @@
   --border-default: var(--sky-100);
   --border-strong: var(--sky-200);
   --border-focus: var(--sky-600);
+  /* soft halo around a focused field, outside its focus border */
+  --focus-halo: var(--sky-50);
   --border-selected: var(--neutral-900);
   --border-peach: var(--orange-100);
   --border-sky: var(--sky-100);
@@ -95,13 +115,19 @@
   --icon-butter: var(--butter-600);
   --icon-danger: var(--red-600);
 
-  /* spacing — the owner's ladder: things that belong together sit visibly closer */
-  --gap-tight: 0.25rem;
-  --gap-close: 0.5rem;
-  --gap-related: 1rem;
-  --gap-group: 2rem;
-  --panel-gap: 1rem;
-  --panel-padding: 1.5rem;
+  /*
+    spacing — the owner's ladder: things that belong together sit visibly closer.
+    The ladder itself is Tailwind's 0.25rem scale (1 tight · 2 close · 4 related · 8 group);
+    the studio's panels get named values.
+  */
+  --space-gutter: 1rem; /* between studio panels */
+  --space-panel: 1.5rem; /* inside a studio panel (from sm up) */
+
+  /* layout */
+  --layout-panel-height: calc(100dvh - 7rem); /* a studio panel fills the screen under the sticky header */
+  --layout-reading: 38.75rem; /* one column of book text (~70 characters) */
+  --layout-column: 55rem; /* the studio's single-column screens */
+  --layout-studio: 96rem; /* the studio's two-column screens */
 
   /* radius */
   --radius-sm: 0.5rem;
@@ -115,6 +141,7 @@
   --shadow-card: 0 0.0625rem 0.125rem rgb(23 33 56 / 0.05), 0 0.25rem 0.75rem -0.125rem rgb(23 33 56 / 0.06);
   --shadow-raised: 0 0.125rem 0.25rem rgb(23 33 56 / 0.06), 0 1rem 2.5rem -0.5rem rgb(23 33 56 / 0.1);
   --shadow-cover: 0 1.5rem 3rem -0.75rem rgb(26 38 77 / 0.24), 0 0.125rem 0.25rem rgb(26 38 77 / 0.08);
+  --shadow-focus: 0 0 0 0.25rem var(--focus-halo);
 
   /* motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -128,6 +155,7 @@
   --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-book), Georgia, serif;
 
+  --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-subtle: var(--bg-subtle);
   --color-muted: var(--bg-muted);
@@ -135,12 +163,17 @@
   --color-inverse: var(--bg-inverse);
   --color-inverse-hover: var(--bg-inverse-hover);
   --color-accent: var(--bg-accent);
+  --color-accent-hover: var(--bg-accent-hover);
+  --color-overlay: var(--bg-overlay);
   --color-tint-peach: var(--tint-peach);
+  --color-tint-peach-hover: var(--tint-peach-hover);
   --color-tint-sky: var(--tint-sky);
   --color-tint-mint: var(--tint-mint);
+  --color-tint-mint-hover: var(--tint-mint-hover);
   --color-tint-lilac: var(--tint-lilac);
   --color-tint-butter: var(--tint-butter);
   --color-tint-danger: var(--tint-danger);
+  --color-tint-paper: var(--tint-paper);
 
   --color-ink: var(--text-primary);
   --color-ink-2: var(--text-secondary);
@@ -157,6 +190,7 @@
   --color-line: var(--border-default);
   --color-line-strong: var(--border-strong);
   --color-line-focus: var(--border-focus);
+  --color-focus-halo: var(--focus-halo);
   --color-line-selected: var(--border-selected);
   --color-line-peach: var(--border-peach);
   --color-line-sky: var(--border-sky);
@@ -184,7 +218,20 @@
   --shadow-card: var(--shadow-card);
   --shadow-raised: var(--shadow-raised);
   --shadow-cover: var(--shadow-cover);
+  --shadow-focus: var(--shadow-focus);
 
+  /* spacing and layout: gap-gutter, p-panel, h-panel / min-h-panel, max-w-reading / -column / -studio */
+  --spacing-gutter: var(--space-gutter);
+  --spacing-panel: var(--space-panel);
+  --height-panel: var(--layout-panel-height);
+  --container-reading: var(--layout-reading);
+  --container-column: var(--layout-column);
+  --container-studio: var(--layout-studio);
+
+  /* motion: duration-fast / -base / -slow; ease-out and ease-in-out are our curves, not Tailwind's defaults */
+  --transition-duration-fast: var(--dur-fast);
+  --transition-duration-base: var(--dur-base);
+  --transition-duration-slow: var(--dur-slow);
   --ease-out: var(--ease-out);
   --ease-in-out: var(--ease-in-out);
 
@@ -208,12 +255,19 @@
   --text-h3: 1.125rem;
   --text-h3--line-height: 1.5rem;
   --text-h3--letter-spacing: -0.01em;
+  --text-title-s: 1.1875rem;
+  --text-title-s--line-height: 1.5rem;
+  --text-title-s--letter-spacing: -0.02em;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75rem;
   --text-body-l: 1.0625rem;
   --text-body-l--line-height: 1.625rem;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.375rem;
   --text-body-s: 0.8125rem;
   --text-body-s--line-height: 1.125rem;
+  --text-label-l: 1rem;
+  --text-label-l--line-height: 1.25rem;
   --text-label: 0.9375rem;
   --text-label--line-height: 1.25rem;
   --text-label-s: 0.8125rem;
@@ -223,10 +277,20 @@
   --text-overline: 0.6875rem;
   --text-overline--line-height: 0.875rem;
   --text-overline--letter-spacing: 0.1em;
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 1.5;
   --text-book-title: 2.5rem;
   --text-book-title--line-height: 2.875rem;
   --text-book-chapter: 1.75rem;
   --text-book-chapter--line-height: 2.125rem;
+  --text-book-title-s: 1.375rem;
+  --text-book-title-s--line-height: 1.75rem;
+  --text-book-quote: 1.375rem;
+  --text-book-quote--line-height: 2rem;
+  --text-book-heading: 1.25rem;
+  --text-book-heading--line-height: 1.75rem;
+  --text-book-subtitle: 1.1875rem;
+  --text-book-subtitle--line-height: 1.5;
   --text-book-body: 1.0625rem;
   --text-book-body--line-height: 1.75rem;
 }
@@ -293,7 +357,7 @@
   }
 
   ::selection {
-    background: var(--orange-100);
+    background: var(--bg-selection);
   }
 }
 

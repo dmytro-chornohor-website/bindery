@@ -101,7 +101,7 @@ export function Hero({ columns }: { columns: HomeCover[][] }) {
           <h1 id="hero-title" className="max-w-[11ch] text-hero font-bold text-ink">
             Bring an idea. <span className="text-ink-sky">Leave with a book.</span>
           </h1>
-          <p className="mt-6 max-w-[34ch] text-body-l text-ink-2 md:text-[1.125rem] md:leading-7">
+          <p className="mt-6 max-w-[34ch] text-body-l text-ink-2 md:text-lead">
             Answer a few questions. Bindery writes the chapters, designs the cover and hands you a PDF and a link to share.
           </p>
           <div className="mt-8">
@@ -113,7 +113,7 @@ export function Hero({ columns }: { columns: HomeCover[][] }) {
             </span>
             <span>
               <span className="block text-caption text-ink-2">From idea to finished book</span>
-              <span className="block text-[1.125rem] font-bold leading-6 tracking-[-0.02em] text-ink">5–20 minutes</span>
+              <span className="block text-h3 font-bold tracking-[-0.02em] text-ink">5–20 minutes</span>
             </span>
           </div>
         </div>

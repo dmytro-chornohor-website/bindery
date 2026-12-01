@@ -44,7 +44,7 @@ function Fields({ onDone }: { onDone: () => void }) {
           maxLength={LIMITS.title}
           onChange={(e) => setTitle(e.target.value)}
           aria-invalid={!valid}
-          className={cn(inputCls, "h-12 font-serif text-[1.25rem]")}
+          className={cn(inputCls, "h-12 font-serif text-book-heading")}
         />
         {!valid && <p className="mt-1.5 text-caption text-ink-danger">A book needs a title.</p>}
       </div>

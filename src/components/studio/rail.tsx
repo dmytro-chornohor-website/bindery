@@ -22,7 +22,7 @@ interface RailItem {
 
 function RailButton({ item }: { item: RailItem }) {
   const cls = cn(
-    "grid size-12 place-items-center rounded-full transition-[background-color,color,border-color] duration-[var(--dur-fast)]",
+    "grid size-12 place-items-center rounded-full transition-[background-color,color,border-color] duration-fast",
     item.active
       ? "bg-inverse text-ink-inverse"
       : "border border-line-subtle bg-surface text-icon-2 shadow-soft hover:text-icon hover:border-line",

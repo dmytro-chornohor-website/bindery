@@ -41,9 +41,7 @@ export function Features() {
             >
               <Icon name={f.icon} size={28} className="icon-soft-dark" />
             </motion.span>
-            <h3 className="text-h3 font-bold tracking-[-0.025em] text-ink md:max-w-[18ch] md:text-[1.1875rem] md:leading-6">
-              {f.title}
-            </h3>
+            <h3 className="text-h3 font-bold tracking-[-0.025em] text-ink md:max-w-[18ch] md:text-title-s">{f.title}</h3>
             <p className="mt-2 max-w-[34ch] text-body-s text-ink-2 md:mt-3 md:text-body">{f.text}</p>
           </motion.li>
         ))}

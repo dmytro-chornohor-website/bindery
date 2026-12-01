@@ -163,10 +163,8 @@ export function ChatPanel({
       ) : (
         <form
           className={cn(
-            "mt-3 flex items-center gap-2 rounded-full border bg-surface py-1.5 pl-4 pr-1.5 transition-[border-color,box-shadow] duration-[var(--dur-base)]",
-            speech.listening
-              ? "border-line-focus shadow-[0_0_0_0.25rem_var(--sky-50)]"
-              : "border-line focus-within:border-line-focus",
+            "mt-3 flex items-center gap-2 rounded-full border bg-surface py-1.5 pl-4 pr-1.5 transition-[border-color,box-shadow] duration-base",
+            speech.listening ? "border-line-focus shadow-focus" : "border-line focus-within:border-line-focus",
           )}
           onSubmit={(e) => {
             e.preventDefault();

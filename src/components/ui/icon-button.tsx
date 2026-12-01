@@ -29,13 +29,13 @@ export function IconButton({ icon, label, selected, size = "md", tone = "default
       aria-pressed={selected}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full",
-        "transition-[background-color,border-color,color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)]",
+        "transition-[background-color,border-color,color,box-shadow] duration-fast ease-out",
         "disabled:cursor-not-allowed disabled:opacity-50",
         sizeMap[size],
         dark && "bg-inverse text-ink-inverse hover:bg-inverse-hover",
         !dark && tone === "default" && "bg-surface text-icon border border-line-subtle shadow-soft hover:border-line",
         !dark && tone === "plain" && "text-icon-2 hover:bg-muted hover:text-icon",
-        !dark && tone === "accent" && "bg-tint-peach text-icon-accent hover:bg-[var(--orange-100)]",
+        !dark && tone === "accent" && "bg-tint-peach text-icon-accent hover:bg-tint-peach-hover",
         className,
       )}
       {...props}
