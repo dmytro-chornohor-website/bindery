@@ -36,23 +36,25 @@ test("the wheel scrolls smoothly, with inertia", async ({ page }) => {
   await page.goto("/");
   await page.mouse.move(700, 400);
   await page.mouse.wheel(0, 600);
-  // Sample the position on every frame for a second: a smooth scroll climbs over many frames, a native one jumps.
+  // Record position and time on every frame. A smooth scroll keeps moving for most of a second;
+  // a native wheel scroll is done in about 0.2 s. Measuring time, not frames, holds on slow machines too.
   const samples = await page.evaluate(
     () =>
-      new Promise<number[]>((resolve) => {
-        const out: number[] = [];
+      new Promise<{ t: number; y: number }[]>((resolve) => {
+        const out: { t: number; y: number }[] = [];
         const start = performance.now();
         const tick = () => {
-          out.push(window.scrollY);
-          if (performance.now() - start < 1000) requestAnimationFrame(tick);
+          out.push({ t: performance.now() - start, y: window.scrollY });
+          if (performance.now() - start < 1500) requestAnimationFrame(tick);
           else resolve(out);
         };
         requestAnimationFrame(tick);
       }),
   );
-  const distinct = new Set(samples.map(Math.round)).size;
-  expect(distinct).toBeGreaterThan(8);
-  expect(samples.at(-1)!).toBeGreaterThan(300);
+  const moving = samples.filter((s, i) => i > 0 && s.y !== samples[i - 1].y);
+  const span = moving.length ? moving.at(-1)!.t - moving[0].t : 0;
+  expect(span).toBeGreaterThan(400);
+  expect(samples.at(-1)!.y).toBeGreaterThan(300);
 });
 
 test("an open dialog stops the page from scrolling behind it", async ({ page }) => {
