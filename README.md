@@ -14,7 +14,7 @@ Built for the Contrast UX *Product Design Builder* home assignment.
 
 1. **Start your book** → pick an example chip (or type your own idea) → **Continue** through Details, Your touch (optional — try the mic in Chrome), Title and Outline.
 2. **Write my book** → choose a cover, or ask the cover chat for “brighter” or “bigger title”.
-3. Chapters are written one by one; read any finished chapter right away. In the chapter editor, try **Shorter** or type *“add my story here and drop the bit about freezers”*: you always get **Before / After** and choose what to keep.
+3. Chapters are written one by one; read any finished chapter right away. In the chapter editor, try **Shorter** or type *“make it simpler and add an example”*: you always get **Before / After** and choose what to keep.
 4. **Finish book** unlocks when every chapter is ready → **Download PDF** or **Copy** the share link.
 
 **Demo controls** (bottom-right, clearly labelled) let reviewers trigger every error state on demand: a failed chapter, going offline, a failed edit, a failed PDF, and **Skip wait**.
@@ -32,7 +32,7 @@ There is no AI model behind the prototype, by design — the brief asks for a si
 
 - **No sign-up.** Accounts don't prove the experience the brief is about. The draft is saved on the device; with accounts, “My books” would live there.
 - **The whole book lives inside the share link** (after `#`, never sent to a server), so a friend can open it on any device without a backend.
-- **PDF first; EPUB behind “Publishing on Kindle or Apple Books?”** — first-time authors know PDF. The KDP AI-disclosure note sits there too.
+- **PDF first** — first-time authors know PDF. A “Publishing on Kindle or Apple Books?” panel explains that stores want EPUB (not built in this prototype) and carries KDP's AI-disclosure note.
 - **Finish only when every chapter is ready**; a failed chapter never blocks the rest and can be retried or left out.
 
 Full reasoning, with what we moved away from: [`docs/product-v3.md`](docs/product-v3.md), [`docs/flow.md`](docs/flow.md).

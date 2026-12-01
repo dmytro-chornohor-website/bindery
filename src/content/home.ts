@@ -66,7 +66,7 @@ export const FEATURES: { icon: IconName; title: string; text: string; tone: "sky
   {
     icon: "magicpen",
     title: "Change anything by asking.",
-    text: "“Shorter”, “warmer”, “add an example”. Every chapter and the cover change when you say so in plain words.",
+    text: "Ask for “shorter”, “simpler” or “another example”, or a brighter cover, in plain words. You always see before and after.",
     tone: "lilac",
   },
   {

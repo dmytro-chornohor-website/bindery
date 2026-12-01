@@ -26,7 +26,7 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 
 - **It misread my feedback.** My note about responsiveness meant large desktop monitors; Claude fixed phones first. I repeated it; the real fix was making the whole interface scale with the screen (rem + a fluid root size).
 - **It trusted one green test.** Claude removed a safeguard because one run passed without it. Repeating the test 60 times showed the page behind a dialog still moved about 1 run in 9 — the safeguard went back.
-- **Claims that weren't true.** The length picker promised "~60" and "~200" pages. Measuring the real text showed 21 / 28 / 28 — the labels now show real counts, and two long-only chapters make Long really longer.
+- **Claims that weren't true.** The length picker promised "~60" and "~200" pages. Measuring the real text showed 21 / 28 / 28 — the labels now show real counts, and two long-only chapters make Long really longer for the guided Dinner book (the other examples honestly show Long = Medium).
 - **Invisible failures.** A white page instead of the animated background (a React double-mount killed the WebGL context); a share link blank in Safari; stale CSS from the dev server. Each was caught by looking at screenshots and measuring in the browser, not by type checks.
 
 ## Where we disagreed
