@@ -44,7 +44,7 @@ export function StylePicker({ value, onChange }: { value: BookStyle; onChange: (
             role="radio"
             aria-checked={on}
             onClick={() => onChange(s.id)}
-            className="relative flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5 text-left transition-[border-color] duration-[var(--dur-fast)] hover:border-line-strong"
+            className="relative flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5 text-left transition-[border-color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-px hover:border-line-strong hover:shadow-card"
           >
             {on && (
               <motion.span

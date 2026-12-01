@@ -24,7 +24,7 @@ export function MoodPicker({ kind, value, onChange }: { kind: BookKind; value: M
             onClick={() => onChange(id)}
             className={cn(
               "group relative rounded-lg border border-line bg-surface p-1.5 pb-2.5 text-left",
-              "transition-[border-color,box-shadow] duration-[var(--dur-fast)] hover:border-line-strong hover:shadow-card",
+              "transition-[border-color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-px hover:border-line-strong hover:shadow-card",
             )}
           >
             {on && (
@@ -94,8 +94,10 @@ export function OptionCards<T extends string>({
             aria-checked={on}
             onClick={() => onChange(o.id)}
             className={cn(
-              "relative flex items-center gap-3 rounded-lg border p-3 text-left transition-[border-color,color] duration-[var(--dur-fast)]",
-              on ? "border-transparent text-ink-inverse" : "border-line bg-surface text-ink hover:border-line-strong",
+              "relative flex items-center gap-3 rounded-lg border p-3 text-left transition-[border-color,color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)]",
+              on
+                ? "border-transparent text-ink-inverse"
+                : "border-line bg-surface text-ink hover:-translate-y-px hover:border-line-strong hover:shadow-card",
             )}
           >
             {on && (

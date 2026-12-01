@@ -23,7 +23,64 @@ As the brief defines it: **anyone who wants to create a complete eBook without w
 | **Recovery** — failed chapters that end Ready after Retry | Does failure stay "safe and boring" (Google PAIR)? | > 90 % |
 | **Share rate** — finished books with a link opened by someone else | Is the result good enough to show? | > 25 % |
 
-Instrumented as events (`start`, `first_cover_seen`, `outline_approved`, `chapter_failed`, `chapter_retried`, `touch_added`, `editor_change_kept`, `pdf_downloaded`, `link_copied`, `reader_opened`). The prototype logs them to the console so the funnel can be demonstrated.
+The prototype sends these as real events (`src/lib/analytics.ts`, to the console and `window.dataLayer`); how each metric is computed from them is in **Measuring success after launch** below.
+
+## Measuring success after launch
+
+**North star: books finished and shared per week.** A book only counts once its author was proud enough to download it or send it (`pdf_downloaded` or `link_copied`). It moves only when the whole experience works: starting, writing, editing and the result itself.
+
+### The funnel, from the events the prototype already sends
+
+| Step | Event | Metric | Target *(assumption)* |
+|---|---|---|---|
+| Arrives | `welcome_viewed` | Visitors; share of returning visitors (`returning: true`) | — |
+| Starts | `start_clicked`, `draft_resumed` | Start rate = starts ÷ visitors | > 35 % |
+| Answers the interview | `step_completed` (per step) | Drop-off per step: which question loses people | No step loses > 15 % |
+| Approves the outline | `outline_edited` (fires on "Write my book"; `dirty` = they changed it) | **Activation** = outline approved ÷ starts | > 60 % |
+| Sees their book | `cover_selected`, first `chapter_ready` | **Time to first value** = `start_clicked` → first `chapter_ready` | < 3 min (median) |
+| Finishes | `book_finished` | **Completion** = finished ÷ starts | > 40 % |
+| Keeps or shares | `pdf_downloaded`, `link_copied` | Share-out = (PDF or link) ÷ finished | > 80 % |
+| Someone reads it | `shared_book_opened` | **Share rate** = books whose link was opened ÷ links copied | > 25 % |
+
+### Quality signals: is the book good, and is it *theirs*?
+
+- **Personal touch rate:** books with a typed or dictated *Your touch* story (`touch_dictation_started`, or `step_completed` on *touch* with text) or at least one kept edit (`edit_kept`). Target > 50 %.
+- **Edit acceptance:** `edit_kept` ÷ (`edit_kept` + `edit_reverted`). Low acceptance means the rewrite misses what people ask for.
+- **Chapter rating:** share of thumbs-up in `chapter_rated`; every week, read the edit requests (`edit_requested`) behind thumbs-down chapters.
+- **Style and cover choices:** `style_changed`, `cover_selected` (layout, brightness): which looks people actually pick.
+
+### Guardrails: things that must not get worse
+
+- **Failure recovery:** `chapter_retried` ending in `chapter_ready` ÷ `chapter_failed`, target > 90 %. `pdf_failed` ÷ (`pdf_downloaded` + `pdf_failed`) < 1 %.
+- **Blocked finishes:** `finish_blocked` per finished book. If people keep hitting "chapters still writing", the wait is too long or unclear.
+- **Mis-detected book type:** `kind_overridden` rate. Above 15 %, the guide/story guess on the idea step needs work.
+- **Speed:** Core Web Vitals in the green on real devices (LCP < 2.5 s, INP < 200 ms, CLS < 0.1).
+
+### How we would read it
+
+- One funnel dashboard by week and by device (phone vs desktop), split by book kind (guide or story) and length.
+- A weekly 30-minute review: the biggest drop in the funnel, the five worst-rated chapters, five free-text edit requests.
+- Five usability sessions a month (`usability-test-plan.md`). Numbers show where people leave; sessions show why.
+
+### Decisions the numbers would trigger
+
+| If we see… | We would… |
+|---|---|
+| A step loses > 15 % | Make it optional or prefill it from the idea, as *Your touch* already is |
+| Time to first value > 3 min | Show the first chapter sooner: write chapter 1 before the cover step |
+| Edit acceptance < 60 % | Offer two rewrites to choose from instead of one |
+| Share rate < 25 % | Test a better link preview and a "send to a friend" step on Done |
+| `kind_overridden` > 15 % | Ask "guide or story?" directly instead of guessing |
+
+### First experiments after launch
+
+1. **"Type it for me" vs an empty field** on the idea step: does a worked example raise activation, or do people accept it and then finish less often?
+2. **Outline before or after the cover:** which order gives a shorter time to first value and higher completion?
+3. **Dictation first vs typing first** on *Your touch*: does leading with voice raise the personal touch rate?
+
+### Privacy
+
+Events carry no book text, names or photos: only counts, step names and settings. A real launch would ask for consent before any analytics leaves the browser.
 
 ## Assumptions and how to test them cheaply
 

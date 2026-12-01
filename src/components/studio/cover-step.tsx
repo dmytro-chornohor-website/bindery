@@ -133,8 +133,8 @@ export function CoverStep() {
                     })
                   }
                   className={cn(
-                    "relative flex items-center gap-3 rounded-lg border bg-surface p-2 text-left transition-[border-color,box-shadow] duration-[var(--dur-fast)]",
-                    on ? "border-transparent" : "border-line hover:border-line-strong hover:shadow-card",
+                    "relative flex items-center gap-3 rounded-lg border bg-surface p-2 text-left transition-[border-color,box-shadow,translate] duration-[var(--dur-base)] ease-[var(--ease-out)]",
+                    on ? "border-transparent" : "border-line hover:-translate-y-px hover:border-line-strong hover:shadow-card",
                   )}
                 >
                   {on && (
