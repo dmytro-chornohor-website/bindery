@@ -26,11 +26,12 @@ const rootSize = (page: Page) => page.evaluate(() => parseFloat(getComputedStyle
 test("large screens: the interface grows with the screen", async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  expect(await rootSize(page)).toBe(16);
+  await expect.poll(() => rootSize(page)).toBe(16);
 
   // A 3440×1440 ultrawide monitor: grows by height (1.375× cap), not by its extra width.
   await page.setViewportSize({ width: 3440, height: 1300 });
-  expect(await rootSize(page)).toBe(22);
+  // Polled: on a slow CI machine the restyle after a resize can land a moment later.
+  await expect.poll(() => rootSize(page)).toBe(22);
   await noSidewaysScroll(page, "welcome");
   await toBook(page);
   await noSidewaysScroll(page, "book");

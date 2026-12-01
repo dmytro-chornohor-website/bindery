@@ -4,6 +4,7 @@ test("a cover in the strip opens its example book", async ({ page }) => {
   // The strip glides on its own; Playwright only clicks elements that hold still.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/); // hydrated: a click before that can be lost on slow CI
   await page
     .getByRole("link", { name: /open the example book/ })
     .first()
@@ -34,6 +35,8 @@ test("with reduced motion every scene shows its finished state", async ({ page }
 test("the wheel scrolls smoothly, with inertia", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
+  // Lenis attaches after hydration; on a slow CI machine a wheel sent before that scrolls natively, in one jump.
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
   await page.mouse.move(700, 400);
   await page.mouse.wheel(0, 600);
   // Record position and time on every frame. A smooth scroll keeps moving for most of a second;
