@@ -57,3 +57,20 @@ test("an open dialog stops the page from scrolling behind it", async ({ page }) 
   await page.waitForTimeout(700);
   expect(await page.evaluate(() => window.scrollY)).toBe(before);
 });
+
+test("every home section fills at least one screen; the cover row fits in one", async ({ page }) => {
+  for (const [width, height] of [
+    [1440, 860],
+    [3440, 1300],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const heights = await page.evaluate(() =>
+      Object.fromEntries(
+        ["features", "covers", "editing", "people"].map((id) => [id, document.getElementById(id)!.offsetHeight]),
+      ),
+    );
+    for (const [id, h] of Object.entries(heights)) expect(h, `${id} at ${width}×${height}`).toBeGreaterThanOrEqual(height);
+    expect(heights.covers, `covers at ${width}×${height}`).toBeLessThanOrEqual(height + 1);
+  }
+});

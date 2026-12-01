@@ -94,14 +94,30 @@ export const READER_AGES: { id: ReaderAge; label: string; hint: string; icon: Ic
 
 /** Cover illustrations: which text colour reads on top of each picture. */
 export const ART_TONE: Record<string, "light" | "dark"> = {
-  "/images/cover-dinner.jpg": "dark",
-  "/images/cover-freelance.jpg": "dark",
-  "/images/cover-lighthouse.jpg": "light",
-  "/images/cover-kite.jpg": "light",
+  "/images/art-dinner-1.jpg": "dark",
+  "/images/art-dinner-2.jpg": "dark",
+  "/images/art-dinner-3.jpg": "dark",
+  "/images/art-freelance-1.jpg": "dark",
+  "/images/art-freelance-2.jpg": "dark",
+  "/images/art-freelance-3.jpg": "dark",
+  "/images/art-lighthouse-1.jpg": "light",
+  "/images/art-lighthouse-2.jpg": "light",
+  "/images/art-lighthouse-3.jpg": "light",
+  "/images/art-kite-1.jpg": "light",
+  "/images/art-kite-2.jpg": "light",
+  "/images/art-kite-3.jpg": "light",
+};
+
+/** Every illustrated cover drawn for an example book; the first is the book's own. */
+export const COVER_ARTS: Record<string, string[]> = {
+  dinner: ["/images/art-dinner-1.jpg", "/images/art-dinner-2.jpg", "/images/art-dinner-3.jpg"],
+  freelance: ["/images/art-freelance-1.jpg", "/images/art-freelance-2.jpg", "/images/art-freelance-3.jpg"],
+  lighthouse: ["/images/art-lighthouse-1.jpg", "/images/art-lighthouse-2.jpg", "/images/art-lighthouse-3.jpg"],
+  kite: ["/images/art-kite-1.jpg", "/images/art-kite-2.jpg", "/images/art-kite-3.jpg"],
 };
 
 export const SAMPLE_COVERS = [
-  { title: "Dinner in Twenty", src: "/images/cover-dinner.jpg" },
-  { title: "The Last Lighthouse", src: "/images/cover-lighthouse.jpg" },
-  { title: "Pip and the Moon Kite", src: "/images/cover-kite.jpg" },
+  { title: "Dinner in Twenty", src: "/images/art-dinner-1.jpg" },
+  { title: "The Last Lighthouse", src: "/images/art-lighthouse-1.jpg" },
+  { title: "Pip and the Moon Kite", src: "/images/art-kite-1.jpg" },
 ];

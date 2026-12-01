@@ -6,7 +6,7 @@ import { Features } from "@/components/welcome/features";
 import { Hero } from "@/components/welcome/hero";
 import { wrap } from "@/components/welcome/layout";
 import { People } from "@/components/welcome/people";
-import { stripLanes, wallColumns } from "@/content/home";
+import { stripCovers, wallColumns } from "@/content/home";
 import { cn } from "@/lib/cn";
 
 const NAV = [
@@ -44,7 +44,7 @@ export default function Welcome() {
       <main id="main">
         <Hero columns={wallColumns()} />
         <Features />
-        <CoverStrip lanes={stripLanes()} />
+        <CoverStrip covers={stripCovers()} />
         <EditShowcase />
         <People />
       </main>

@@ -1,7 +1,7 @@
 import type { CoverLayout } from "@/components/book/cover";
 import type { IconName } from "@/components/ui/icon-paths";
 import { EXAMPLE_BOOKS } from "@/content/books";
-import { MOODS_BY_KIND } from "@/content/catalog";
+import { COVER_ARTS } from "@/content/catalog";
 import type { BookKind, MoodId } from "@/lib/types";
 
 export interface HomeCover {
@@ -16,29 +16,24 @@ export interface HomeCover {
   seed: number;
 }
 
-const LAYOUT_CYCLE: CoverLayout[] = ["art", "bands", "orbit", "type"];
-
 /**
- * Every cover Bindery would really draw for the example books: each suggested title,
- * in the app's own layouts and moods. Built on the server so book text never ships to the client.
+ * Covers for the example books: each title Bindery suggests, on one of the illustrations drawn for that book.
+ * Built on the server so book text never ships to the client.
  */
 export function homeCovers(): HomeCover[] {
   return EXAMPLE_BOOKS.flatMap((book) => {
-    const moods = MOODS_BY_KIND[book.kind];
-    return book.titleOptions.map((t, j) => {
-      const layout = LAYOUT_CYCLE[j % LAYOUT_CYCLE.length];
-      return {
-        key: `${book.id}-${j}`,
-        bookId: book.id,
-        kind: book.kind,
-        title: t.title,
-        kicker: book.kicker,
-        mood: j === 0 || layout === "art" ? book.defaultMood : moods[j % moods.length],
-        layout,
-        art: layout === "art" ? book.coverArt : undefined,
-        seed: j,
-      };
-    });
+    const arts = COVER_ARTS[book.id];
+    return book.titleOptions.map((t, j) => ({
+      key: `${book.id}-${j}`,
+      bookId: book.id,
+      kind: book.kind,
+      title: t.title,
+      kicker: book.kicker,
+      mood: book.defaultMood,
+      layout: "art" as const,
+      art: arts[j % arts.length],
+      seed: j,
+    }));
   });
 }
 
@@ -50,14 +45,15 @@ function mix(covers: HomeCover[]) {
   return out;
 }
 
+/** Twelve covers, each on a different illustration. */
 export function wallColumns(): HomeCover[][] {
   const all = mix(homeCovers());
-  return [all.slice(0, 4), all.slice(4, 8), all.slice(8, 12), all.slice(12, 16)];
+  return [all.slice(0, 3), all.slice(3, 6), all.slice(6, 9), all.slice(9, 12)];
 }
 
-export function stripLanes(): HomeCover[][] {
-  const all = mix(homeCovers());
-  return [all.slice(16, 24), all.slice(24, 28).concat(all.slice(0, 4))];
+/** One row of large covers: new titles on all twelve illustrations. */
+export function stripCovers(): HomeCover[] {
+  return mix(homeCovers()).slice(12, 24);
 }
 
 export const FEATURES: { icon: IconName; title: string; text: string; tone: "sky" | "lilac" | "accent" }[] = [

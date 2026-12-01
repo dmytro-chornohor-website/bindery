@@ -47,12 +47,12 @@ export function EditShowcase() {
       aria-labelledby="editing-title"
       className={cn(
         wrap,
-        "relative grid scroll-mt-6 items-center gap-9 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-x-[clamp(2rem,5.5vw,5.3125rem)] md:py-[5.3125rem]",
+        "relative grid min-h-svh scroll-mt-6 content-center items-center gap-9 py-[clamp(4rem,12vh,9rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-x-[clamp(2rem,5.5vw,5.3125rem)]",
         "before:pointer-events-none before:absolute before:inset-x-[-0.5rem] before:bottom-3 before:top-[20%] before:rounded-lg before:bg-surface/55",
-        "md:before:inset-auto md:before:bottom-[5.625rem] md:before:left-[20%] md:before:right-[-5%] md:before:top-20 md:before:rounded-xl",
+        "md:before:inset-auto md:before:bottom-[clamp(2rem,9vh,7rem)] md:before:left-[20%] md:before:right-[-5%] md:before:top-[clamp(2rem,9vh,7rem)] md:before:rounded-xl",
       )}
     >
-      <figure className="relative z-10 m-0 w-full max-w-[27.5rem] justify-self-center md:max-w-[min(100%,calc((100dvh-6rem)/1.08))]">
+      <figure className="relative z-10 m-0 w-full max-w-[27.5rem] justify-self-center md:max-w-[min(100%,calc((76svh-3rem)/1.08))]">
         <div className="@container relative isolate aspect-[1/1.08]">
           <motion.div style={{ scale: mediaScale, y: mediaY }} className="absolute left-[7%] top-0 h-[97%] w-[76%] origin-bottom">
             <div className="flex h-full flex-col overflow-hidden rounded-[6cqw] border border-line-subtle bg-surface shadow-raised">

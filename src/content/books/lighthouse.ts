@@ -6,7 +6,7 @@ export const lighthouse: SourceBook = {
   idea: "A novel set in a lighthouse — a keeper, a storm and a letter that arrives forty years late",
   kicker: "A novel",
   defaultMood: "dark",
-  coverArt: "/images/cover-lighthouse.jpg",
+  coverArt: "/images/art-lighthouse-1.jpg",
   defaults: {
     genre: "Literary fiction",
     hero: "Edith, the last keeper",

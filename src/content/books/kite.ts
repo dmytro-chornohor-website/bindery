@@ -6,7 +6,7 @@ export const kite: SourceBook = {
   idea: "A bedtime story for my kid — a small girl, a kite and the moon",
   kicker: "A bedtime story",
   defaultMood: "playful",
-  coverArt: "/images/cover-kite.jpg",
+  coverArt: "/images/art-kite-1.jpg",
   defaults: {
     genre: "Bedtime story",
     hero: "Pip, a small girl with a big kite",

@@ -29,7 +29,7 @@ function Card({ c, copy }: { c: HomeCover; copy: boolean }) {
         art={c.art}
         seed={c.seed}
         className="w-full shadow-card transition-shadow duration-[var(--dur-base)] group-hover:shadow-raised"
-        sizes="200px"
+        sizes="(min-width: 768px) 40vh, 72vw"
       />
       <motion.span
         aria-hidden
@@ -45,23 +45,23 @@ function Card({ c, copy }: { c: HomeCover; copy: boolean }) {
   );
 }
 
-/** Two tilted lanes glide in opposite directions. Each lane is a real scroller, so swiping and the keyboard still work. */
-export function CoverStrip({ lanes }: { lanes: HomeCover[][] }) {
+/** A tilted row of large covers glides on its own. It is a real scroller, so swiping and the keyboard still work. */
+export function CoverStrip({ covers }: { covers: HomeCover[] }) {
   const reduce = useReducedMotion();
   const [paused, setPaused] = useState(false);
   const section = useRef<HTMLElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const p = useScene(section, ["start end", "start 40%"]);
-  const xs = [useSlice(p, 0, 1, ["45%", "0%"]), useSlice(p, 0, 1, ["65%", "0%"])];
+  const x = useSlice(p, 0, 1, ["45%", "0%"]);
   const opacity = useSlice(p, 0, 0.6, [0, 1]);
 
   useEffect(() => {
     const el = strip.current;
     if (!el || reduce || paused) return;
-    const tracks = Array.from(el.querySelectorAll<HTMLElement>("[data-lane]")).map((lane, i) => ({
+    const tracks = Array.from(el.querySelectorAll<HTMLElement>("[data-lane]")).map((lane) => ({
       lane,
       group: lane.firstElementChild as HTMLElement,
-      dir: i === 0 ? 1 : -1,
+      dir: 1,
       period: 0,
       pos: lane.scrollLeft,
       rendered: lane.scrollLeft,
@@ -117,41 +117,39 @@ export function CoverStrip({ lanes }: { lanes: HomeCover[][] }) {
       id="covers"
       ref={section}
       aria-labelledby="covers-title"
-      className="relative scroll-mt-6 overflow-clip pb-7 pt-[clamp(2rem,4vw,3.5rem)]"
+      className="relative flex min-h-svh scroll-mt-6 flex-col justify-center overflow-clip py-[clamp(3rem,8vh,6rem)]"
     >
       <div className={cn(wrap, "text-center")}>
         <h2 id="covers-title" className="text-section font-bold text-ink">
           Every idea deserves <span className="text-ink-sky">a cover.</span>
         </h2>
-        <p className="mt-3 text-body text-ink-2 md:text-body-l">Real covers Bindery designs: four looks in six moods.</p>
+        <p className="mt-3 text-body text-ink-2 md:text-body-l">Drawn for the example books. Open any one to read it.</p>
       </div>
-      <div ref={strip} className="py-5 [--card:clamp(8.25rem,13vw,15rem)] [--gap:clamp(0.75rem,1.3vw,1.25rem)]">
-        <div className="-mx-[1.875rem] grid grid-cols-[minmax(0,1fr)] gap-2.5 rotate-2">
-          {lanes.map((lane, i) => (
-            <motion.div
-              key={i}
-              data-lane
-              role="group"
-              aria-label={i === 0 ? "Covers, first row" : "Covers, second row"}
-              style={{ x: xs[i], opacity }}
-              className="flex overflow-x-auto overflow-y-hidden overscroll-x-contain py-2 [overflow-anchor:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {[0, 1, 2].map((copy) => (
-                <div
-                  key={copy}
-                  aria-hidden={copy ? true : undefined}
-                  className={cn("flex flex-none gap-[var(--gap)] pr-[var(--gap)]", copy && reduce && "hidden")}
-                >
-                  {lane.map((c) => (
-                    <Card key={c.key} c={c} copy={!!copy} />
-                  ))}
-                </div>
-              ))}
-            </motion.div>
-          ))}
+      {/* Cover size follows the screen height, so the row always fits one screen. */}
+      <div ref={strip} className="py-8 [--card:min(34svh,72vw)] [--gap:clamp(1rem,1.8vw,2rem)]">
+        <div className="-mx-[1.875rem] rotate-[1.5deg]">
+          <motion.div
+            data-lane
+            role="group"
+            aria-label="Example book covers"
+            style={{ x, opacity }}
+            className="flex overflow-x-auto overflow-y-hidden overscroll-x-contain py-4 [overflow-anchor:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {[0, 1, 2].map((copy) => (
+              <div
+                key={copy}
+                aria-hidden={copy ? true : undefined}
+                className={cn("flex flex-none gap-[var(--gap)] pr-[var(--gap)]", copy && reduce && "hidden")}
+              >
+                {covers.map((c) => (
+                  <Card key={c.key} c={c} copy={!!copy} />
+                ))}
+              </div>
+            ))}
+          </motion.div>
         </div>
       </div>
-      <div className={cn(wrap, "mt-2 flex items-center justify-between gap-4 text-caption text-ink-2")}>
+      <div className={cn(wrap, "mt-4 flex items-center justify-between gap-4 text-caption text-ink-2")}>
         <span>Every title here is one Bindery suggested for an example book.</span>
         {!reduce && (
           <button

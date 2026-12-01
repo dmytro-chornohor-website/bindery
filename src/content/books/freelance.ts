@@ -6,7 +6,7 @@ export const freelance: SourceBook = {
   idea: "Money basics for freelancers — taxes, savings and getting paid on time",
   kicker: "A practical guide",
   defaultMood: "fresh",
-  coverArt: "/images/cover-freelance.jpg",
+  coverArt: "/images/art-freelance-1.jpg",
   defaults: {
     audience: "New freelancers and side-hustlers",
     outcome: "set rates, save for taxes and get paid on time",

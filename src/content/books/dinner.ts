@@ -6,7 +6,7 @@ export const dinner: SourceBook = {
   idea: "Healthy weeknight dinners for busy families — quick, cheap and kid-approved",
   kicker: "A weeknight guide",
   defaultMood: "warm",
-  coverArt: "/images/cover-dinner.jpg",
+  coverArt: "/images/art-dinner-1.jpg",
   defaults: {
     audience: "Busy parents with young kids",
     outcome: "cook a healthy dinner in 20 minutes",

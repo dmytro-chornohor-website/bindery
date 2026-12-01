@@ -123,7 +123,7 @@ export function People() {
       id="people"
       ref={section}
       aria-labelledby="people-title"
-      className="scroll-mt-6 overflow-clip pb-10 pt-12 text-center md:pb-20 md:pt-10"
+      className="flex min-h-svh scroll-mt-6 flex-col items-center justify-center overflow-clip py-[clamp(4rem,12vh,9rem)] text-center"
     >
       <h2 id="people-title" className="mx-auto max-w-[16ch] px-5 text-section font-bold text-ink">
         A book for everyone <span className="text-ink-sky">in your life.</span>

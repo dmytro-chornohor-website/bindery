@@ -13,7 +13,11 @@ export function Features() {
   const reduce = useReducedMotion();
   const wide = useMediaQuery("(min-width: 768px)");
   return (
-    <section id="features" aria-labelledby="features-title" className={cn(wrap, "scroll-mt-6 py-[clamp(3rem,6.5vw,6rem)]")}>
+    <section
+      id="features"
+      aria-labelledby="features-title"
+      className={cn(wrap, "flex min-h-svh scroll-mt-6 flex-col justify-center py-[clamp(4rem,12vh,9rem)]")}
+    >
       <h2 id="features-title" className="sr-only">
         How Bindery works
       </h2>

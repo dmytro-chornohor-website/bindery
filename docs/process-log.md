@@ -439,3 +439,16 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - A test that passes even with the fix removed proves the fix wasn't needed: Lenis already respects the dialogs' scroll lock, so that code went.
+
+### Breathing room, bigger covers, softer scroll
+
+**My decisions**
+- More space between sections; every section at least one screen tall. The cover section must not be cut off — fewer covers, but bigger.
+- No page scrollbar anywhere on the site. Scroll twice as smooth. Keep the navbar as it is.
+- New, beautiful covers for every example book — the old ones looked weak.
+
+**What Claude did**
+- Generated 12 illustrated covers (three per example book) in one painterly style, with a calm top area for the title. They replace the old art in the app, the reader and the PDF; the home wall and strip now show only illustrated covers.
+- The cover strip is one row of large covers sized by the screen height, so the section always fits one screen. Every home section is at least a screen tall with generous padding.
+- Page scrollbar hidden (inner scrollers like the chat keep theirs); Lenis smoothing halved (lerp 0.09 → 0.045).
+- Test: each home section is at least one screen; the cover section fits in one (1440×860 and 3440×1300).
