@@ -56,13 +56,13 @@ export function StepCard({
   return (
     <section
       className={cn(
-        "mx-auto flex w-full max-w-[800px] flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-10 md:pt-6",
+        "mx-auto flex w-full max-w-[50rem] flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-10 md:pt-6",
         // A full-height card only where the screen is tall enough to hold it; phones scroll naturally.
-        "md:min-h-[calc(100dvh-112px)]",
+        "md:min-h-[calc(100dvh-7rem)]",
         className,
       )}
     >
-      <div className="relative h-[100px] overflow-hidden rounded-lg bg-muted">
+      <div className="relative h-[6.25rem] overflow-hidden rounded-lg bg-muted">
         <Image src={art} alt="" fill sizes="720px" priority className="object-cover" />
         <span className="absolute left-3.5 top-3.5 rounded-full bg-surface px-3 py-1 text-label-s font-medium text-ink shadow-soft">
           {artLabel}

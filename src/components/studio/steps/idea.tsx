@@ -65,8 +65,8 @@ export function IdeaStep() {
     >
       <div
         className={cn(
-          "rounded-lg border-2 bg-surface p-[18px] transition-[border-color,box-shadow] duration-[var(--dur-base)]",
-          "border-line focus-within:border-line-focus focus-within:shadow-[0_0_0_4px_var(--orange-50)]",
+          "rounded-lg border-2 bg-surface p-[1.125rem] transition-[border-color,box-shadow] duration-[var(--dur-base)]",
+          "border-line focus-within:border-line-focus focus-within:shadow-[0_0_0_0.25rem_var(--orange-50)]",
         )}
       >
         <label htmlFor="idea" className="sr-only">
@@ -80,7 +80,7 @@ export function IdeaStep() {
           maxLength={280}
           onChange={(e) => setIdea(e.target.value)}
           placeholder="e.g. Healthy weeknight dinners for busy families"
-          className="block w-full resize-none bg-transparent text-[18px] leading-7 text-ink placeholder:text-ink-3 focus:outline-none focus-visible:outline-none"
+          className="block w-full resize-none bg-transparent text-[1.125rem] leading-7 text-ink placeholder:text-ink-3 focus:outline-none focus-visible:outline-none"
         />
         <AnimatePresence initial={false}>
           {showKind && (

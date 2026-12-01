@@ -59,7 +59,7 @@ export function Rail({ onHelp, onExamples }: { onHelp: () => void; onExamples: (
     <TooltipProvider delayDuration={250}>
       <nav
         aria-label="Studio"
-        className="fixed inset-y-0 left-0 z-30 hidden w-[88px] flex-col items-center justify-between py-4 lg:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-[5.5rem] flex-col items-center justify-between py-4 lg:flex"
       >
         <Link
           href="/"

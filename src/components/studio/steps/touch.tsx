@@ -68,10 +68,10 @@ export function TouchStep() {
     >
       <div
         className={cn(
-          "rounded-lg border-2 bg-surface p-[18px] transition-[border-color,box-shadow] duration-[var(--dur-base)]",
+          "rounded-lg border-2 bg-surface p-[1.125rem] transition-[border-color,box-shadow] duration-[var(--dur-base)]",
           speech.listening
-            ? "border-line-focus shadow-[0_0_0_4px_var(--orange-50)]"
-            : "border-line focus-within:border-line-focus focus-within:shadow-[0_0_0_4px_var(--orange-50)]",
+            ? "border-line-focus shadow-[0_0_0_0.25rem_var(--orange-50)]"
+            : "border-line focus-within:border-line-focus focus-within:shadow-[0_0_0_0.25rem_var(--orange-50)]",
         )}
       >
         <div className="mb-2 flex h-6 items-center justify-between">
@@ -122,10 +122,10 @@ export function TouchStep() {
                 ? "e.g. Every Sunday my grandma made a huge pot of lentil soup and froze it in jars…"
                 : "e.g. My grandfather kept a lamp in the window every night, even after the boats stopped coming…"
             }
-            className="block w-full resize-none bg-transparent text-[17px] leading-[26px] text-ink placeholder:text-ink-3 focus:outline-none"
+            className="block w-full resize-none bg-transparent text-[1.0625rem] leading-[1.625rem] text-ink placeholder:text-ink-3 focus:outline-none"
           />
           {speech.interim && (
-            <p aria-hidden className="mt-1 text-[17px] leading-[26px] text-ink-3">
+            <p aria-hidden className="mt-1 text-[1.0625rem] leading-[1.625rem] text-ink-3">
               {speech.interim}
             </p>
           )}
@@ -197,7 +197,7 @@ export function TouchStep() {
         }}
         title="Your story"
         description="Reread and fix anything voice typing got wrong. This goes into your book word for word."
-        className="max-w-[760px]"
+        className="max-w-[47.5rem]"
         footer={
           <>
             {speech.supported && <MicButton listening={speech.listening} onClick={toggleMic} />}
@@ -214,9 +214,9 @@ export function TouchStep() {
           value={a.touch}
           maxLength={2000}
           onChange={(e) => setTouch(e.target.value)}
-          className="block min-h-[320px] w-full resize-y rounded-lg border border-line bg-subtle p-5 font-serif text-[19px] leading-8 text-ink focus:border-line-focus focus:outline-none"
+          className="block min-h-[20rem] w-full resize-y rounded-lg border border-line bg-subtle p-5 font-serif text-[1.1875rem] leading-8 text-ink focus:border-line-focus focus:outline-none"
         />
-        {speech.interim && <p className="mt-2 font-serif text-[19px] leading-8 text-ink-3">{speech.interim}</p>}
+        {speech.interim && <p className="mt-2 font-serif text-[1.1875rem] leading-8 text-ink-3">{speech.interim}</p>}
       </Dialog>
     </StepCard>
   );

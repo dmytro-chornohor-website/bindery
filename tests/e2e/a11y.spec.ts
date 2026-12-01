@@ -4,12 +4,18 @@ import { toBook } from "./helpers";
 
 async function noSeriousIssues(page: Page) {
   await page.waitForTimeout(800); // let entrance animations finish so colours are final
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  // The home cover wall is pure decoration (aria-hidden), which WCAG 1.4.3 exempts from contrast.
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .exclude("[data-decorative]")
+    .analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious.map((v) => `${v.id}: ${v.nodes.length} × ${v.help}`)).toEqual([]);
 }
 
 test("welcome", async ({ page }) => {
+  // Scroll scenes start mid-flight (faded, off to the side); check them in their finished state.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await noSeriousIssues(page);
 });

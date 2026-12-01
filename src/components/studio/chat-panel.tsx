@@ -74,7 +74,7 @@ export function ChatPanel({
         role="log"
         aria-label={label}
         aria-live="polite"
-        className="flex min-h-[160px] flex-1 flex-col gap-4 overflow-y-auto rounded-lg bg-subtle p-3"
+        className="flex min-h-[10rem] flex-1 flex-col gap-4 overflow-y-auto rounded-lg bg-subtle p-3"
       >
         <div className="mt-auto" />
         {messages.length === 0 && !busy && (
@@ -151,7 +151,7 @@ export function ChatPanel({
           className={cn(
             "mt-3 flex items-center gap-2 rounded-full border bg-surface py-1.5 pl-4 pr-1.5 transition-[border-color,box-shadow] duration-[var(--dur-base)]",
             speech.listening
-              ? "border-line-focus shadow-[0_0_0_4px_var(--orange-50)]"
+              ? "border-line-focus shadow-[0_0_0_0.25rem_var(--orange-50)]"
               : "border-line focus-within:border-line-focus",
           )}
           onSubmit={(e) => {

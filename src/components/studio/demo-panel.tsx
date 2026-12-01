@@ -49,7 +49,7 @@ export function DemoPanel() {
   const phase = useStore((s) => s.draft?.phase);
 
   return (
-    <div className="fixed bottom-[88px] right-3 z-40 flex flex-col items-end gap-2 lg:bottom-4 lg:right-4">
+    <div className="fixed bottom-[5.5rem] right-3 z-40 flex flex-col items-end gap-2 lg:bottom-4 lg:right-4">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -58,7 +58,7 @@ export function DemoPanel() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: DUR.base, ease: EASE_OUT }}
-            className="w-[290px] origin-bottom-right rounded-lg bg-inverse p-3 text-ink-inverse shadow-raised"
+            className="w-[18.125rem] origin-bottom-right rounded-lg bg-inverse p-3 text-ink-inverse shadow-raised"
           >
             <p className="px-2 pb-1 pt-1 text-overline font-semibold uppercase text-white/55">Demo controls · for reviewers</p>
             <Toggle

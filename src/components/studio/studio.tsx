@@ -113,7 +113,7 @@ function FinishButton({ draft, onFinish }: { draft: Draft; onFinish: () => void 
           id="finish-hint"
           role="status"
           className={cn(
-            "pointer-events-none absolute right-0 top-[calc(100%+8px)] z-50 w-max max-w-[280px] rounded-md bg-inverse px-3 py-2 text-body-s text-ink-inverse shadow-raised",
+            "pointer-events-none absolute right-0 top-[calc(100%+0.5rem)] z-50 w-max max-w-[17.5rem] rounded-md bg-inverse px-3 py-2 text-body-s text-ink-inverse shadow-raised",
             "opacity-0 transition-opacity duration-[var(--dur-fast)] group-hover:opacity-100 group-focus-within:opacity-100",
             shown && "opacity-100",
           )}
@@ -210,7 +210,7 @@ export function Studio() {
   const viewKey = draft.phase === "interview" ? draft.step : draft.phase;
 
   return (
-    <div className="min-h-dvh lg:pl-[88px]">
+    <div className="min-h-dvh lg:pl-[5.5rem]">
       <Rail onHelp={() => setHelp(true)} onExamples={() => setExamples(true)} />
       <header className="sticky top-0 z-20 grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 sm:grid-cols-[1fr_auto_1fr] sm:py-4 lg:px-6">
         {/* Content scrolls under the header: a blurred backing that fades out keeps the stepper readable. */}

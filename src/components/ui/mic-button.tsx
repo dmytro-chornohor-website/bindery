@@ -8,11 +8,11 @@ import { Icon } from "./icon";
 /** Sound bars that move while listening (decorative, frozen under reduced motion via CSS). */
 export function Wave({ className }: { className?: string }) {
   return (
-    <span aria-hidden className={cn("flex h-4 items-center gap-[3px]", className)}>
+    <span aria-hidden className={cn("flex h-4 items-center gap-[0.1875rem]", className)}>
       {[0.5, 0.9, 0.6, 1, 0.7, 0.4].map((h, i) => (
         <span
           key={i}
-          className="w-[3px] origin-center rounded-full bg-current motion-safe:animate-[wave_900ms_ease-in-out_infinite]"
+          className="w-[0.1875rem] origin-center rounded-full bg-current motion-safe:animate-[wave_900ms_ease-in-out_infinite]"
           style={{ height: `${h * 100}%`, animationDelay: `${i * 110}ms` }}
         />
       ))}

@@ -17,8 +17,8 @@ export function Icon({ name, size = 20, className, soft, label }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
+      // rem, so icons grow with the root size on large screens (globals.css → html font-size)
+      style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }}
       className={cn("shrink-0", soft === "light" && "icon-soft", soft === "dark" && "icon-soft-dark", className)}
       role={label ? "img" : undefined}
       aria-label={label}

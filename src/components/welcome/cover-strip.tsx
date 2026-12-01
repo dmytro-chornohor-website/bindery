@@ -117,7 +117,7 @@ export function CoverStrip({ lanes }: { lanes: HomeCover[][] }) {
       id="covers"
       ref={section}
       aria-labelledby="covers-title"
-      className="relative scroll-mt-6 overflow-clip pb-7 pt-[clamp(32px,4vw,56px)]"
+      className="relative scroll-mt-6 overflow-clip pb-7 pt-[clamp(2rem,4vw,3.5rem)]"
     >
       <div className={cn(wrap, "text-center")}>
         <h2 id="covers-title" className="text-section font-bold text-ink">
@@ -126,7 +126,7 @@ export function CoverStrip({ lanes }: { lanes: HomeCover[][] }) {
         <p className="mt-3 text-body text-ink-2 md:text-body-l">Real covers Bindery designs: four looks in six moods.</p>
       </div>
       <div ref={strip} className="py-5 [--card:clamp(132px,13vw,188px)] [--gap:clamp(12px,1.3vw,18px)]">
-        <div className="-mx-[30px] grid grid-cols-[minmax(0,1fr)] gap-2.5 rotate-2">
+        <div className="-mx-[1.875rem] grid grid-cols-[minmax(0,1fr)] gap-2.5 rotate-2">
           {lanes.map((lane, i) => (
             <motion.div
               key={i}
@@ -170,7 +170,7 @@ export function CoverStrip({ lanes }: { lanes: HomeCover[][] }) {
 
 function PauseIcon({ paused }: { paused: boolean }) {
   return (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden fill="currentColor">
+    <svg viewBox="0 0 12 12" aria-hidden fill="currentColor" className="size-3">
       {paused ? <path d="M3 1.5v9l7.5-4.5z" /> : <path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" />}
     </svg>
   );

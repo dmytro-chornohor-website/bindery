@@ -83,7 +83,7 @@ function ChapterRow({
         onPointerDown={(e) => controls.start(e)}
         className="grid h-9 w-6 cursor-grab touch-none place-items-center text-icon-2 active:cursor-grabbing"
       >
-        <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden>
+        <svg viewBox="0 0 10 16" aria-hidden className="h-4 w-2.5">
           {[3, 8, 13].flatMap((y) => [2, 8].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill="currentColor" />))}
         </svg>
       </button>
@@ -175,9 +175,9 @@ export function OutlineStep() {
     .join(" · ");
 
   return (
-    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[880px] gap-4 xl:max-w-[1296px] xl:grid-cols-[minmax(0,500px)_minmax(0,1fr)]">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[55rem] gap-4 xl:max-w-[96rem] xl:grid-cols-[minmax(0,31.25rem)_minmax(0,1fr)]">
       {/* calm visual on the left, the work on the right (v3 change #17) */}
-      <aside className="relative hidden h-[calc(100dvh-112px)] overflow-hidden rounded-xl xl:sticky xl:top-[88px] xl:block">
+      <aside className="relative hidden h-[calc(100dvh-7rem)] overflow-hidden rounded-xl xl:sticky xl:top-[5.5rem] xl:block">
         <Image src="/images/step-outline.jpg" alt="" fill sizes="500px" priority className="object-cover" />
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -197,13 +197,13 @@ export function OutlineStep() {
             sizes="56px"
           />
           <div className="min-w-0">
-            <p className="truncate font-serif text-[22px] font-semibold leading-7 text-ink">{a.title}</p>
+            <p className="truncate font-serif text-[1.375rem] font-semibold leading-7 text-ink">{a.title}</p>
             <p className="truncate text-body-s text-ink-2">{meta}</p>
           </div>
         </motion.div>
       </aside>
 
-      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:min-h-[calc(100dvh-112px)] md:px-10 md:py-8">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:min-h-[calc(100dvh-7rem)] md:px-10 md:py-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-h1 font-semibold text-ink">Check your chapters</h1>
           <p className="text-body-s text-ink-3">Fixing the structure now is free</p>
@@ -330,7 +330,7 @@ export function OutlineStep() {
           value={pasted}
           onChange={(e) => setPasted(e.target.value)}
           placeholder={"1. Why I started\n2. The first month\n3. What I'd do differently"}
-          className="block min-h-[220px] w-full resize-y rounded-lg border border-line bg-subtle p-4 text-body-l text-ink focus:border-line-focus focus:outline-none"
+          className="block min-h-[13.75rem] w-full resize-y rounded-lg border border-line bg-subtle p-4 text-body-l text-ink focus:border-line-focus focus:outline-none"
         />
         <p
           className={cn("mt-2 text-caption", pasted && parseOutline(pasted, book).length < 3 ? "text-ink-danger" : "text-ink-3")}

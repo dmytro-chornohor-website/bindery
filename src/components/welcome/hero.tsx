@@ -58,18 +58,19 @@ function Wall({ columns, stage, pinned }: { columns: HomeCover[][]; stage: RefOb
   return (
     <motion.div
       aria-hidden
+      data-decorative
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: DUR.slow * 2, ease: EASE_OUT }}
       style={MASK}
       className={cn(
-        "pointer-events-none relative -ml-[8%] -mr-[14%] -mt-2 flex h-[340px] items-center [--wall-gap:10px] [perspective:1000px]",
-        "md:absolute md:inset-y-0 md:left-[43%] md:-right-[9%] md:m-0 md:h-auto md:[--wall-gap:clamp(10px,1.35vw,20px)]",
+        "pointer-events-none relative -ml-[8%] -mr-[14%] -mt-2 flex h-[21.25rem] items-center [--wall-gap:10px] [perspective:1000px]",
+        "md:absolute md:inset-y-0 md:left-[43%] md:-right-[9%] md:m-0 md:h-auto md:[--wall-gap:clamp(0.625rem,1.35vw,1.25rem)]",
       )}
     >
       <motion.div
         style={{ rotateX, rotateY, rotateZ, z }}
-        className="grid h-[650px] w-full flex-none grid-cols-4 gap-[var(--wall-gap)] [transform-style:preserve-3d] md:h-[860px] md:w-[110%]"
+        className="grid h-[40.625rem] w-full flex-none grid-cols-4 gap-[var(--wall-gap)] [transform-style:preserve-3d] md:h-[53.75rem] md:w-[110%]"
       >
         {columns.map((col, i) => (
           <div key={i} className="min-w-0">
@@ -86,13 +87,13 @@ export function Hero({ columns }: { columns: HomeCover[][] }) {
   const pinned = useMediaQuery(PIN);
 
   return (
-    <div ref={stage} className="relative pin:h-[calc(100dvh-104px+60vh)]">
+    <div ref={stage} className="relative pin:h-[calc(100dvh-6.5rem+60vh)]">
       <section
         aria-labelledby="hero-title"
         className={cn(
           "relative isolate grid overflow-clip pb-10",
-          "md:flex md:min-h-[clamp(540px,46vw,700px)] md:items-center md:pb-0",
-          "pin:sticky pin:top-[52px] pin:h-[calc(100dvh-104px)] pin:min-h-[560px]",
+          "md:flex md:min-h-[clamp(33.75rem,46vw,43.75rem)] md:items-center md:pb-0",
+          "pin:sticky pin:top-[3.25rem] pin:h-[calc(100dvh-6.5rem)] pin:min-h-[35rem]",
         )}
       >
         <Wall key={pinned ? "pin" : "free"} columns={columns} stage={stage} pinned={pinned} />
@@ -100,7 +101,7 @@ export function Hero({ columns }: { columns: HomeCover[][] }) {
           <h1 id="hero-title" className="max-w-[11ch] text-hero font-bold text-ink">
             Bring an idea. <span className="text-ink-sky">Leave with a book.</span>
           </h1>
-          <p className="mt-6 max-w-[34ch] text-body-l text-ink-2 md:text-[18px] md:leading-7">
+          <p className="mt-6 max-w-[34ch] text-body-l text-ink-2 md:text-[1.125rem] md:leading-7">
             Answer a few questions. Bindery writes the chapters, designs the cover and hands you a PDF and a link to share.
           </p>
           <div className="mt-8">
@@ -112,7 +113,7 @@ export function Hero({ columns }: { columns: HomeCover[][] }) {
             </span>
             <span>
               <span className="block text-caption text-ink-3">From idea to finished book</span>
-              <span className="block text-[18px] font-bold leading-6 tracking-[-0.02em] text-ink">5–20 minutes</span>
+              <span className="block text-[1.125rem] font-bold leading-6 tracking-[-0.02em] text-ink">5–20 minutes</span>
             </span>
           </div>
         </div>

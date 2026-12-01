@@ -19,7 +19,7 @@ export default function Welcome() {
   return (
     <div
       id="top"
-      className="mx-auto my-2 w-[calc(100%-16px)] overflow-x-clip rounded-xl bg-surface shadow-raised md:my-4 md:w-[calc(100%-32px)] lg:my-7 lg:w-[min(1360px,calc(100%-56px))] lg:rounded-2xl"
+      className="mx-auto my-2 w-[calc(100%-1rem)] overflow-x-clip rounded-xl bg-surface shadow-raised md:my-4 md:w-[calc(100%-2rem)] lg:my-7 lg:w-[min(100rem,calc(100%-3.5rem))] lg:rounded-2xl"
     >
       <a
         href="#main"
@@ -27,7 +27,7 @@ export default function Welcome() {
       >
         Skip to content
       </a>
-      <header className={cn(wrap, "relative z-20 flex h-[76px] items-center justify-between gap-6")}>
+      <header className={cn(wrap, "relative z-20 flex h-[4.75rem] items-center justify-between gap-6 bg-surface")}>
         <Link href="/" aria-label="Bindery home">
           <Lockup />
         </Link>

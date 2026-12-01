@@ -50,7 +50,7 @@ export function Reader() {
   if (state.kind === "broken") {
     return (
       <main className="grid min-h-dvh place-items-center px-6">
-        <div className="max-w-[440px] rounded-xl border border-line-subtle bg-surface p-10 text-center shadow-card">
+        <div className="max-w-[27.5rem] rounded-xl border border-line-subtle bg-surface p-10 text-center shadow-card">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-tint-butter text-icon-butter">
             <Icon name="book" size={24} />
           </span>
@@ -89,13 +89,17 @@ export function Reader() {
 
   return (
     <div className="min-h-dvh bg-surface">
-      <motion.div aria-hidden style={{ scaleX: progress }} className="fixed inset-x-0 top-0 z-40 h-[3px] origin-left bg-accent" />
+      <motion.div
+        aria-hidden
+        style={{ scaleX: progress }}
+        className="fixed inset-x-0 top-0 z-40 h-[0.1875rem] origin-left bg-accent"
+      />
       <header className="sticky top-0 z-30 border-b border-line-subtle bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[880px] items-center gap-3 px-4">
+        <div className="mx-auto flex h-14 max-w-[55rem] items-center gap-3 px-4">
           <Link href="/" aria-label="Made with Bindery" className="text-ink">
             <LogoMark size={22} />
           </Link>
-          <p className="min-w-0 flex-1 truncate font-serif text-[17px] font-semibold text-ink">{book.title}</p>
+          <p className="min-w-0 flex-1 truncate font-serif text-[1.0625rem] font-semibold text-ink">{book.title}</p>
           <Button size="sm" variant="secondary" icon="document-download" onClick={downloadPdf} disabled={pdf === "building"}>
             <span className="hidden sm:inline">
               {pdf === "building" ? "Making PDF…" : pdf === "error" ? "Try PDF again" : "Download PDF"}
@@ -105,13 +109,13 @@ export function Reader() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[680px] px-5 pb-24">
+      <main className="mx-auto max-w-[42.5rem] px-5 pb-24">
         <section className="flex flex-col items-center py-14 text-center">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: DUR.slow, ease: EASE_OUT }}
-            className="w-[min(280px,72vw)]"
+            className="w-[min(17.5rem,72vw)]"
           >
             <Cover
               title={book.title}
@@ -130,7 +134,7 @@ export function Reader() {
             />
           </motion.div>
           <h1 className="mt-10 font-serif text-book-title font-semibold text-ink">{book.title}</h1>
-          {book.subtitle && <p className="mt-2 font-serif text-[19px] italic text-ink-2">{book.subtitle}</p>}
+          {book.subtitle && <p className="mt-2 font-serif text-[1.1875rem] italic text-ink-2">{book.subtitle}</p>}
           {book.author && <p className="mt-4 text-label-s font-semibold uppercase tracking-[0.14em] text-ink-3">{book.author}</p>}
           {book.signature && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -151,7 +155,7 @@ export function Reader() {
                     e.preventDefault();
                     document.getElementById(`ch-${i + 1}`)?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="flex gap-3 font-serif text-[18px] text-ink hover:text-ink-accent"
+                  className="flex gap-3 font-serif text-[1.125rem] text-ink hover:text-ink-accent"
                 >
                   <span className="w-6 text-ink-3">{i + 1}</span>
                   {c.title}
@@ -182,7 +186,7 @@ export function Reader() {
               <img src={book.photo} alt={book.author || "The author"} className="size-24 rounded-full object-cover shadow-card" />
             )}
             <p className="mt-5 text-overline font-semibold uppercase text-ink-accent">About the author</p>
-            <p className="mt-2 font-serif text-[24px] font-semibold text-ink">{book.author || "The author"}</p>
+            <p className="mt-2 font-serif text-[1.5rem] font-semibold text-ink">{book.author || "The author"}</p>
           </section>
         )}
 

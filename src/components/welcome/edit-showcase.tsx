@@ -47,12 +47,12 @@ export function EditShowcase() {
       aria-labelledby="editing-title"
       className={cn(
         wrap,
-        "relative grid scroll-mt-6 items-center gap-9 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-x-[clamp(32px,5.5vw,85px)] md:py-[85px]",
-        "before:pointer-events-none before:absolute before:inset-x-[-8px] before:bottom-3 before:top-[20%] before:rounded-lg before:bg-[linear-gradient(180deg,transparent,var(--tint-lilac)_62%)]",
-        "md:before:inset-auto md:before:bottom-[90px] md:before:left-[20%] md:before:right-[-5%] md:before:top-20 md:before:bg-[linear-gradient(90deg,transparent,var(--tint-lilac)_45%)]",
+        "relative grid scroll-mt-6 items-center gap-9 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-x-[clamp(2rem,5.5vw,5.3125rem)] md:py-[5.3125rem]",
+        "before:pointer-events-none before:absolute before:inset-x-[-0.5rem] before:bottom-3 before:top-[20%] before:rounded-lg before:bg-[linear-gradient(180deg,transparent,var(--tint-lilac)_62%)]",
+        "md:before:inset-auto md:before:bottom-[5.625rem] md:before:left-[20%] md:before:right-[-5%] md:before:top-20 md:before:bg-[linear-gradient(90deg,transparent,var(--tint-lilac)_45%)]",
       )}
     >
-      <figure className="relative z-10 m-0 w-full max-w-[440px] justify-self-center md:max-w-none">
+      <figure className="relative z-10 m-0 w-full max-w-[27.5rem] justify-self-center md:max-w-none">
         <div className="@container relative isolate aspect-[1/1.08]">
           <motion.div style={{ scale: mediaScale, y: mediaY }} className="absolute left-[7%] top-0 h-[97%] w-[76%] origin-bottom">
             <div className="flex h-full flex-col overflow-hidden rounded-[6cqw] border border-line-subtle bg-surface shadow-raised">
@@ -107,7 +107,7 @@ export function EditShowcase() {
               {WAVE.map((h, i) => (
                 <i
                   key={i}
-                  className={cn("block max-w-[3px] flex-1 rounded-full", i < 18 ? "bg-icon-success" : "bg-line-mint")}
+                  className={cn("block max-w-[0.1875rem] flex-1 rounded-full", i < 18 ? "bg-icon-success" : "bg-line-mint")}
                   style={{ height: `${(h / 32) * 100}%` }}
                 />
               ))}
@@ -119,7 +119,7 @@ export function EditShowcase() {
               </span>
               <Icon name="tick-circle" size={11} />
             </div>
-            <span className="absolute bottom-0 left-0 h-[3px] w-[62%] bg-icon-success" />
+            <span className="absolute bottom-0 left-0 h-[0.1875rem] w-[62%] bg-icon-success" />
           </motion.div>
 
           <motion.svg
@@ -179,7 +179,7 @@ export function EditShowcase() {
         <motion.div style={{ x: actX, opacity: actO }} className="mt-7 flex flex-wrap items-center gap-5">
           <a
             href="/b#example=dinner"
-            className="inline-flex h-12 items-center gap-2.5 rounded-full bg-inverse px-6 text-[16px] font-medium leading-5 text-ink-inverse transition-colors duration-[var(--dur-fast)] hover:bg-inverse-hover"
+            className="inline-flex h-12 items-center gap-2.5 rounded-full bg-inverse px-6 text-[1rem] font-medium leading-5 text-ink-inverse transition-colors duration-[var(--dur-fast)] hover:bg-inverse-hover"
           >
             Read an example book
             <Icon name="arrow-right" size={20} />

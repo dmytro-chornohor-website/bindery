@@ -24,7 +24,7 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3 gap-1.5 text-label-s rounded-full",
   md: "h-11 px-5 gap-2 text-label rounded-full",
-  lg: "h-12 px-6 gap-2.5 text-[16px] leading-5 rounded-full",
+  lg: "h-12 px-6 gap-2.5 text-[1rem] leading-5 rounded-full",
 };
 
 export interface ButtonProps extends Omit<ComponentProps<typeof MotionButton>, "children" | "asChild"> {

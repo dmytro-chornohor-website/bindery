@@ -44,10 +44,10 @@ export function StartActions() {
   };
 
   return (
-    <div className="min-h-[52px]">
+    <div className="min-h-[3.25rem]">
       <AnimatePresence mode="wait" initial={false}>
         {!hydrated ? (
-          <motion.div key="wait" className="h-[52px]" />
+          <motion.div key="wait" className="h-[3.25rem]" />
         ) : hasDraft && draft ? (
           <motion.div
             key="continue"
@@ -69,7 +69,7 @@ export function StartActions() {
                 sizes="40px"
               />
               <div className="min-w-0">
-                <p className="max-w-[240px] truncate text-label font-medium text-ink">
+                <p className="max-w-[15rem] truncate text-label font-medium text-ink">
                   {draft.answers.title || draft.answers.idea}
                 </p>
                 <p className="text-body-s text-ink-3">{where(draft)}</p>

@@ -119,7 +119,7 @@ function ChapterPills({ draft, view, onView }: { draft: Draft; view: string; onV
 
 function Skeleton({ chapter, index }: { chapter: OutlineChapter; index: number }) {
   return (
-    <div className="mx-auto w-full max-w-[620px]">
+    <div className="mx-auto w-full max-w-[38.75rem]">
       <p className="text-overline font-semibold uppercase text-ink-3">Chapter {index + 1}</p>
       <h2 className="mt-2 font-serif text-book-chapter font-semibold text-ink-3">{chapter.title}</h2>
       <p className="mt-4 text-body text-ink-2">Next in line. You can read the chapters that are ready meanwhile.</p>
@@ -154,7 +154,7 @@ function FailedChapter({
   canRemove: boolean;
 }) {
   return (
-    <div className="mx-auto w-full max-w-[620px]">
+    <div className="mx-auto w-full max-w-[38.75rem]">
       <p className="text-overline font-semibold uppercase text-ink-3">Chapter {index + 1}</p>
       <h2 className="mt-2 font-serif text-book-chapter font-semibold text-ink">{title}</h2>
       <div role="alert" className="mt-6 rounded-lg border border-line-danger bg-tint-danger p-5">
@@ -185,7 +185,7 @@ function FailedChapter({
 function TextEditor({ blocks, onSave, onCancel }: { blocks: Block[]; onSave: (b: Block[]) => void; onCancel: () => void }) {
   const [local, setLocal] = useState(blocks);
   return (
-    <div className="mx-auto flex w-full max-w-[620px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[38.75rem] flex-col gap-4">
       <Banner tone="info" icon="edit-2">
         Editing text by hand. Paragraphs save when you press Save.
       </Banner>
@@ -366,8 +366,8 @@ export function BookStep() {
             : undefined;
 
   return (
-    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[1296px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,440px)]">
-      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface shadow-card max-lg:mb-16 lg:h-[calc(100dvh-112px)] lg:overflow-hidden">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[96rem] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(21.25rem,27.5rem)]">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface shadow-card max-lg:mb-16 lg:h-[calc(100dvh-7rem)] lg:overflow-hidden">
         <div className="flex flex-wrap items-center gap-3 border-b border-line-subtle px-4 py-3 sm:px-6 sm:py-4">
           <ChapterPills draft={draft} view={view} onView={onView} />
           {(() => {
@@ -415,7 +415,7 @@ export function BookStep() {
         </AnimatePresence>
 
         {comparing && (
-          <div className="z-10 flex flex-wrap items-center gap-3 border-b border-line-subtle bg-tint-sky px-4 py-3 max-lg:sticky max-lg:top-[60px] sm:px-6">
+          <div className="z-10 flex flex-wrap items-center gap-3 border-b border-line-subtle bg-tint-sky px-4 py-3 max-lg:sticky max-lg:top-[3.75rem] sm:px-6">
             <Icon name="refresh-2" size={20} className="text-icon-sky" />
             <p className="text-body-s text-ink">
               <span className="font-medium">Your change:</span> “{state!.pending!.request}”
@@ -467,9 +467,9 @@ export function BookStep() {
               transition={{ duration: DUR.base, ease: EASE_OUT }}
             >
               {view === "cover" || !chapter || !state ? (
-                <div className="mx-auto flex max-w-[620px] flex-col items-center gap-8 py-4 text-center md:flex-row md:text-left">
+                <div className="mx-auto flex max-w-[38.75rem] flex-col items-center gap-8 py-4 text-center md:flex-row md:text-left">
                   <Cover
-                    className="w-[240px] shrink-0 shadow-cover"
+                    className="w-[15rem] shrink-0 shadow-cover"
                     title={a.title}
                     subtitle={a.subtitle}
                     kicker={kickerOf(draft)}
@@ -485,7 +485,7 @@ export function BookStep() {
                   <div>
                     <p className="text-overline font-semibold uppercase text-ink-accent">{kickerOf(draft)}</p>
                     <h2 className="mt-2 font-serif text-book-title font-semibold text-ink">{a.title}</h2>
-                    {a.subtitle && <p className="mt-2 font-serif text-[19px] italic text-ink-2">{a.subtitle}</p>}
+                    {a.subtitle && <p className="mt-2 font-serif text-[1.1875rem] italic text-ink-2">{a.subtitle}</p>}
                     <ol className="mt-6 flex flex-col gap-1.5 text-left text-body text-ink-2">
                       {draft.outline.map((c, i) => (
                         <li key={c.id}>
@@ -533,7 +533,7 @@ export function BookStep() {
                     }
                   />
                   {state.status === "writing" && (
-                    <div className="mx-auto mt-6 flex max-w-[620px] items-center gap-2" aria-live="polite">
+                    <div className="mx-auto mt-6 flex max-w-[38.75rem] items-center gap-2" aria-live="polite">
                       <span className="h-5 w-0.5 bg-accent motion-safe:animate-pulse" aria-hidden />
                       <ShimmeringText
                         text="Writing…"
@@ -576,8 +576,8 @@ export function BookStep() {
         }}
         className={cn(
           "flex flex-col border border-line-subtle bg-surface shadow-card",
-          "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:h-[min(82dvh,680px)] max-lg:rounded-t-2xl max-lg:px-5 max-lg:pb-5 max-lg:shadow-raised",
-          "lg:h-[calc(100dvh-112px)] lg:rounded-xl lg:p-6",
+          "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:h-[min(82dvh,42.5rem)] max-lg:rounded-t-2xl max-lg:px-5 max-lg:pb-5 max-lg:shadow-raised",
+          "lg:h-[calc(100dvh-7rem)] lg:rounded-xl lg:p-6",
         )}
       >
         <button

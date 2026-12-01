@@ -96,25 +96,25 @@
   --icon-danger: var(--red-600);
 
   /* spacing — the owner's ladder: things that belong together sit visibly closer */
-  --gap-tight: 4px;
-  --gap-close: 8px;
-  --gap-related: 16px;
-  --gap-group: 32px;
-  --panel-gap: 16px;
-  --panel-padding: 24px;
+  --gap-tight: 0.25rem;
+  --gap-close: 0.5rem;
+  --gap-related: 1rem;
+  --gap-group: 2rem;
+  --panel-gap: 1rem;
+  --panel-padding: 1.5rem;
 
   /* radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
 
   /* shadows */
-  --shadow-soft: 0 1px 2px rgb(23 33 56 / 0.04), 0 8px 24px -4px rgb(23 33 56 / 0.05);
-  --shadow-card: 0 1px 2px rgb(23 33 56 / 0.05), 0 4px 12px -2px rgb(23 33 56 / 0.06);
-  --shadow-raised: 0 2px 4px rgb(23 33 56 / 0.06), 0 16px 40px -8px rgb(23 33 56 / 0.1);
-  --shadow-cover: 0 24px 48px -12px rgb(26 38 77 / 0.24), 0 2px 4px rgb(26 38 77 / 0.08);
+  --shadow-soft: 0 0.0625rem 0.125rem rgb(23 33 56 / 0.04), 0 0.5rem 1.5rem -0.25rem rgb(23 33 56 / 0.05);
+  --shadow-card: 0 0.0625rem 0.125rem rgb(23 33 56 / 0.05), 0 0.25rem 0.75rem -0.125rem rgb(23 33 56 / 0.06);
+  --shadow-raised: 0 0.125rem 0.25rem rgb(23 33 56 / 0.06), 0 1rem 2.5rem -0.5rem rgb(23 33 56 / 0.1);
+  --shadow-cover: 0 1.5rem 3rem -0.75rem rgb(26 38 77 / 0.24), 0 0.125rem 0.25rem rgb(26 38 77 / 0.08);
 
   /* motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -196,42 +196,51 @@
   --text-section: clamp(2rem, 1.35rem + 2.3vw, 3.25rem);
   --text-section--line-height: 1.1;
   --text-section--letter-spacing: -0.035em;
-  --text-display: 56px;
-  --text-display--line-height: 62px;
+  --text-display: 3.5rem;
+  --text-display--line-height: 3.875rem;
   --text-display--letter-spacing: -0.02em;
-  --text-h1: 32px;
-  --text-h1--line-height: 40px;
+  --text-h1: 2rem;
+  --text-h1--line-height: 2.5rem;
   --text-h1--letter-spacing: -0.015em;
-  --text-h2: 24px;
-  --text-h2--line-height: 30px;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.875rem;
   --text-h2--letter-spacing: -0.015em;
-  --text-h3: 18px;
-  --text-h3--line-height: 24px;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.5rem;
   --text-h3--letter-spacing: -0.01em;
-  --text-body-l: 17px;
-  --text-body-l--line-height: 26px;
-  --text-body: 15px;
-  --text-body--line-height: 22px;
-  --text-body-s: 13px;
-  --text-body-s--line-height: 18px;
-  --text-label: 15px;
-  --text-label--line-height: 20px;
-  --text-label-s: 13px;
-  --text-label-s--line-height: 16px;
-  --text-caption: 12px;
-  --text-caption--line-height: 16px;
-  --text-overline: 11px;
-  --text-overline--line-height: 14px;
+  --text-body-l: 1.0625rem;
+  --text-body-l--line-height: 1.625rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.375rem;
+  --text-body-s: 0.8125rem;
+  --text-body-s--line-height: 1.125rem;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.25rem;
+  --text-label-s: 0.8125rem;
+  --text-label-s--line-height: 1rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 0.875rem;
   --text-overline--letter-spacing: 0.1em;
-  --text-book-title: 40px;
-  --text-book-title--line-height: 46px;
-  --text-book-chapter: 28px;
-  --text-book-chapter--line-height: 34px;
-  --text-book-body: 17px;
-  --text-book-body--line-height: 28px;
+  --text-book-title: 2.5rem;
+  --text-book-title--line-height: 2.875rem;
+  --text-book-chapter: 1.75rem;
+  --text-book-chapter--line-height: 2.125rem;
+  --text-book-body: 1.0625rem;
+  --text-book-body--line-height: 1.75rem;
 }
 
 @layer base {
+  /*
+    Large screens: the whole interface grows from the 1440×900 reference, up to 1.375×.
+    It follows the smaller of width and height, so an ultrawide gets room, not giant type.
+    All sizes are in rem, so this one line scales type, spacing, radii, icons and containers.
+  */
+  html {
+    font-size: clamp(100%, min(1.1111vw, 1.7778vh), 137.5%);
+  }
+
   html,
   body {
     height: 100%;
@@ -256,8 +265,8 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--border-focus);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--border-focus);
+    outline-offset: 0.125rem;
   }
 
   ::selection {

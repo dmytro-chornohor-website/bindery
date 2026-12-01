@@ -78,7 +78,7 @@ export function TitleStep() {
                 transition={{ duration: DUR.base, ease: EASE_OUT, delay: i * 0.04 }}
                 onClick={() => pick(o.title, o.subtitle)}
                 className={cn(
-                  "relative flex items-start gap-3 rounded-lg border p-4 pl-[18px] text-left transition-[border-color,background-color] duration-[var(--dur-fast)]",
+                  "relative flex items-start gap-3 rounded-lg border p-4 pl-[1.125rem] text-left transition-[border-color,background-color] duration-[var(--dur-fast)]",
                   on ? "border-transparent bg-surface" : "border-line-sky bg-subtle hover:border-line-strong hover:bg-surface",
                 )}
               >
@@ -90,7 +90,7 @@ export function TitleStep() {
                   />
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="block font-serif text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink">
+                  <span className="block font-serif text-[1.375rem] font-semibold leading-7 tracking-[-0.01em] text-ink">
                     {o.title}
                   </span>
                   <span className="mt-1.5 block text-body-s text-ink-2">{o.subtitle}</span>
@@ -150,7 +150,7 @@ export function TitleStep() {
                     d.answers.title = e.target.value;
                   })
                 }
-                className={cn(inputCls, "h-12 font-serif text-[20px]")}
+                className={cn(inputCls, "h-12 font-serif text-[1.25rem]")}
               />
               <p id="title-hint" className={cn("mt-1.5 text-caption", titleTooLong ? "text-ink-danger" : "text-ink-3")}>
                 {titleTooLong ? "That's long for a cover. Try under 70 characters." : "Short titles read best on a cover."}
@@ -195,7 +195,7 @@ export function TitleStep() {
                   d.answers.author = e.target.value;
                 })
               }
-              className={cn(inputCls, "h-[52px]")}
+              className={cn(inputCls, "h-[3.25rem]")}
             />
           </div>
           <MarkCard
@@ -339,7 +339,7 @@ function MarkCard({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex h-[52px] items-center gap-3 rounded-lg border px-3.5 text-left transition-[border-color,box-shadow] duration-[var(--dur-fast)] hover:shadow-card",
+        "flex h-[3.25rem] items-center gap-3 rounded-lg border px-3.5 text-left transition-[border-color,box-shadow] duration-[var(--dur-fast)] hover:shadow-card",
         tone === "lilac" ? "border-line-lilac bg-tint-lilac" : "border-line-peach bg-tint-peach",
       )}
     >

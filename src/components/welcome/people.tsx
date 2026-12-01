@@ -30,9 +30,9 @@ const WAVES = [
 
 const DOTS = [
   { cls: "left-[3%] top-[56%] max-md:left-[52%] max-md:top-[4%]", dot: "size-2.5 bg-icon-sky" },
-  { cls: "left-[29%] top-[9%] max-md:left-[10%] max-md:top-[44%]", dot: "size-[15px] bg-accent" },
+  { cls: "left-[29%] top-[9%] max-md:left-[10%] max-md:top-[44%]", dot: "size-[0.9375rem] bg-accent" },
   { cls: "left-[50%] top-[94%] max-md:left-[87%] max-md:top-[51%]", dot: "size-1.5 bg-inverse" },
-  { cls: "left-[91%] top-[8%]", dot: "size-[9px] bg-accent" },
+  { cls: "left-[91%] top-[8%]", dot: "size-[0.5625rem] bg-accent" },
 ];
 
 function Dot({ p, i }: { p: MotionValue<number>; i: number }) {
@@ -69,14 +69,14 @@ function PersonCard({ person, i, p }: { person: Person; i: number; p: MotionValu
   return (
     <motion.li
       style={inner ? { y: innerY, scale } : { x: outerX, y: outerY, scale }}
-      className={cn("flex justify-center", ["pt-6 md:pt-10", "pt-20 md:pt-[140px]", "pt-3 md:pt-5", "pt-16 md:pt-[120px]"][i])}
+      className={cn("flex justify-center", ["pt-6 md:pt-10", "pt-20 md:pt-[8.75rem]", "pt-3 md:pt-5", "pt-16 md:pt-[7.5rem]"][i])}
     >
       <a
         href={`/b#example=${person.example}`}
         aria-label={`${person.who}: ${person.book}. Open the example book`}
         className="group inline-grid justify-items-center rounded-xl"
       >
-        <span className="relative block aspect-square w-[clamp(130px,35vw,155px)] md:w-[clamp(148px,15vw,188px)]">
+        <span className="relative block aspect-square w-[clamp(8.125rem,35vw,9.6875rem)] md:w-[clamp(9.25rem,15vw,11.75rem)]">
           <motion.span
             aria-hidden
             style={{ opacity: plateO, rotate: plateR, background: PLATE[person.plate] }}
@@ -85,7 +85,7 @@ function PersonCard({ person, i, p }: { person: Person; i: number; p: MotionValu
           <motion.span
             aria-hidden
             style={{ scale: bodyS, opacity: bodyO }}
-            className="absolute inset-x-[10%] inset-y-[9%] origin-[50%_27%] rounded-[17px] bg-surface shadow-soft"
+            className="absolute inset-x-[10%] inset-y-[9%] origin-[50%_27%] rounded-[1.0625rem] bg-surface shadow-soft"
           />
           <motion.span
             style={{ scale: avatarS, opacity: avatarO }}
@@ -97,10 +97,10 @@ function PersonCard({ person, i, p }: { person: Person; i: number; p: MotionValu
             style={{ y: capY, opacity: capO }}
             className="absolute inset-x-[11%] top-[59%] grid justify-items-center gap-1.5 text-center"
           >
-            <strong className="text-[clamp(11px,0.95vw,13px)] font-bold leading-tight tracking-[-0.015em] text-ink group-hover:text-ink-sky">
+            <strong className="text-[clamp(0.6875rem,0.95vw,0.8125rem)] font-bold leading-tight tracking-[-0.015em] text-ink group-hover:text-ink-sky">
               {person.who}
             </strong>
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-ink-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[0.625rem] font-semibold text-ink-2">
               Example
               <Icon name="arrow-right" size={10} className="-rotate-45" />
             </span>
@@ -129,7 +129,7 @@ export function People() {
         A book for everyone <span className="text-ink-sky">in your life.</span>
       </h2>
       <p className="mt-4 px-5 text-body text-ink-2 md:text-body-l">Everyone has one book only they can write.</p>
-      <div className="relative isolate mx-auto mt-5 h-[530px] w-[min(420px,100%)] md:h-[390px] md:w-[min(1120px,100%)]">
+      <div className="relative isolate mx-auto mt-5 h-[33.125rem] w-[min(26.25rem,100%)] md:h-[24.375rem] md:w-[min(80rem,100%)]">
         {WAVES.map((w) => (
           <motion.svg
             key={w.box}
@@ -145,7 +145,7 @@ export function People() {
         {DOTS.map((_, i) => (
           <Dot key={i} p={p} i={i} />
         ))}
-        <ul className="grid grid-cols-2 grid-rows-[240px_240px] md:grid-cols-4 md:grid-rows-1">
+        <ul className="grid grid-cols-2 grid-rows-[15rem_15rem] md:grid-cols-4 md:grid-rows-1">
           {PEOPLE.map((person, i) => (
             <PersonCard key={person.id} person={person} i={i} p={p} />
           ))}

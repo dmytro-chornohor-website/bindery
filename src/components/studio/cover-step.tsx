@@ -57,8 +57,8 @@ export function CoverStep() {
   const settingsKey = `${c.variant}-${c.brightness}-${c.titleScale}-${c.seed}`;
 
   return (
-    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[880px] gap-4 lg:max-w-[1296px] lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">
-      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-8 lg:min-h-[calc(100dvh-112px)]">
+    <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[55rem] gap-4 lg:max-w-[96rem] lg:grid-cols-[minmax(0,1fr)_minmax(21.25rem,26.25rem)]">
+      <section className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-8 lg:min-h-[calc(100dvh-7rem)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-h1 font-semibold text-ink">Choose your cover</h1>
@@ -82,7 +82,7 @@ export function CoverStep() {
         </div>
 
         <div className="mt-6 flex flex-1 flex-col items-center justify-center gap-8 rounded-lg bg-muted p-6 md:flex-row md:gap-12 md:p-10">
-          <div className="w-full max-w-[340px]">
+          <div className="w-full max-w-[21.25rem]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={settingsKey}
@@ -104,7 +104,7 @@ export function CoverStep() {
               </motion.div>
             </AnimatePresence>
           </div>
-          <div role="radiogroup" aria-label="Cover designs" className="flex w-full max-w-[220px] flex-col gap-3">
+          <div role="radiogroup" aria-label="Cover designs" className="flex w-full max-w-[13.75rem] flex-col gap-3">
             {layouts.map((layout, i) => {
               const on = c.variant === i;
               return (
@@ -144,7 +144,7 @@ export function CoverStep() {
         </div>
       </section>
 
-      <aside className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 lg:h-[calc(100dvh-112px)]">
+      <aside className="flex flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 lg:h-[calc(100dvh-7rem)]">
         <h2 className="text-h2 font-semibold text-ink">Describe your cover</h2>
         <p className="mt-1 text-body-s text-ink-2">Type or talk — “brighter”, “darker”, “bigger title”.</p>
         <ChatPanel

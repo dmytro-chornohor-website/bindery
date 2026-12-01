@@ -29,11 +29,11 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   return (
     <Root open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
-        <DialogOverlay className="fixed inset-0 z-50 bg-[rgb(20_20_19/0.32)] backdrop-blur-[2px]" />
+        <DialogOverlay className="fixed inset-0 z-50 bg-[rgb(20_20_19/0.32)] backdrop-blur-[0.125rem]" />
         <DialogContent
           from="bottom"
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-48px)] w-[calc(100vw-32px)] max-w-[560px] -translate-x-1/2 -translate-y-1/2 flex-col",
+            "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-3rem)] w-[calc(100vw-2rem)] max-w-[35rem] -translate-x-1/2 -translate-y-1/2 flex-col",
             "rounded-xl border border-line-subtle bg-surface p-6 shadow-raised focus:outline-none md:p-8",
             className,
           )}

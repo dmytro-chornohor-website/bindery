@@ -32,7 +32,7 @@ export function SignaturePad({ onSave, onCancel }: { onSave: (dataUrl: string) =
       <canvas
         ref={ref}
         aria-label="Signature drawing area"
-        className="h-[180px] w-full touch-none rounded-lg border border-dashed border-line-strong bg-subtle"
+        className="h-[11.25rem] w-full touch-none rounded-lg border border-dashed border-line-strong bg-subtle"
         onPointerDown={(e) => {
           drawing.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);

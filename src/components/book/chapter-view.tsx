@@ -31,7 +31,7 @@ export function shows(block: Block, style: BookStyle) {
 export function ChapterView({ number, title, summary, icon, blocks, style, visible, live, className }: ChapterViewProps) {
   const shown = blocks.slice(0, visible ?? blocks.length).filter((b) => shows(b, style));
   return (
-    <article className={cn("mx-auto w-full max-w-[620px]", className)}>
+    <article className={cn("mx-auto w-full max-w-[38.75rem]", className)}>
       <header className="mb-6">
         {style !== "plain" && icon && (
           <div className="mb-5 flex items-center gap-3" aria-hidden>
@@ -44,7 +44,7 @@ export function ChapterView({ number, title, summary, icon, blocks, style, visib
         )}
         <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {number}</p>
         <h2 className="mt-2 font-serif text-book-chapter font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-        {summary && <p className="mt-2 font-serif text-[17px] italic leading-6 text-ink-2">{summary}.</p>}
+        {summary && <p className="mt-2 font-serif text-[1.0625rem] italic leading-6 text-ink-2">{summary}.</p>}
       </header>
       <div className="flex flex-col gap-5">
         {shown.map((block, i) => (
@@ -73,7 +73,7 @@ export function BlockView({ block }: { block: Block }) {
         <ul className="flex flex-col gap-2 pl-1 font-serif text-book-body text-ink">
           {block.items.map((item, i) => (
             <li key={i} className="flex gap-3">
-              <span aria-hidden className="mt-[11px] size-1.5 shrink-0 rounded-full bg-accent" />
+              <span aria-hidden className="mt-[0.6875rem] size-1.5 shrink-0 rounded-full bg-accent" />
               <span>{item}</span>
             </li>
           ))}
@@ -91,7 +91,7 @@ export function BlockView({ block }: { block: Block }) {
       );
     case "quote":
       return (
-        <blockquote className="border-y border-line py-4 text-center font-serif text-[22px] italic leading-8 text-ink">
+        <blockquote className="border-y border-line py-4 text-center font-serif text-[1.375rem] italic leading-8 text-ink">
           {block.text}
         </blockquote>
       );
@@ -100,7 +100,7 @@ export function BlockView({ block }: { block: Block }) {
         <aside className="rounded-lg border border-line-peach bg-tint-peach px-6 py-4">
           <div className="border-l-2 border-accent pl-4">
             <p className="text-overline font-semibold uppercase text-ink-accent">From the author</p>
-            <p className="mt-2 font-serif text-[17px] italic leading-7 text-ink">{block.text}</p>
+            <p className="mt-2 font-serif text-[1.0625rem] italic leading-7 text-ink">{block.text}</p>
           </div>
         </aside>
       );

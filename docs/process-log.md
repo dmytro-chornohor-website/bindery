@@ -395,3 +395,20 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - A reference is a direction, not a source of facts: keep its motion and composition, replace every number and name with real ones.
+
+### Large screens
+
+**My decisions**
+- I said it again: there is no responsiveness for big screens; everything lives in a narrow container. 
+
+**What Claude did**
+- Admitted the first "responsive pass" had misread me: it fixed phones and tablets, not large screens.
+- Fixed it at the root instead of per width: every size in the app (type, spacing, radii, icons, containers) moved from fixed pixels to rem, and the root size grows smoothly from the 1440×900 reference up to 1.375×. It follows the smaller of width and height, so an ultrawide gets room for layout rather than giant type.
+- Gave the wide layouts more room (book, cover, finish and outline screens; the home page sheet and its content column). Reading and interview columns stay focused on purpose — they just grow with everything else.
+- Test: at 3440×1300 the interface is 1.375× and nothing scrolls sideways (home and book screens).
+
+**Corrections**
+- The dev server kept serving stale global CSS after edits → restarted; checked the computed size in the browser instead of trusting the edit.
+
+**Learned**
+- Check on the screen the person actually uses. A note about responsiveness meant large desktop monitors, not phones.

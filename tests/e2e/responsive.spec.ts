@@ -21,6 +21,22 @@ for (const width of WIDTHS) {
   });
 }
 
+const rootSize = (page: Page) => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+
+test("large screens: the interface grows with the screen", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  expect(await rootSize(page)).toBe(16);
+
+  // A 3440×1440 ultrawide monitor: grows by height (1.375× cap), not by its extra width.
+  await page.setViewportSize({ width: 3440, height: 1300 });
+  expect(await rootSize(page)).toBe(22);
+  await noSidewaysScroll(page, "welcome");
+  await toBook(page);
+  await noSidewaysScroll(page, "book");
+  await page.screenshot({ path: info.outputPath("book-3440.jpg"), quality: 50, type: "jpeg" });
+});
+
 test("phone: the chapter editor opens as a bottom sheet", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await toBook(page);

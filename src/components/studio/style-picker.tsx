@@ -12,18 +12,18 @@ export const STYLES: { id: BookStyle; label: string; hint: string }[] = [
 ];
 
 function MiniPage({ style }: { style: BookStyle }) {
-  const line = "h-[3px] rounded-full bg-line-strong";
+  const line = "h-[0.1875rem] rounded-full bg-line-strong";
   return (
     <span
       aria-hidden
-      className="flex h-[64px] w-[48px] shrink-0 flex-col gap-[4px] overflow-hidden rounded-[6px] border border-line bg-surface p-1.5 shadow-soft"
+      className="flex h-[4rem] w-[3rem] shrink-0 flex-col gap-[0.25rem] overflow-hidden rounded-[0.375rem] border border-line bg-surface p-1.5 shadow-soft"
     >
-      {style === "rich" && <span className="h-4 rounded-[3px] bg-tint-peach" />}
+      {style === "rich" && <span className="h-4 rounded-[0.1875rem] bg-tint-peach" />}
       {style === "classic" && <span className="mx-auto mb-0.5 size-3 rounded-full bg-tint-sky" />}
       <span className={cn(line, "w-4/5")} />
       <span className={line} />
       <span className={cn(line, "w-11/12")} />
-      {style === "rich" && <span className="h-3 rounded-[3px] bg-tint-mint" />}
+      {style === "rich" && <span className="h-3 rounded-[0.1875rem] bg-tint-mint" />}
       <span className={line} />
       {style !== "rich" && <span className={cn(line, "w-3/4")} />}
       {style === "plain" && <span className={line} />}
@@ -34,7 +34,7 @@ function MiniPage({ style }: { style: BookStyle }) {
 /** Book style with page previews (Outline step). */
 export function StylePicker({ value, onChange }: { value: BookStyle; onChange: (s: BookStyle) => void }) {
   return (
-    <div role="radiogroup" aria-label="Book style" className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3">
+    <div role="radiogroup" aria-label="Book style" className="grid grid-cols-[repeat(auto-fit,minmax(13.125rem,1fr))] gap-3">
       {STYLES.map((s) => {
         const on = value === s.id;
         return (
