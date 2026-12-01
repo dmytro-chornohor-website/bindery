@@ -506,3 +506,15 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - "Passes on my machine" isn't the bar. The first CI run is where timing assumptions show up.
+
+### Card-stack steps
+
+**My decisions**
+- Animate the first steps like a card stack I found (a 21st.dev component): the next cards peek from behind, the front one drops away, the rest move forward.
+
+**What Claude did**
+- Built it for the first four steps: the next one or two steps peek from behind with their names, so you see how many are left; Continue drops the card and pulls the next one forward with a no-bounce spring; Back slides it back into the stack; reduced motion becomes a plain fade.
+- Tuned it from screenshots taken mid-animation: smaller peeks so Continue still fits on a 900 px screen, and a short, quick return so going Back never shows the empty stack.
+
+**Corrections**
+- During the animation the leaving card was still clickable — a second Continue could be pressed. The leaving card is now inert and hidden from screen readers; a test checks there is only one Continue mid-animation.

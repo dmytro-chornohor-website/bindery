@@ -64,3 +64,15 @@ test("a blocked microphone explains how to allow it and offers the demo", async 
   await page.getByRole("button", { name: "Show a demo instead" }).click();
   await expect(page.getByText(/Demo dictation/)).toBeVisible();
 });
+
+test("the first steps are a card stack: next steps peek from behind, the leaving card can't be pressed", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/create");
+  await page.getByRole("button", { name: "Quick family dinners" }).click();
+  await expect(page.getByText("Details", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Your touch", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  // Mid-animation the old card is still on screen, but only the new card's button is reachable.
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Who is this book for?" })).toBeVisible();
+});

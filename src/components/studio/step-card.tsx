@@ -61,7 +61,7 @@ export function StepCard({
       className={cn(
         "mx-auto flex w-full max-w-[50rem] flex-col rounded-xl border border-line-subtle bg-surface p-5 shadow-card sm:p-6 md:p-10 md:pt-6",
         // A full-height card only where the screen is tall enough to hold it; phones scroll naturally.
-        "md:min-h-[calc(100dvh-7rem)]",
+        "md:min-h-[calc(100dvh-7rem-var(--stack-gap,0rem))]",
         className,
       )}
     >
