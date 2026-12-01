@@ -76,3 +76,31 @@ test("the first steps are a card stack: next steps peek from behind, the leaving
   await expect(page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Who is this book for?" })).toBeVisible();
 });
+
+const canvasCount = (page: import("@playwright/test").Page) => page.evaluate(() => document.querySelectorAll("canvas").length);
+
+async function finishBook(page: import("@playwright/test").Page) {
+  await toBook(page);
+  await page.getByRole("button", { name: "Demo" }).click();
+  await page.getByRole("button", { name: /Skip wait/ }).click();
+  await page.getByRole("button", { name: "Demo" }).click();
+  await page.getByRole("button", { name: "Finish book" }).click();
+  await expect(page.getByText("Your book is ready")).toBeVisible();
+}
+
+test("finishing a book fires confetti once, not again on reload", async ({ page }) => {
+  // canvas-confetti reads the motion setting once, when it loads, so this test sets it before anything runs.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await finishBook(page);
+  await expect.poll(() => canvasCount(page)).toBe(2); // background + confetti layer
+  await page.reload();
+  await expect(page.getByText("Your book is ready")).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await canvasCount(page)).toBe(1);
+});
+
+test("no confetti with reduced motion", async ({ page }) => {
+  await finishBook(page); // the suite runs with reduced motion
+  await page.waitForTimeout(600);
+  expect(await canvasCount(page)).toBe(1);
+});

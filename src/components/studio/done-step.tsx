@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Cover } from "@/components/book/cover";
 import { coverPick } from "@/lib/covers";
 import { Banner } from "@/components/ui/banner";
@@ -30,6 +30,16 @@ function slug(s: string) {
 
 export function DoneStep() {
   const draft = useDraft()!;
+
+  // Confetti once, right after Finish — not when someone comes back to a book finished earlier.
+  useEffect(() => {
+    const at = draft.finishedAt;
+    // Remembered per tab, so a re-render, a reload or React's dev double-mount doesn't fire it twice.
+    const key = `bindery-celebrated-${at}`;
+    if (!at || Date.now() - at > 15_000 || sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    void import("@/lib/celebrate").then((m) => m.celebrate());
+  }, [draft.finishedAt]);
   const edit = useEdit();
   const book = getBook(draft.baseId);
   const shared = useMemo(() => toShared(draft), [draft]);

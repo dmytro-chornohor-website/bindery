@@ -518,3 +518,15 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Corrections**
 - During the animation the leaving card was still clickable — a second Continue could be pressed. The leaving card is now inert and hidden from screen readers; a test checks there is only one Continue mid-animation.
+
+### Confetti on a finished book
+
+**My decisions**
+- When the book is done, confetti should fly in beautifully from every side (example: a canvas-confetti component).
+
+**What Claude did**
+- canvas-confetti 1.9.4 (checked on npm, ISC licence), loaded only when needed: bursts from the left and right edges, the bottom and its corners, and a light rain from the top, in Bindery's accent colours.
+- Fires once, right after Finish — not on a reload or when you come back to a book finished earlier — and never with reduced motion. Tests cover all three.
+
+**Learned**
+- canvas-confetti reads the reduced-motion setting once when it loads; the test sets the preference before the page runs.
