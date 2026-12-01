@@ -11,7 +11,6 @@ interface StepCardProps {
   art: string;
   /** Focal point of the illustration (CSS object-position), so faces never get cropped. */
   artPosition?: string;
-  artLabel: string;
   title: ReactNode;
   lead?: ReactNode;
   aside?: ReactNode;
@@ -32,7 +31,6 @@ interface StepCardProps {
 export function StepCard({
   art,
   artPosition = "50% 35%",
-  artLabel,
   title,
   lead,
   aside,
@@ -65,7 +63,8 @@ export function StepCard({
         className,
       )}
     >
-      <div className="relative aspect-[16/5] max-h-[14rem] overflow-hidden rounded-lg bg-muted">
+      {/* A short, calm strip: progress is already shown by the stepper above and the dots by Continue. */}
+      <div className="relative aspect-[16/4] max-h-[10rem] overflow-hidden rounded-lg bg-muted">
         <Image
           src={art}
           alt=""
@@ -75,9 +74,6 @@ export function StepCard({
           className="object-cover"
           style={{ objectPosition: artPosition }}
         />
-        <span className="absolute left-3.5 top-3.5 rounded-full bg-surface px-3 py-1 text-label-s font-medium text-ink shadow-soft">
-          {artLabel}
-        </span>
       </div>
       <div className="mt-6 flex flex-wrap items-start justify-between gap-4 sm:mt-8">
         <div>
@@ -91,10 +87,11 @@ export function StepCard({
         {onBack && <BackButton onClick={onBack} />}
         <StepProgress />
         {footerNote}
-        <div className="ml-auto flex items-center gap-3 max-sm:flex-1 max-sm:justify-end">
+        <div className="ml-auto flex min-w-0 items-center gap-3 max-sm:flex-1 max-sm:justify-end max-sm:gap-2">
           {onSkip && (
-            <Button variant="ghost" onClick={onSkip}>
-              Skip for now
+            <Button variant="ghost" onClick={onSkip} aria-label="Skip for now" className="max-sm:px-3">
+              <span className="sm:hidden">Skip</span>
+              <span className="max-sm:hidden">Skip for now</span>
             </Button>
           )}
           <Button

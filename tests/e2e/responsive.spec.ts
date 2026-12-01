@@ -46,3 +46,14 @@ test("phone: the chapter editor opens as a bottom sheet", async ({ page }) => {
   await expect(handle).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("button", { name: "Shorter" })).toBeInViewport();
 });
+
+test("phone: every interview step fits the width (Your touch used to scroll sideways)", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/create");
+  await page.getByRole("button", { name: "Quick family dinners" }).click();
+  await noSidewaysScroll(page, "idea");
+  for (const step of ["details", "touch", "title", "outline"]) {
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await noSidewaysScroll(page, step);
+  }
+});

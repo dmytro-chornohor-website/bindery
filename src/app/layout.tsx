@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { ShaderBackground } from "@/components/ui/shader-background";
-import { SmoothScroll } from "@/components/ui/smooth-scroll";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -27,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${ui.variable} ${book.variable}`}>
       <body className="min-h-dvh">
         <ShaderBackground className="pointer-events-none fixed inset-0 -z-10 size-full" />
-        <SmoothScroll>{children}</SmoothScroll>
+        {children}
       </body>
     </html>
   );

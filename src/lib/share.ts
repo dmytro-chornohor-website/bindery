@@ -1,5 +1,6 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
 import type { CoverSettings } from "./sim";
+import { MOODS } from "@/content/catalog";
 import type { Block, BookStyle, MoodId } from "./types";
 
 /**
@@ -31,14 +32,42 @@ export function decodeBook(hash: string): SharedBook | null {
     const raw = decompressFromEncodedURIComponent(hash.replace(/^#/, ""));
     if (!raw) return null;
     const data = JSON.parse(raw) as SharedBook;
-    if (data?.v !== 1 || typeof data.title !== "string" || !Array.isArray(data.chapters)) return null;
+    if (!isBook(data)) return null;
     if (!["art", "orbit", "bands", "type"].includes(data.layout)) data.layout = data.coverArt ? "art" : "bands";
+    data.chapters = data.chapters.map((c) => ({ ...c, blocks: c.blocks.filter(isBlock) }));
     return data;
   } catch {
     return null;
   }
 }
 
+const BLOCK_TYPES = new Set(["p", "h", "list", "tip", "quote", "author", "image"]);
+const isBlock = (b: unknown): b is Block =>
+  !!b && typeof b === "object" && BLOCK_TYPES.has((b as Block).type) && ("text" in b || "items" in b || "src" in b);
+
+/** A link that decodes but is missing pieces (an edited or truncated link) gets the friendly "not available" page, not a crash. */
+function isBook(d: SharedBook | null): d is SharedBook {
+  return (
+    !!d &&
+    d.v === 1 &&
+    typeof d.title === "string" &&
+    typeof d.author === "string" &&
+    typeof d.kicker === "string" &&
+    d.mood in MOODS &&
+    ["rich", "classic", "plain"].includes(d.style) &&
+    !!d.cover &&
+    typeof d.cover.brightness === "number" &&
+    typeof d.cover.titleScale === "number" &&
+    Array.isArray(d.chapters) &&
+    d.chapters.every((c) => c && typeof c.title === "string" && Array.isArray(c.blocks))
+  );
+}
+
+/**
+ * The photo and signature stay out of the link: as images they would make it tens or hundreds of thousands of
+ * characters long, too long for email. They are in the PDF.
+ */
 export function shareUrl(book: SharedBook, origin: string) {
-  return `${origin}/b#${encodeBook(book)}`;
+  const light: SharedBook = { ...book, photo: undefined, signature: undefined }; // undefined is dropped by JSON
+  return `${origin}/b#${encodeBook(light)}`;
 }

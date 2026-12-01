@@ -79,7 +79,7 @@ describe("filling the user's words", () => {
       const a = { ...base, kind: t.kind, hero: "Ana, a retired sailor" };
       const outline = buildOutline(t, { ...a, length: "long" });
       outline.forEach((ch, i) => {
-        const text = JSON.stringify(chapterBlocks(t, ch, i, a)) + ch.title + ch.summary;
+        const text = JSON.stringify(chapterBlocks(t, ch, i, a, outline)) + ch.title + ch.summary;
         expect(text).not.toMatch(/\{[a-zA-Z]+\}/);
       });
       for (const o of titleOptions(t, a)) expect(o.title + o.subtitle).not.toMatch(/[{}]/);
@@ -90,7 +90,7 @@ describe("filling the user's words", () => {
     const book = EXAMPLE_BOOKS[0];
     const a = { ...base, idea: book.idea, touch: "My grandma's soup.", include: [] };
     const outline = buildOutline(book, a);
-    const all = outline.flatMap((ch, i) => chapterBlocks(book, ch, i, a));
+    const all = outline.flatMap((ch, i) => chapterBlocks(book, ch, i, a, outline));
     expect(all.filter((b) => b.type === "author")).toEqual([{ type: "author", text: "My grandma's soup." }]);
   });
 
@@ -187,5 +187,37 @@ describe("length and limits", () => {
     expect(out.map((c) => c.title.length <= CHAPTER_TITLE_MAX)).toEqual([true, true, true]);
     expect(out[0].title).toBe("First");
     expect(out[1].title).toBe("Second");
+  });
+});
+
+describe("the author's story and Leave out", () => {
+  const book = EXAMPLE_BOOKS[0];
+  const story = "My grandma's soup.";
+
+  it("lands in the book even when 'must include' names a chapter a short book doesn't have", () => {
+    const a = { ...base, idea: book.idea, touch: story, include: ["Kids in the kitchen"], length: "short" as const };
+    const outline = buildOutline(book, a);
+    const all = outline.flatMap((ch, i) => chapterBlocks(book, ch, i, a, outline));
+    expect(all.filter((b) => b.type === "author")).toHaveLength(1);
+  });
+
+  it("follows the outline as the author reordered it", () => {
+    const a = { ...base, idea: book.idea, touch: story, include: ["pantry"] };
+    const outline = [...buildOutline(book, a)].reverse();
+    const target = outline.findIndex((c) => /pantry/i.test(c.title));
+    const blocks = chapterBlocks(book, outline[target], target, a, outline);
+    expect(blocks.some((b) => b.type === "author")).toBe(true);
+  });
+
+  it("removes anything that mentions a Leave out topic, but never the author's words", () => {
+    const a = { ...base, idea: book.idea, touch: "We never ate pasta at grandma's.", exclude: ["pasta"] };
+    const outline = buildOutline(book, a);
+    const all = outline.flatMap((ch, i) => chapterBlocks(book, ch, i, a, outline));
+    const text = all
+      .filter((b) => b.type !== "author")
+      .map((b) => ("text" in b ? b.text : "items" in b ? b.items.join(" ") : ""))
+      .join(" ");
+    expect(text.toLowerCase()).not.toContain("pasta");
+    expect(all.some((b) => b.type === "author" && b.text.includes("pasta"))).toBe(true);
   });
 });

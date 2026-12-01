@@ -239,11 +239,14 @@
   */
   html {
     font-size: clamp(100%, min(1.1111vw, 1.7778vh), 137.5%);
-    /* No page scrollbar (owner decision); inner scrollers such as the chat keep theirs. */
+  }
+
+  /* No page scrollbar on the landing page (owner decision); the studio and reader keep theirs. */
+  html:has([data-home]) {
     scrollbar-width: none;
   }
 
-  html::-webkit-scrollbar {
+  html:has([data-home])::-webkit-scrollbar {
     display: none;
   }
 
@@ -258,6 +261,8 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* A very long word or link wraps instead of spilling out of its card. */
+    overflow-wrap: break-word;
   }
 
   h1,

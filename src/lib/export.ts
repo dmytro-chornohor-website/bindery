@@ -6,7 +6,10 @@ import type { SharedBook } from "./share";
 /** Pages as they come out in the A5 PDF: cover, title page, contents, ~170 words a page, each chapter on a new page. */
 export function bookStats(book: SharedBook) {
   const words = book.chapters.reduce((n, c) => n + wordsIn(c.blocks), 0);
-  const pages = 3 + book.chapters.reduce((n, c) => n + chapterPages(c.blocks), 0) + (book.author || book.photo ? 1 : 0);
+  const pages =
+    3 +
+    book.chapters.reduce((n, c) => n + chapterPages(c.blocks, book.style, !!c.image), 0) +
+    (book.author || book.photo ? 1 : 0);
   return { words, pages };
 }
 

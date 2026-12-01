@@ -19,7 +19,7 @@ export function finishAll(d: Draft) {
   d.outline.forEach((ch, i) => {
     const s = d.chapters[ch.id];
     if (!s || s.status === "ready" || s.status === "failed") return;
-    s.blocks = s.blocks.length ? s.blocks : chapterBlocks(book, ch, i, d.answers);
+    s.blocks = s.blocks.length ? s.blocks : chapterBlocks(book, ch, i, d.answers, d.outline);
     s.status = "ready";
     s.progress = 1;
     if (!s.chat.length) s.chat.push(readyMessage(i));
@@ -61,7 +61,7 @@ export function Writer() {
           const s = d.chapters[ch.id];
           s.status = "writing";
           s.progress = 0;
-          s.blocks = chapterBlocks(book, ch, nextIdx, d.answers);
+          s.blocks = chapterBlocks(book, ch, nextIdx, d.answers, d.outline);
           if (d.follow) d.activeChapter = ch.id;
         });
         return;

@@ -85,7 +85,6 @@ export function IdeaStep() {
     <StepCard
       art="/images/step-idea.jpg"
       artPosition="50% 25%"
-      artLabel="Step 1 of 5 · Your idea"
       title={kind === "story" && showKind ? "What's your story about?" : "What's your book about?"}
       lead="A sentence is plenty. You can change it later."
       onNext={next}

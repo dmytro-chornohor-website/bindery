@@ -98,7 +98,7 @@ export function DoneStep() {
       label: "Email",
       href: `mailto:?subject=${encodeURIComponent(`My book: ${shared.title}`)}&body=${encodeURIComponent(`I wrote a book! Read it here:\n${url}`)}`,
     },
-    { icon: "message", label: "Message", href: `sms:?&body=${encodeURIComponent(`I wrote a book: ${shared.title} ${url}`)}` },
+    // No SMS button: the whole book lives in the link, and SMS apps cut long links.
   ];
 
   return (
@@ -232,7 +232,7 @@ export function DoneStep() {
           >
             {copyFailed
               ? "Your browser blocked copying. The link is selected — press ⌘C / Ctrl+C."
-              : "The whole book lives inside the link, so it works without an account. Edit the book and you'll get a new link."}
+              : `The whole book lives inside the link, so it works without an account. Edit the book and you'll get a new link.${shared.photo || shared.signature ? " Your photo and signature are in the PDF." : ""}`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {sendOptions.map((o) => (

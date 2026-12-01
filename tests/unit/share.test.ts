@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exampleShared } from "@/lib/export";
-import { decodeBook, encodeBook } from "@/lib/share";
+import { decodeBook, encodeBook, shareUrl, type SharedBook } from "@/lib/share";
 
 describe("share link", () => {
   it("round-trips a whole book", () => {
@@ -17,5 +17,30 @@ describe("share link", () => {
     expect(decodeBook("not-a-book")).toBeNull();
     expect(decodeBook(code.slice(0, code.length / 2))).toBeNull();
     expect(decodeBook("")).toBeNull();
+  });
+
+  it("keeps the photo and signature out of the link", () => {
+    const book = {
+      ...exampleShared("dinner"),
+      photo: "data:image/jpeg;base64," + "A".repeat(40000),
+      signature: "data:image/png;base64,QQ==",
+    };
+    const url = shareUrl(book, "https://x.test");
+    expect(url.length).toBeLessThan(12000);
+    const back = decodeBook(url.split("#")[1])!;
+    expect(back.photo).toBeUndefined();
+    expect(back.signature).toBeUndefined();
+    expect(back.title).toBe(book.title);
+  });
+
+  it("returns null for a link that decodes but is missing pieces", () => {
+    const good = exampleShared("kite");
+    const broken: Partial<Record<keyof SharedBook, unknown>>[] = [
+      { ...good, cover: undefined },
+      { ...good, mood: "neon" },
+      { ...good, chapters: [{ title: "One" }] },
+      { ...good, style: "fancy" },
+    ];
+    for (const b of broken) expect(decodeBook(encodeBook(b as SharedBook))).toBeNull();
   });
 });

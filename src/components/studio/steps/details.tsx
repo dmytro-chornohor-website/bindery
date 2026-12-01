@@ -57,7 +57,7 @@ export function DetailsStep() {
   const lengthOptions = (Object.keys(LENGTHS) as LengthId[]).map((id) => ({
     id,
     label: LENGTHS[id].label,
-    hint: `~${plannedPages(book, a, id)} pages`,
+    hint: `~${plannedPages(book, a, id, draft.style)} pages`,
     icon: LENGTHS[id].icon,
   }));
   const set = <K extends keyof typeof a>(key: K, value: (typeof a)[K]) =>
@@ -71,7 +71,6 @@ export function DetailsStep() {
     <StepCard
       art="/images/step-readers.jpg"
       artPosition="50% 40%"
-      artLabel={a.kind === "guide" ? "Step 2 of 5 · Your reader" : "Step 2 of 5 · Your story"}
       title={a.kind === "guide" ? "Who is this book for?" : "Tell me about your story"}
       onBack={back}
       onNext={next}

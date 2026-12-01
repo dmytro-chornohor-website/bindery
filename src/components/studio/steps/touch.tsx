@@ -60,7 +60,6 @@ export function TouchStep() {
     <StepCard
       art="/images/step-your-touch.jpg"
       artPosition="50% 30%"
-      artLabel="Step 3 of 5 · Your touch · optional"
       title="Make it yours"
       lead={
         a.kind === "guide"

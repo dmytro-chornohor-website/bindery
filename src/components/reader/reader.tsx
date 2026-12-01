@@ -78,7 +78,12 @@ export function Reader() {
       const href = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = href;
-      a.download = `${book.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`;
+      a.download = `${
+        book.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || "my-book"
+      }.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(href), 4000);
       setPdf("idle");

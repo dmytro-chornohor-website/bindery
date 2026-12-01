@@ -212,6 +212,12 @@ export function useHydrateStore() {
   const hydrated = useStore((s) => s.hydrated);
   useEffect(() => {
     if (!useStore.getState().hydrated) void useStore.persist.rehydrate();
+    // Another tab saved the draft: load it here too, so this tab never writes an older copy back over it.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === useStore.persist.getOptions().name) void useStore.persist.rehydrate();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
   return hydrated;
 }

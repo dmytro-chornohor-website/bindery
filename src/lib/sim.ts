@@ -5,7 +5,7 @@
  */
 import { EXAMPLE_BOOKS, TEMPLATES } from "@/content/books";
 import type { IconName } from "@/components/ui/icon-paths";
-import type { Block, BookKind, LengthId, MoodId, ReaderAge, SourceBook, TitleOption } from "./types";
+import type { Block, BookKind, BookStyle, LengthId, MoodId, ReaderAge, SourceBook, TitleOption } from "./types";
 
 export interface Answers {
   idea: string;
@@ -241,16 +241,29 @@ export function wordsIn(blocks: Block[]) {
   );
 }
 
+/**
+ * Share of a page the chapter illustration takes in the A5 PDF, measured against real renders:
+ * the Rich picture pushes most of a page of text along, the Classic vignette a little.
+ */
+export const ART_PAGES: Record<BookStyle, number> = { rich: 0.85, classic: 0.17, plain: 0 };
+
 /** Pages a chapter fills in the A5 PDF (~170 words a page, each chapter starts on a new page). */
-export function chapterPages(blocks: Block[]) {
-  return Math.max(1, Math.ceil(wordsIn(blocks) / 170));
+export function chapterPages(blocks: Block[], style: BookStyle = "plain", hasImage = false) {
+  return Math.max(1, Math.ceil(wordsIn(blocks) / 170 + (hasImage ? ART_PAGES[style] : 0)));
 }
 
 /** What a book of this length would really come to: front matter + every chapter as written + about the author. */
-export function plannedPages(book: SourceBook, a: Answers, length: LengthId) {
+export function plannedPages(book: SourceBook, a: Answers, length: LengthId, style: BookStyle = "rich") {
   const answers = { ...a, length };
   const outline = buildOutline(book, answers);
-  return 3 + outline.reduce((n, ch, i) => n + chapterPages(chapterBlocks(book, ch, i, answers)), 0) + (a.author.trim() ? 1 : 0);
+  return (
+    3 +
+    outline.reduce(
+      (n, ch, i) => n + chapterPages(chapterBlocks(book, ch, i, answers, outline), style, !!chapterImage(book, ch)),
+      0,
+    ) +
+    (a.author.trim() ? 1 : 0)
+  );
 }
 
 /** The illustration drawn for an outline chapter, if its source chapter has one. */
@@ -258,7 +271,29 @@ export function chapterImage(book: SourceBook, ch: Pick<OutlineChapter, "sourceI
   return book.chapters.find((c) => c.id === ch.sourceId)?.image;
 }
 
-export function chapterBlocks(book: SourceBook, ch: OutlineChapter, index: number, a: Answers): Block[] {
+/** Drops anything that mentions a "Leave out" topic; the author's own words are never touched. */
+function leaveOut(blocks: Block[], exclude: string[]): Block[] {
+  const terms = exclude.map((t) => t.trim().toLowerCase()).filter((t) => t.length > 2);
+  if (!terms.length) return blocks;
+  const hits = (text: string) => terms.some((t) => text.toLowerCase().includes(t));
+  return blocks.flatMap((b): Block[] => {
+    if (b.type === "author" || b.type === "image") return [b];
+    if (b.type === "list") {
+      const items = b.items.filter((i) => !hits(i));
+      return items.length ? [{ ...b, items }] : [];
+    }
+    if (b.type === "tip") return hits(b.title + " " + b.text) ? [] : [b];
+    return hits(b.text) ? [] : [b];
+  });
+}
+
+export function chapterBlocks(
+  book: SourceBook,
+  ch: OutlineChapter,
+  index: number,
+  a: Answers,
+  outline: OutlineChapter[],
+): Block[] {
   const source = book.chapters.find((c) => c.id === ch.sourceId) ?? book.chapters[index % book.chapters.length];
   const blocks = source.blocks.map((b) => fillBlock(b, a));
   // Longer books go deeper: every chapter gets its worked example.
@@ -270,18 +305,19 @@ export function chapterBlocks(book: SourceBook, ch: OutlineChapter, index: numbe
   // into the chapter that mentions one of the "must include" items, or the second chapter.
   const touch = a.touch.trim();
   if (touch) {
-    const target = touchChapterIndex(book, a);
+    const target = touchChapterIndex(outline, a);
     if (index === target) {
       const at = Math.min(1, blocks.length);
       blocks.splice(at, 0, { type: "author", text: touch });
     }
   }
-  return blocks;
+  return leaveOut(blocks, a.exclude);
 }
 
-export function touchChapterIndex(book: SourceBook, a: Answers) {
+/** Which chapter of the book as outlined gets the author's story: the first that mentions a "must include" item, else the second. */
+export function touchChapterIndex(outline: OutlineChapter[], a: Answers) {
   const words = a.include.flatMap((i) => i.toLowerCase().split(/\W+/)).filter((w) => w.length > 3);
-  const chapters = book.chapters.filter((c) => a.length !== "short" || !c.optional);
+  const chapters = outline;
   const hit = chapters.findIndex((c) => {
     const text = (c.title + " " + c.summary).toLowerCase();
     return words.some((w) => text.includes(w));

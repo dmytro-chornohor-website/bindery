@@ -18,6 +18,7 @@ import {
   alternativeOutline,
   CHAPTER_TITLE_MAX,
   chapterBlocks,
+  chapterImage,
   chapterPages,
   getBook,
   LENGTHS,
@@ -59,6 +60,7 @@ function ChapterRow({
   onRename,
   onDelete,
   canDelete,
+  onMove,
 }: {
   ch: OutlineChapter;
   index: number;
@@ -66,6 +68,8 @@ function ChapterRow({
   onRename: (title: string) => void;
   onDelete: () => void;
   canDelete: boolean;
+  /** Keyboard reordering: arrow keys on the handle move the chapter up or down. */
+  onMove: (delta: -1 | 1) => void;
 }) {
   const controls = useDragControls();
   const [editing, setEditing] = useState(false);
@@ -90,8 +94,14 @@ function ChapterRow({
     >
       <button
         type="button"
-        aria-label={`Drag to reorder chapter ${index + 1}`}
+        aria-label={`Move chapter ${index + 1}: drag, or use the up and down arrow keys`}
         onPointerDown={(e) => controls.start(e)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            onMove(e.key === "ArrowUp" ? -1 : 1);
+          }
+        }}
         className="grid h-9 w-6 cursor-grab touch-none place-items-center text-icon-2 active:cursor-grabbing"
       >
         <svg viewBox="0 0 10 16" aria-hidden className="h-4 w-2.5">
@@ -155,7 +165,9 @@ export function OutlineStep() {
   const a = draft.answers;
   const book = getBook(draft.baseId);
   const tooFew = draft.outline.length < 3;
-  const pages = draft.outline.map((ch, i) => chapterPages(chapterBlocks(book, ch, i, a)));
+  const pages = draft.outline.map((ch, i) =>
+    chapterPages(chapterBlocks(book, ch, i, a, draft.outline), draft.style, !!chapterImage(book, ch)),
+  );
   const totalPages = 3 + pages.reduce((n, p) => n + p, 0) + (a.author.trim() ? 1 : 0);
   // A portrait illustration of this book fits the tall column; templates keep the generic one.
   const asideArt = COVER_ARTS[book.id]?.[1] ?? "/images/step-outline.jpg";
@@ -237,6 +249,17 @@ export function OutlineStep() {
                 canDelete={draft.outline.length > 3}
                 onRename={(title) => setOutline(draft.outline.map((c) => (c.id === ch.id ? { ...c, title } : c)))}
                 onDelete={() => setOutline(draft.outline.filter((c) => c.id !== ch.id))}
+                onMove={(delta) => {
+                  const to = i + delta;
+                  if (to < 0 || to >= draft.outline.length) return;
+                  const next = [...draft.outline];
+                  [next[i], next[to]] = [next[to], next[i]];
+                  setOutline(next);
+                  // Keep focus on the moved chapter's handle so the next arrow press moves it again.
+                  requestAnimationFrame(() =>
+                    document.querySelector<HTMLButtonElement>(`[aria-label^="Move chapter ${to + 1}:"]`)?.focus(),
+                  );
+                }}
               />
             ))}
           </AnimatePresence>
@@ -355,6 +378,7 @@ export function OutlineStep() {
           className={cn("mt-2 text-caption", pasted && parseOutline(pasted, book).length < 3 ? "text-ink-danger" : "text-ink-3")}
         >
           {parseOutline(pasted, book).length} of 20 chapters · at least 3 needed · titles up to {CHAPTER_TITLE_MAX} characters
+          {pasted.split("\n").filter((l) => l.trim()).length > 20 && " · only the first 20 lines are used"}
         </p>
         {/* Numbers are added for you: whatever the pasted lines start with, the chapters come out 1, 2, 3… */}
         {parseOutline(pasted, book).length > 0 && (

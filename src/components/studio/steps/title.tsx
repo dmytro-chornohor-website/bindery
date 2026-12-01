@@ -45,7 +45,6 @@ export function TitleStep() {
     <StepCard
       art="/images/step-title.jpg"
       artPosition="50% 25%"
-      artLabel="Step 4 of 5 · Title"
       title="Pick a title"
       aside={
         <Button
