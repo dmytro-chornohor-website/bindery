@@ -88,7 +88,7 @@ There is no AI model behind the prototype, by design: the brief asks for a simul
 ## Under the hood
 
 ```mermaid
-flowchart LR
+flowchart TB
   design["Design system<br/>src/design"] --> book["Book domain<br/>src/lib/book"] --> draft["Draft actions<br/>src/lib/draft"] --> store["Store<br/>dispatch"] --> ui["Screens<br/>src/components"]
   design --> ui
 ```
