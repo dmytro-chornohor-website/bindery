@@ -16,7 +16,6 @@ export const color = {
   bgInverse: "#141413",
   bgInverseHover: "#262624",
   bgAccent: "#ff6b35",
-  bgAccentHover: "#e8551f",
   bgSelection: "#ffdccb",
   // tints: soft fills that carry a hue (always with a same-hue border and icon)
   tintPeach: "#fdede3",

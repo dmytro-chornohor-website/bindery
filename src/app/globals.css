@@ -63,7 +63,6 @@
   --bg-inverse: var(--neutral-900);
   --bg-inverse-hover: var(--neutral-800);
   --bg-accent: var(--orange-500);
-  --bg-accent-hover: var(--orange-600);
   /* dims the page behind a dialog or the phone editor sheet */
   --bg-overlay: color-mix(in srgb, var(--neutral-900) 32%, transparent);
   --bg-selection: var(--orange-100);
@@ -163,7 +162,6 @@
   --color-inverse: var(--bg-inverse);
   --color-inverse-hover: var(--bg-inverse-hover);
   --color-accent: var(--bg-accent);
-  --color-accent-hover: var(--bg-accent-hover);
   --color-overlay: var(--bg-overlay);
   --color-tint-peach: var(--tint-peach);
   --color-tint-peach-hover: var(--tint-peach-hover);

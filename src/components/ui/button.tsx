@@ -6,12 +6,12 @@ import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./icon";
 
 /**
- * Five button roles from the design system:
- * primary (black, the one main action), secondary (white + border), ghost (quiet, no box),
- * tool (sky pill for editing tools) and accent (orange, used sparingly).
+ * Four button roles from the design system:
+ * primary (black, the one main action), secondary (white + border), ghost (quiet, no box)
+ * and tool (sky pill for editing tools). There is no orange button: white on orange fails contrast.
  * Icon buttons live in icon-button.tsx.
  */
-type Variant = "primary" | "secondary" | "ghost" | "tool" | "accent";
+type Variant = "primary" | "secondary" | "ghost" | "tool";
 type Size = "md" | "lg" | "sm";
 
 const variants: Record<Variant, string> = {
@@ -20,7 +20,6 @@ const variants: Record<Variant, string> = {
   secondary: "bg-surface text-ink border border-line hover:border-line-strong hover:bg-subtle disabled:text-ink-disabled",
   ghost: "text-ink hover:bg-muted disabled:text-ink-disabled",
   tool: "bg-tint-sky text-ink-sky border border-line-sky hover:bg-muted-hover disabled:text-ink-disabled",
-  accent: "bg-accent text-ink-inverse shadow-soft hover:bg-accent-hover hover:shadow-raised hover:-translate-y-px",
 };
 
 const sizes: Record<Size, string> = {
@@ -47,7 +46,7 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const dark = variant === "primary" || variant === "accent";
+  const dark = variant === "primary";
   const iconSize = size === "sm" ? 16 : 20;
   return (
     <MotionButton
