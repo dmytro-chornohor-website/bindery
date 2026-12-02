@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Dialog } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
+import { RadioCard, RadioCards, SegmentedControl } from "@/components/ui/radio-cards";
 import { TagList } from "@/components/ui/tag-list";
 import { cn } from "@/lib/cn";
 import { Group, Section, Specimen } from "./section";
@@ -26,8 +27,22 @@ const BANNERS = [
   { tone: "danger", text: "Danger: something failed and needs the user." },
 ] as const;
 
+const LENGTH_CARDS = [
+  { value: "short", label: "Short", hint: "~20 pages" },
+  { value: "medium", label: "Medium", hint: "~60 pages" },
+  { value: "long", label: "Long", hint: "~200 pages" },
+] as const;
+
+const VIEWS = [
+  { value: "before", label: "Before" },
+  { value: "after", label: "After" },
+] as const;
+
 export function PrimitivesSection() {
   const [dialog, setDialog] = useState(false);
+  const [length, setLength] = useState<(typeof LENGTH_CARDS)[number]["value"]>("medium");
+  const [view, setView] = useState<(typeof VIEWS)[number]["value"]>("after");
+  const [density, setDensity] = useState<"cosy" | "compact">("cosy");
   const [chips, setChips] = useState<string[]>(["Busy parents"]);
   const [include, setInclude] = useState(["Weeknight recipes", "A shopping list"]);
   const [leaveOut, setLeaveOut] = useState(["Deep frying"]);
@@ -107,6 +122,55 @@ export function PrimitivesSection() {
             <Chip tone="white" selected>
               Bedtime story
             </Chip>
+          </Specimen>
+        </div>
+      </Group>
+
+      <Group
+        title="Radio cards"
+        hint="One choice from a few: Tab reaches the group once, arrow keys move the choice. The highlight slides to the new pick"
+      >
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <Specimen label="RadioCards + RadioCard · layoutId, default ring highlight">
+            <RadioCards label="Book length" value={length} onValueChange={setLength} className="grid w-full gap-3 sm:grid-cols-3">
+              {LENGTH_CARDS.map((o) => (
+                <RadioCard
+                  key={o.value}
+                  value={o.value}
+                  layoutId="sys-length-ring"
+                  className="rounded-lg border border-line bg-surface p-3 text-left transition-[border-color,box-shadow] duration-base ease-out hover:border-line-strong hover:shadow-card"
+                >
+                  {(on) => (
+                    <>
+                      <span className="block text-label font-medium text-ink">{o.label}</span>
+                      <span className={on ? "block text-body-s text-ink-success" : "block text-body-s text-ink-3"}>
+                        {on ? "Selected" : o.hint}
+                      </span>
+                    </>
+                  )}
+                </RadioCard>
+              ))}
+            </RadioCards>
+          </Specimen>
+          <Specimen label='SegmentedControl · tone="light" and "dark"'>
+            <SegmentedControl
+              label="Density"
+              options={[
+                { value: "cosy", label: "Cosy" },
+                { value: "compact", label: "Compact" },
+              ]}
+              value={density}
+              onValueChange={setDensity}
+              layoutId="sys-density"
+            />
+            <SegmentedControl
+              label="Compare versions"
+              options={VIEWS}
+              value={view}
+              onValueChange={setView}
+              layoutId="sys-compare"
+              tone="dark"
+            />
           </Specimen>
         </div>
       </Group>

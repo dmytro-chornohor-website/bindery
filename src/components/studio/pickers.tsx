@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import Image from "next/image";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { RadioCard, RadioCards } from "@/components/ui/radio-cards";
 import { MOODS, MOODS_BY_KIND } from "@/content/catalog";
 import { cn } from "@/lib/cn";
 import { SPRING } from "@/design/motion";
@@ -11,53 +12,47 @@ import type { BookKind, MoodId } from "@/lib/book";
 /** Mood as pictures, not colour swatches (v3 change #7). The selection ring slides between cards. */
 export function MoodPicker({ kind, value, onChange }: { kind: BookKind; value: MoodId; onChange: (m: MoodId) => void }) {
   return (
-    <div role="radiogroup" aria-label="Theme and mood" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <RadioCards label="Theme and mood" value={value} onValueChange={onChange} className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {MOODS_BY_KIND[kind].map((id) => {
         const m = MOODS[id];
-        const on = value === id;
         return (
-          <button
+          <RadioCard
             key={id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onChange(id)}
+            value={id}
+            layoutId="mood-ring"
             className={cn(
-              "group relative rounded-lg border border-line bg-surface p-1.5 pb-2.5 text-left",
+              "group rounded-lg border border-line bg-surface p-1.5 pb-2.5 text-left",
               "transition-[border-color,box-shadow,translate] duration-base ease-out hover:-translate-y-px hover:border-line-strong hover:shadow-card",
             )}
           >
-            {on && (
-              <motion.span
-                layoutId="mood-ring"
-                transition={SPRING}
-                className="absolute -inset-px rounded-lg border-2 border-line-selected"
-              />
+            {(on) => (
+              <>
+                <span className="relative block aspect-[158/68] overflow-hidden rounded-md bg-muted">
+                  <Image
+                    src={m.image}
+                    alt=""
+                    fill
+                    sizes="180px"
+                    className="object-cover transition-transform duration-slow ease-out group-hover:scale-[1.04]"
+                  />
+                  {on && (
+                    <motion.span
+                      initial={{ scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={SPRING}
+                      className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-inverse text-ink-inverse"
+                    >
+                      <Icon name="tick-circle" size={16} soft="dark" />
+                    </motion.span>
+                  )}
+                </span>
+                <span className="mt-2 block px-1 text-label-s font-medium text-ink">{m.label}</span>
+              </>
             )}
-            <span className="relative block aspect-[158/68] overflow-hidden rounded-md bg-muted">
-              <Image
-                src={m.image}
-                alt=""
-                fill
-                sizes="180px"
-                className="object-cover transition-transform duration-slow ease-out group-hover:scale-[1.04]"
-              />
-              {on && (
-                <motion.span
-                  initial={{ scale: 0.6, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={SPRING}
-                  className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-inverse text-ink-inverse"
-                >
-                  <Icon name="tick-circle" size={16} soft="dark" />
-                </motion.span>
-              )}
-            </span>
-            <span className="mt-2 block px-1 text-label-s font-medium text-ink">{m.label}</span>
-          </button>
+          </RadioCard>
         );
       })}
-    </div>
+    </RadioCards>
   );
 }
 
@@ -83,41 +78,38 @@ export function OptionCards<T extends string>({
   group: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      {options.map((o) => {
-        const on = value === o.id;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onChange(o.id)}
-            className={cn(
-              "relative flex items-center gap-3 rounded-lg border p-3 text-left transition-[border-color,color,box-shadow,translate] duration-base ease-out",
-              on
-                ? "border-transparent text-ink-inverse"
-                : "border-line bg-surface text-ink hover:-translate-y-px hover:border-line-strong hover:shadow-card",
-            )}
-          >
-            {on && (
-              <motion.span layoutId={`${group}-bg`} transition={SPRING} className="absolute inset-0 rounded-lg bg-inverse" />
-            )}
-            <span
-              className={cn(
-                "relative grid size-9 shrink-0 place-items-center rounded-md transition-colors duration-fast",
-                on ? "bg-white/12 text-ink-inverse" : "bg-tint-sky text-icon-sky",
-              )}
-            >
-              <Icon name={o.icon} size={20} soft={on ? "dark" : "light"} />
-            </span>
-            <span className="relative">
-              <span className="block text-label font-medium">{o.label}</span>
-              <span className={cn("block text-body-s", on ? "text-white/70" : "text-ink-3")}>{o.hint}</span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
+    <RadioCards label={label} value={value} onValueChange={onChange} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {options.map((o) => (
+        <RadioCard
+          key={o.id}
+          value={o.id}
+          layoutId={`${group}-bg`}
+          highlight="inset-0 rounded-lg bg-inverse"
+          className={cn(
+            "flex items-center gap-3 rounded-lg border p-3 text-left transition-[border-color,color,box-shadow,translate] duration-base ease-out",
+            value === o.id
+              ? "border-transparent text-ink-inverse"
+              : "border-line bg-surface text-ink hover:-translate-y-px hover:border-line-strong hover:shadow-card",
+          )}
+        >
+          {(on) => (
+            <>
+              <span
+                className={cn(
+                  "relative grid size-9 shrink-0 place-items-center rounded-md transition-colors duration-fast",
+                  on ? "bg-white/12 text-ink-inverse" : "bg-tint-sky text-icon-sky",
+                )}
+              >
+                <Icon name={o.icon} size={20} soft={on ? "dark" : "light"} />
+              </span>
+              <span className="relative">
+                <span className="block text-label font-medium">{o.label}</span>
+                <span className={cn("block text-body-s", on ? "text-white/70" : "text-ink-3")}>{o.hint}</span>
+              </span>
+            </>
+          )}
+        </RadioCard>
+      ))}
+    </RadioCards>
   );
 }

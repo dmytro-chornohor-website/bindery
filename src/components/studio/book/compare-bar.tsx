@@ -1,13 +1,16 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { SPRING } from "@/design/motion";
-import { cn } from "@/lib/cn";
+import { SegmentedControl } from "@/components/ui/radio-cards";
 import type { pendingDiff } from "@/lib/draft";
 
 export type CompareView = "before" | "after";
+
+const COMPARE_OPTIONS = [
+  { value: "before", label: "Before" },
+  { value: "after", label: "After" },
+] as const;
 
 /** Before / After for a proposed change, with what it did and the two ways out: keep new or keep original. */
 export function CompareBar({
@@ -37,30 +40,15 @@ export function CompareBar({
           </span>
         ) : null}
       </p>
-      <div
-        role="radiogroup"
-        aria-label="Compare versions"
-        className="ml-auto flex rounded-full border border-line bg-surface p-0.5"
-      >
-        {(["before", "after"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            role="radio"
-            aria-checked={view === v}
-            onClick={() => onViewChange(v)}
-            className={cn(
-              "relative h-8 rounded-full px-3.5 text-label-s font-medium",
-              view === v ? "text-ink-inverse" : "text-ink-2 hover:text-ink",
-            )}
-          >
-            {view === v && (
-              <motion.span layoutId="compare-pill" transition={SPRING} className="absolute inset-0 rounded-full bg-inverse" />
-            )}
-            <span className="relative">{v === "before" ? "Before" : "After"}</span>
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        label="Compare versions"
+        options={COMPARE_OPTIONS}
+        value={view}
+        onValueChange={onViewChange}
+        layoutId="compare-pill"
+        tone="dark"
+        className="ml-auto"
+      />
       <Button size="sm" variant="secondary" onClick={() => onResolve(false)}>
         Keep original
       </Button>

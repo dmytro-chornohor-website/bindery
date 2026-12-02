@@ -6,10 +6,11 @@ import { useTimeout } from "@/lib/use-timeout";
 import { Cover, LAYOUT_NAMES } from "@/components/book/cover";
 import { COVER_QUICK_EDITS, coverOptions, getBook } from "@/lib/book";
 import { Button } from "@/components/ui/button";
+import { RadioCard, RadioCards } from "@/components/ui/radio-cards";
 import { MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT, SPRING } from "@/design/motion";
+import { DUR, EASE_OUT } from "@/design/motion";
 import { addCoverMessage, chooseCover, coverOf, kickerOf, newCovers, pickCover, requestCoverEdit } from "@/lib/draft";
 import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { ChatPanel } from "./chat-panel";
@@ -107,28 +108,24 @@ export function CoverStep() {
               </motion.div>
             </AnimatePresence>
           </div>
-          <div role="radiogroup" aria-label="Cover designs" className="flex w-full max-w-[13.75rem] flex-col gap-3">
+          <RadioCards
+            label="Cover designs"
+            value={String(c.variant)}
+            onValueChange={(v) => dispatch(pickCover, Number(v))}
+            className="flex w-full max-w-[13.75rem] flex-col gap-3"
+          >
             {options.map(({ layout, art, mood }, i) => {
               const on = c.variant === i;
               return (
-                <button
+                <RadioCard
                   key={`${layout}-${art ?? i}`}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => dispatch(pickCover, i)}
+                  value={String(i)}
+                  layoutId="cover-ring"
                   className={cn(
-                    "relative flex items-center gap-3 rounded-lg border bg-surface p-2 text-left transition-[border-color,box-shadow,translate] duration-base ease-out",
+                    "flex items-center gap-3 rounded-lg border bg-surface p-2 text-left transition-[border-color,box-shadow,translate] duration-base ease-out",
                     on ? "border-transparent" : "border-line hover:-translate-y-px hover:border-line-strong hover:shadow-card",
                   )}
                 >
-                  {on && (
-                    <motion.span
-                      layoutId="cover-ring"
-                      transition={SPRING}
-                      className="absolute -inset-px rounded-lg border-2 border-line-selected"
-                    />
-                  )}
                   <Cover
                     {...coverProps}
                     mood={mood ?? a.mood}
@@ -147,10 +144,10 @@ export function CoverStep() {
                       {on ? "Selected" : mood ? MOODS[mood].label : drawn ? "Illustrated" : LAYOUT_NAMES[layout].hint}
                     </span>
                   </span>
-                </button>
+                </RadioCard>
               );
             })}
-          </div>
+          </RadioCards>
         </div>
       </section>
 

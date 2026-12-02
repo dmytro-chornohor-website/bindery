@@ -1,8 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
+import { RadioCard, RadioCards, SegmentedControl } from "@/components/ui/radio-cards";
 import { cn } from "@/lib/cn";
-import { SPRING } from "@/design/motion";
 import type { BookStyle } from "@/lib/book";
 
 export const STYLES: { id: BookStyle; label: string; hint: string }[] = [
@@ -34,67 +33,35 @@ function MiniPage({ style }: { style: BookStyle }) {
 /** Book style with page previews (Outline step). */
 export function StylePicker({ value, onChange }: { value: BookStyle; onChange: (s: BookStyle) => void }) {
   return (
-    <div role="radiogroup" aria-label="Book style" className="grid grid-cols-[repeat(auto-fit,minmax(13.125rem,1fr))] gap-3">
-      {STYLES.map((s) => {
-        const on = value === s.id;
-        return (
-          <button
-            key={s.id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onChange(s.id)}
-            className="relative flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5 text-left transition-[border-color,box-shadow,translate] duration-base ease-out hover:-translate-y-px hover:border-line-strong hover:shadow-card"
-          >
-            {on && (
-              <motion.span
-                layoutId="style-ring"
-                transition={SPRING}
-                className="absolute -inset-px rounded-lg border-2 border-line-selected"
-              />
-            )}
-            <MiniPage style={s.id} />
-            <span>
-              <span className="block text-label font-medium text-ink">{s.label}</span>
-              <span className="block text-body-s text-ink-2">{s.hint}</span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
+    <RadioCards
+      label="Book style"
+      value={value}
+      onValueChange={onChange}
+      className="grid grid-cols-[repeat(auto-fit,minmax(13.125rem,1fr))] gap-3"
+    >
+      {STYLES.map((s) => (
+        <RadioCard
+          key={s.id}
+          value={s.id}
+          layoutId="style-ring"
+          className="flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5 text-left transition-[border-color,box-shadow,translate] duration-base ease-out hover:-translate-y-px hover:border-line-strong hover:shadow-card"
+        >
+          <MiniPage style={s.id} />
+          <span>
+            <span className="block text-label font-medium text-ink">{s.label}</span>
+            <span className="block text-body-s text-ink-2">{s.hint}</span>
+          </span>
+        </RadioCard>
+      ))}
+    </RadioCards>
   );
 }
+
+const STYLE_OPTIONS = STYLES.map((s) => ({ value: s.id, label: s.label, hint: s.hint }));
 
 /** Compact segmented control for the Book screen toolbar. */
 export function StyleToggle({ value, onChange }: { value: BookStyle; onChange: (s: BookStyle) => void }) {
   return (
-    <div role="radiogroup" aria-label="Book style" className="flex rounded-full border border-line bg-subtle p-0.5">
-      {STYLES.map((s) => {
-        const on = value === s.id;
-        return (
-          <button
-            key={s.id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            title={s.hint}
-            onClick={() => onChange(s.id)}
-            className={cn(
-              "relative h-8 rounded-full px-3.5 text-label-s font-medium transition-colors duration-fast",
-              on ? "text-ink" : "text-ink-2 hover:text-ink",
-            )}
-          >
-            {on && (
-              <motion.span
-                layoutId="style-toggle"
-                transition={SPRING}
-                className="absolute inset-0 rounded-full bg-surface shadow-card"
-              />
-            )}
-            <span className="relative">{s.label}</span>
-          </button>
-        );
-      })}
-    </div>
+    <SegmentedControl label="Book style" options={STYLE_OPTIONS} value={value} onValueChange={onChange} layoutId="style-toggle" />
   );
 }

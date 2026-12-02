@@ -75,6 +75,27 @@ test("one press of Continue moves one step, with animations on (it used to take 
   }
 });
 
+test("a radio group is one Tab stop, and arrow keys move the choice", async ({ page }) => {
+  await page.goto("/create");
+  await page.getByRole("button", { name: "Quick family dinners" }).click();
+  for (let i = 0; i < 4; i++) await cont(page);
+  const group = page.getByRole("radiogroup", { name: "Book style" });
+  const rich = group.getByRole("radio", { name: /^Rich/ });
+  const classic = group.getByRole("radio", { name: /^Classic/ });
+  await expect(rich).toHaveAttribute("aria-checked", "true");
+  await rich.focus();
+  // Held, like a real key press: Radix moves focus a tick after keydown and checks the radio it lands on.
+  await page.keyboard.down("ArrowRight");
+  await expect(classic).toBeFocused();
+  await expect(classic).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.up("ArrowRight");
+  // Tab leaves the group instead of walking through every option; coming back lands on the checked one.
+  await page.keyboard.press("Tab");
+  await expect(group.locator(":focus")).toHaveCount(0);
+  await page.keyboard.press("Shift+Tab");
+  await expect(classic).toBeFocused();
+});
+
 const canvasCount = (page: import("@playwright/test").Page) => page.evaluate(() => document.querySelectorAll("canvas").length);
 
 async function finishBook(page: import("@playwright/test").Page) {
