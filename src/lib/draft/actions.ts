@@ -161,7 +161,8 @@ export function applyIdea(d: Draft) {
     a.outcome = "";
     a.hero = "";
   }
-  a.mood = moodForIdea(a.idea, a.genre) ?? base.defaultMood;
+  // A novel's sub-genre sets its mood ("dragon" reads playful for a children's story, not for a fantasy novel).
+  a.mood = (a.genre === "novel" ? null : moodForIdea(a.idea, a.genre)) ?? base.defaultMood;
 }
 
 /** First suggestion is pre-selected so the user can just continue (design: "one is pre-selected"). */

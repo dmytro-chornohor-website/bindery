@@ -29,6 +29,7 @@ function novel(sub: Exclude<NovelSubgenre, "literary">): SourceBook {
     id: `${storyTemplate.id}-${sub}`,
     subgenre: sub,
     kicker: v.kicker,
+    defaultMood: v.defaultMood,
     titleOptions: v.titleOptions,
     chapters: storyTemplate.chapters.map((c) => (c.id === v.opening.id ? v.opening : c)),
   };

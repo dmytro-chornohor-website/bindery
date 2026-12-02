@@ -1,4 +1,4 @@
-import type { NovelSubgenre, SourceChapter, TitleOption } from "@/lib/book";
+import type { MoodId, NovelSubgenre, SourceChapter, TitleOption } from "@/lib/book";
 
 /**
  * What a novel's sub-genre changes in the story template: its kicker, its titles and its first chapter
@@ -7,6 +7,8 @@ import type { NovelSubgenre, SourceChapter, TitleOption } from "@/lib/book";
  */
 export interface NovelVariant {
   kicker: string;
+  /** The mood (palette and cover pictures) the sub-genre opens with: a fantasy is not a kites-and-balloons book. */
+  defaultMood: MoodId;
   titleOptions: TitleOption[];
   opening: SourceChapter;
 }
@@ -14,6 +16,7 @@ export interface NovelVariant {
 export const NOVEL_VARIANTS: Record<Exclude<NovelSubgenre, "literary">, NovelVariant> = {
   fantasy: {
     kicker: "A fantasy novel",
+    defaultMood: "dark",
     titleOptions: [
       { title: "The Door Beneath Alder Street", subtitle: "A tale of {topic}" },
       { title: "The Last Map of Elsewhere", subtitle: "A fantasy of {topic}" },
@@ -72,6 +75,7 @@ export const NOVEL_VARIANTS: Record<Exclude<NovelSubgenre, "literary">, NovelVar
   },
   scifi: {
     kicker: "A science fiction novel",
+    defaultMood: "dark",
     titleOptions: [
       { title: "The Long Quiet", subtitle: "A novel of {topic}" },
       { title: "After the Signal", subtitle: "A science fiction novel" },
@@ -130,6 +134,7 @@ export const NOVEL_VARIANTS: Record<Exclude<NovelSubgenre, "literary">, NovelVar
   },
   mystery: {
     kicker: "A mystery novel",
+    defaultMood: "dark",
     titleOptions: [
       { title: "The Missing Letter", subtitle: "A mystery of {topic}" },
       { title: "The Locked Room on Alder Street", subtitle: "A mystery" },
@@ -188,6 +193,7 @@ export const NOVEL_VARIANTS: Record<Exclude<NovelSubgenre, "literary">, NovelVar
   },
   romance: {
     kicker: "A romance novel",
+    defaultMood: "warm",
     titleOptions: [
       { title: "A Chance Meeting", subtitle: "A love story of {topic}" },
       { title: "The Wrong Bus", subtitle: "A romance" },

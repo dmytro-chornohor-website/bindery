@@ -15,9 +15,9 @@ import {
   titleOptions,
 } from "@/lib/book";
 import {
+  EMPTY_ANSWERS,
   applyIdea,
   createDraft,
-  EMPTY_ANSWERS,
   kickerOf,
   pickExampleIdea,
   pickGenre,
@@ -235,5 +235,15 @@ describe("drafts saved before genres", () => {
     const d = createDraft();
     expect(migrateDraft(d)).toBe(d);
     expect(migrateDraft(null)).toBeNull();
+  });
+});
+
+describe("novel sub-genre moods", () => {
+  it("a fantasy about a dragon opens dark, not with a children's-book palette", () => {
+    const d = createDraft();
+    d.answers.idea = "A dragon who is afraid of fire";
+    pickSubgenre(d, "fantasy");
+    applyIdea(d);
+    expect(d.answers.mood).toBe("dark");
   });
 });
