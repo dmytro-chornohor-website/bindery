@@ -222,7 +222,6 @@ export function BookStep() {
           busy={chapterEdit.busy}
           lockedReason={lockedReason}
           onSend={chapterEdit.send}
-          onRate={chapterEdit.rate}
         />
       </EditorSheet>
       <ListenBar ra={ra} book={shared} />

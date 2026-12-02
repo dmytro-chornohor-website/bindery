@@ -22,7 +22,6 @@ export type AnalyticsEvent =
   | "edit_requested"
   | "edit_kept"
   | "edit_reverted"
-  | "chapter_rated"
   | "style_changed"
   | "finish_blocked"
   | "book_finished"

@@ -21,7 +21,6 @@ export interface ChapterState {
   blocks: Block[];
   /** A proposed change waiting for Keep new / Keep original. */
   pending?: { blocks: Block[]; request: string };
-  rating?: "up" | "down";
   chat: ChatMessage[];
 }
 

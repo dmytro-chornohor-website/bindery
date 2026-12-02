@@ -60,13 +60,14 @@ export function segmentsOf(book: SharedBook): Segment[] {
   return out;
 }
 
-/** A clear English voice: the system's natural or enhanced voices first, then any English one. */
+/**
+ * The voice for a whole listening session: the system's own default voice when it speaks English (what people
+ * expect to hear), otherwise a natural or enhanced English voice. Chosen once, so it never changes mid-book.
+ */
 function pickVoice(): SpeechSynthesisVoice | undefined {
   const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
   const rank = (v: SpeechSynthesisVoice) =>
-    (/natural|enhanced|premium|neural/i.test(v.name) ? 4 : 0) +
-    (/google|samantha|daniel|serena|ava|allison/i.test(v.name) ? 2 : 0) +
-    (v.localService ? 1 : 0);
+    (v.default ? 8 : 0) + (/natural|enhanced|premium|neural/i.test(v.name) ? 4 : 0) + (v.localService ? 1 : 0);
   return voices.sort((a, b) => rank(b) - rank(a))[0];
 }
 
@@ -105,6 +106,20 @@ export function useReadAloud(book: SharedBook, { startChapter, onChapter }: Read
   const [rate, setRate] = useState<(typeof RATES)[number]>(1);
   // Each start gets a new run id; Chrome fires `end` on cancelled utterances, and old runs must not move on.
   const run = useRef(0);
+  // undefined: not chosen yet; null: the browser's default voice for this session.
+  const voice = useRef<SpeechSynthesisVoice | null | undefined>(undefined);
+
+  // Voices load asynchronously in most browsers; ask early so the first phrase already has the session's voice.
+  useEffect(() => {
+    if (!canSpeak()) return;
+    const synth = window.speechSynthesis;
+    const load = () => {
+      if (voice.current === undefined && synth.getVoices().length) voice.current = pickVoice() ?? null;
+    };
+    load();
+    synth.addEventListener?.("voiceschanged", load);
+    return () => synth.removeEventListener?.("voiceschanged", load);
+  }, []);
 
   // Leaving the page stops the voice; the bumped run id keeps a cancelled utterance from starting the next one.
   useEffect(() => {
@@ -120,7 +135,9 @@ export function useReadAloud(book: SharedBook, { startChapter, onChapter }: Read
       const synth = window.speechSynthesis;
       const id = ++run.current;
       synth.cancel();
-      const voice = pickVoice();
+      // Fixed for the whole session: pausing, skipping or changing speed must not switch to another voice.
+      if (voice.current === undefined) voice.current = pickVoice() ?? null;
+      const chosen = voice.current;
       const say = (i: number) => {
         if (id !== run.current) return;
         const segment = segments[i];
@@ -131,8 +148,8 @@ export function useReadAloud(book: SharedBook, { startChapter, onChapter }: Read
         }
         setIndex(i);
         const u = new SpeechSynthesisUtterance(segment.text);
-        u.lang = voice?.lang ?? "en-US";
-        if (voice) u.voice = voice;
+        u.lang = chosen?.lang ?? "en-US";
+        if (chosen) u.voice = chosen;
         u.rate = speed;
         u.onend = () => say(i + 1);
         u.onerror = (e) => {

@@ -64,13 +64,15 @@ export function StepCard({
         className,
       )}
     >
-      {/* A short, calm strip: progress is already shown by the stepper above and the dots by Continue. */}
-      <div className="relative aspect-[16/4] max-h-[10rem] overflow-hidden rounded-lg bg-muted">
+      {/* A short, calm strip that scales with the card (no height cap, so it never turns into a cropped sliver
+          on wide screens). `sizes` is in px because the root font grows on large monitors and rem in `sizes`
+          would not: the card is at most 50rem × 1.375. */}
+      <div className="relative aspect-[16/4] overflow-hidden rounded-lg bg-muted">
         <Image
           src={art}
           alt=""
           fill
-          sizes="(min-width: 768px) 50rem, 100vw"
+          sizes="(min-width: 768px) 1100px, 100vw"
           priority
           className="object-cover"
           style={{ objectPosition: artPosition }}

@@ -54,7 +54,7 @@ The full comparison, and how we would test the bet: [product strategy](docs/prod
 | **Product thinking** | [Key decisions](#key-decisions-and-the-evidence-behind-them) and [deliberate cuts](docs/product-strategy.md); success metrics wired to real events in the code ([measuring success](docs/product-strategy.md#measuring-success-after-launch)) |
 | **Process & AI fluency** | [`docs/process.md`](docs/process.md): my method, written rules for the AI, independent AI reviewers in the role of a hiring reviewer, QA and a staff engineer, and what I changed because of them |
 | **Research** | Desk research with sources, a [hands-on first-run teardown](docs/research.md#13-hands-on-first-run-december-1-2026) of three competitors, five usability sessions, and an [insight → decision map](docs/insights-to-decisions.md) |
-| **Build quality** | End to end on [Vercel](https://bindery-flax.vercel.app); every failure is recoverable and can be triggered from the Demo panel; 184 unit tests (112 behavioural, 72 generated token checks) and 53 browser tests run in CI on every push |
+| **Build quality** | End to end on [Vercel](https://bindery-flax.vercel.app); every failure is recoverable and can be triggered from the Demo panel; 183 unit tests (111 behavioural, 72 generated token checks) and 57 browser tests run in CI on every push |
 | **Completeness** | Every requirement in the brief, mapped to a screen [below](#every-requirement-in-the-brief) |
 | **Innovation** | The whole book lives inside the share link (no server); the author's own stories go into the book word for word; *Listen*; voice typing with an honest fallback; coaching instead of a fake "done" for vague requests |
 
@@ -107,7 +107,7 @@ flowchart TB
 
 - **Layers point one way:** design system → pure domain → interface. Every change to a book is a named, pure, unit-tested action that components only dispatch; no screen holds business logic.
 - **Design system in code:** primitives → semantic tokens → Tailwind theme in [`globals.css`](src/app/globals.css). The PDF and canvas read the same values from [`src/design/tokens.ts`](src/design/tokens.ts), and a test stops the two from drifting.
-- **Quality:** TypeScript strict, including unchecked index access; ESLint with zero warnings; 184 unit tests (112 behavioural, plus 72 generated checks that keep colour tokens and type sizes in sync) and 53 Playwright tests (happy path, every error path, autosave, a custom topic end to end, PDF output, axe on every main screen, 375–3440 px layouts); reduced motion respected; CI on every push.
+- **Quality:** TypeScript strict, including unchecked index access; ESLint with zero warnings; 183 unit tests (111 behavioural, plus 72 generated checks that keep colour tokens and type sizes in sync) and 57 Playwright tests (happy path, every error path, autosave, a custom topic end to end, PDF output, axe on every main screen, 375–3440 px layouts); reduced motion respected; CI on every push.
 
 **Stack:** Next.js 16 (App Router, static pages) · React 19 · TypeScript · Tailwind CSS 4 · Radix + Motion · Zustand · @react-pdf/renderer · lz-string · Vitest · Playwright · axe-core.
 

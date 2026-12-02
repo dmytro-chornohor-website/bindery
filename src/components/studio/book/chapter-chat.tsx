@@ -1,7 +1,6 @@
 "use client";
 
 import { AI_NOTE } from "@/content/catalog";
-import { Chip } from "@/components/ui/chip";
 import { QUICK_EDITS, type OutlineChapter } from "@/lib/book";
 import { secondsLeft, type ChapterState, type Draft } from "@/lib/draft";
 import { ChatPanel } from "../chat-panel";
@@ -17,7 +16,6 @@ export function ChapterChat({
   busy,
   lockedReason,
   onSend,
-  onRate,
 }: {
   draft: Draft;
   chapter?: OutlineChapter;
@@ -27,36 +25,11 @@ export function ChapterChat({
   busy: boolean;
   lockedReason?: string;
   onSend: (text: string, meta: string) => void;
-  onRate: (rating: "up" | "down") => void;
 }) {
   return (
     <>
       <h2 className="text-h2 font-semibold text-ink max-lg:hidden">{title}</h2>
-      <p className="mt-1 text-body-s text-ink-2 max-lg:hidden">
-        Talk or type — changes only this chapter. Thumbs tell us what you like.
-      </p>
-      <div className="mt-3 flex gap-2">
-        <Chip
-          icon="like"
-          tone="white"
-          selected={state?.rating === "up"}
-          disabled={state?.status !== "ready"}
-          onClick={() => onRate("up")}
-          className="disabled:opacity-50"
-        >
-          I like it
-        </Chip>
-        <Chip
-          icon="dislike"
-          tone="white"
-          selected={state?.rating === "down"}
-          disabled={state?.status !== "ready"}
-          onClick={() => onRate("down")}
-          className="disabled:opacity-50"
-        >
-          Not quite
-        </Chip>
-      </div>
+      <p className="mt-1 text-body-s text-ink-2 max-lg:hidden">Talk or type — changes only this chapter.</p>
       <ChatPanel
         key={chapter?.id ?? "none"}
         label={`Chapter ${index + 1} chat`}

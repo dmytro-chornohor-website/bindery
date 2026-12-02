@@ -38,7 +38,7 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 ## Where AI accelerated the work
 
 - **From decision to working screen in hours.** A direction I chose in the morning was a tested, working screen the same day: the home page, the large-screen scaling and the studio fixes each took hours, not days.
-- **Breadth I couldn't cover alone.** Accessibility checks on every main screen, 53 browser tests, a PDF generator, a share link that carries the whole book with no server.
+- **Breadth I couldn't cover alone.** Accessibility checks on every main screen, 57 browser tests, a PDF generator, a share link that carries the whole book with no server.
 - **Assets in one consistent style.** 33 cover illustrations (15 for the examples, 18 by mood for any topic), 10 chapter illustrations and 4 portraits, sized and checked for stray text.
 - **Reviews on demand.** An independent review of the whole repository took minutes, so I could ask for one at every milestone instead of once at the end.
 
@@ -77,4 +77,4 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 
 ## Quality
 
-TypeScript strict (including unchecked index access), ESLint with zero warnings and Prettier; 184 unit tests (112 behavioural, plus 72 generated checks that keep colour tokens and type sizes in sync) and 53 browser tests (happy path, every error path, autosave, accessibility on every main screen, responsive from 375 to 3440 px, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere; CI on every push. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Usability results: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).
+TypeScript strict (including unchecked index access), ESLint with zero warnings and Prettier; 183 unit tests (111 behavioural, plus 72 generated checks that keep colour tokens and type sizes in sync) and 57 browser tests (happy path, every error path, autosave, accessibility on every main screen, responsive from 375 to 3440 px, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere; CI on every push. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Usability results: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).

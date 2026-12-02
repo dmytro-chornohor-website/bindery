@@ -64,7 +64,7 @@ The prototype sends these as real events (`src/lib/analytics.ts`, to the console
 
 - **Personal touch rate:** books with a typed or dictated *Your touch* story (`touch_dictation_started`, or `step_completed` on *touch* with text) or at least one kept edit (`edit_kept`). Target > 50 %.
 - **Edit acceptance:** `edit_kept` ÷ (`edit_kept` + `edit_reverted`). Low acceptance means the rewrite misses what people ask for.
-- **Chapter rating:** share of thumbs-up in `chapter_rated`; every week, read the edit requests (`edit_requested`) behind thumbs-down chapters.
+- **Chapter quality:** share of chapters finished without an edit, and of edits kept (`edit_kept`) versus reverted (`edit_reverted`); every week, read the edit requests (`edit_requested`) to see what the writing gets wrong.
 - **Style and cover choices:** `style_changed`, `cover_selected` (layout, brightness): which looks people actually pick.
 
 ### Guardrails: things that must not get worse

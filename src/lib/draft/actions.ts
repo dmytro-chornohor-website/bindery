@@ -442,13 +442,3 @@ export function resolvePending(d: Draft, chapterId: string, keep: boolean) {
   s.pending = undefined;
   s.chat.push(aiMessage(keep ? "Kept the new version." : "Kept your original. Nothing changed."));
 }
-
-/** Thumbs toggle; the first thumbs-down asks what should change. */
-export function rateChapter(d: Draft, chapterId: string, rating: "up" | "down") {
-  const s = d.chapters[chapterId];
-  if (!s) return;
-  s.rating = s.rating === rating ? undefined : rating;
-  if (s.rating === "down" && !s.chat.some((m) => m.text.startsWith("Sorry it missed"))) {
-    s.chat.push(aiMessage("Sorry it missed. What should change?", ["Simpler", "More examples", "Shorter"]));
-  }
-}

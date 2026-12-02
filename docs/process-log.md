@@ -650,3 +650,18 @@ A note on Figma: the day-1 drafts (research boards, variables, components, scree
 
 **Learned**
 - New decisions can contradict old findings; the fix was a design that keeps both (genre first, without forcing a choice before the idea).
+
+### Fixes from my own walkthrough
+
+**My decisions**
+- Remove "I like it" and "Not quite" from the chapter editor: "I like it" did nothing, and "Not quite" only repeated the chat's own suggestions. No buttons whose purpose isn't clear.
+- The reading voice must not change mid-book; dictation must be stoppable; the step pictures must scale with the screen.
+
+**What Claude did**
+- Removed the thumbs, their action and their analytics event; chapter quality is now read from edits kept versus reverted.
+- Listen picks one voice for the whole session (the system's default English voice first) and loads the voice list early, so the first phrase and every phrase after a skip or a speed change use the same voice.
+- Dictation checks for a microphone before listening and says so if there is none; an error (for example Safari with dictation switched off) ends listening even when the browser never reports the end, with a hint where to turn dictation on; Stop always stops. Each case has a browser test.
+- Step pictures keep their banner proportion as the card grows instead of hitting a height cap and cropping to a sliver, and load a file large enough for big monitors.
+
+**Learned**
+- A test double that stubs only the prefixed `webkitSpeechRecognition` lets Chromium's real one run; stub both names (we had met this once before).

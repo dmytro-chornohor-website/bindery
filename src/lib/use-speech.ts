@@ -37,11 +37,24 @@ function getCtor(): RecognitionCtor | null {
 
 const ERRORS: Record<string, string> = {
   "not-allowed": "The microphone is blocked. Allow it from the address bar (the camera or mic icon), then try again.",
-  "service-not-allowed": "Voice typing isn't available here. You can type instead.",
+  // Safari reports this when dictation is switched off on the Mac.
+  "service-not-allowed":
+    "Voice typing is switched off in this browser. On a Mac, turn on Dictation in System Settings → Keyboard, or type instead.",
   "no-speech": "I didn't hear anything. Try again a little closer to the mic.",
   network: "Voice typing needs a connection. You can type instead.",
-  "audio-capture": "No microphone found. You can type instead.",
+  "audio-capture": "No microphone found. Connect one and try again, or type instead.",
 };
+
+/** No microphone at all: nothing to ask permission for, so say so before listening starts. */
+async function hasMicrophone(): Promise<boolean> {
+  try {
+    const devices = await navigator.mediaDevices?.enumerateDevices?.();
+    // Without the API we can't tell; let the browser decide.
+    return devices ? devices.some((d) => d.kind === "audioinput") : true;
+  } catch {
+    return true;
+  }
+}
 
 /** Errors where a demo is the useful next step: the browser or the user has no working microphone. */
 const DEMO_HELPS = new Set(["not-allowed", "service-not-allowed", "audio-capture", "network"]);
@@ -113,14 +126,31 @@ export function useSpeech(onFinal: (text: string) => void, demoText?: string) {
     }, 230);
   }, [demoText, stopDemo]);
 
-  const stop = useCallback(() => {
-    if (demo) stopDemo();
-    else rec.current?.stop();
-  }, [demo, stopDemo]);
+  /** Leaves the listening state whatever the browser does: some end silently after an error, without `onend`. */
+  const reset = useCallback(() => {
+    setListening(false);
+    setInterim("");
+  }, []);
 
-  const start = useCallback(() => {
+  const stop = useCallback(() => {
+    if (demo) return stopDemo();
+    const r = rec.current;
+    rec.current = null;
+    if (r) {
+      r.onend = null;
+      r.stop();
+    }
+    reset();
+  }, [demo, stopDemo, reset]);
+
+  const start = useCallback(async () => {
     const Ctor = getCtor();
     if (!Ctor) return startDemo();
+    if (!(await hasMicrophone())) {
+      setError(ERRORS["audio-capture"] ?? null);
+      if (demoText) setCanDemo(true);
+      return;
+    }
     setError(null);
     setCanDemo(false);
     setInterim("");
@@ -144,10 +174,14 @@ export function useSpeech(onFinal: (text: string) => void, demoText?: string) {
       if (e.error === "aborted") return;
       setError(ERRORS[e.error] ?? "Voice typing stopped. You can try again or type.");
       if (demoText && DEMO_HELPS.has(e.error)) setCanDemo(true);
+      // An error ends listening; don't wait for an `onend` that some browsers never send.
+      rec.current = null;
+      r.abort();
+      reset();
     };
     r.onend = () => {
-      setListening(false);
-      setInterim("");
+      if (rec.current === r) rec.current = null;
+      reset();
     };
     rec.current = r;
     try {
@@ -155,8 +189,9 @@ export function useSpeech(onFinal: (text: string) => void, demoText?: string) {
       setListening(true);
     } catch {
       setError("Voice typing couldn't start. You can type instead.");
+      reset();
     }
-  }, [demoText, startDemo]);
+  }, [demoText, startDemo, reset]);
 
   useEffect(
     () => () => {

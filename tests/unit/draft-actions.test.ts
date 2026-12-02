@@ -12,7 +12,6 @@ import {
   goToStep,
   newCovers,
   pickCover,
-  rateChapter,
   removeChapter,
   resolvePending,
   retryChapter,
@@ -184,18 +183,6 @@ describe("editing a chapter", () => {
     resolvePending(d, firstId(d), false);
     expect(first(d).blocks).toEqual(before);
     expect(first(d).pending).toBeUndefined();
-  });
-
-  it("thumbs toggle, and the first thumbs-down asks once what should change", () => {
-    const d = bookDraft();
-    writeFirstChapter(d);
-    const id = firstId(d);
-    rateChapter(d, id, "down");
-    rateChapter(d, id, "down");
-    expect(first(d).rating).toBeUndefined();
-    rateChapter(d, id, "down");
-    expect(first(d).rating).toBe("down");
-    expect(first(d).chat.filter((m) => m.text.startsWith("Sorry it missed"))).toHaveLength(1);
   });
 });
 

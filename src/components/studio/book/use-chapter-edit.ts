@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { track } from "@/lib/analytics";
 import type { OutlineChapter } from "@/lib/book";
-import { addUserMessage, applyChapterEdit, rateChapter, resolvePending } from "@/lib/draft";
+import { addUserMessage, applyChapterEdit, resolvePending } from "@/lib/draft";
 import { useDispatch, useStore } from "@/lib/store";
 import { useTimeout } from "@/lib/use-timeout";
 
@@ -50,11 +50,5 @@ export function useChapterEdit({
     dispatch(resolvePending, chapter.id, keep);
   };
 
-  const rate = (rating: "up" | "down") => {
-    if (!chapter) return;
-    track("chapter_rated", { chapter: index + 1, rating });
-    dispatch(rateChapter, chapter.id, rating);
-  };
-
-  return { busy, send, resolve, rate };
+  return { busy, send, resolve };
 }
