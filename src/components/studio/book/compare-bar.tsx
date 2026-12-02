@@ -40,21 +40,22 @@ export function CompareBar({
           </span>
         ) : null}
       </p>
-      <SegmentedControl
-        label="Compare versions"
-        options={COMPARE_OPTIONS}
-        value={view}
-        onValueChange={onViewChange}
-        layoutId="compare-pill"
-        tone="dark"
-        className="ml-auto"
-      />
-      <Button size="sm" variant="secondary" onClick={() => onResolve(false)}>
-        Keep original
-      </Button>
-      <Button size="sm" icon="tick-circle" onClick={() => onResolve(true)}>
-        Keep new
-      </Button>
+      <div className="ml-auto flex flex-wrap items-center gap-3">
+        <SegmentedControl
+          label="Compare versions"
+          options={COMPARE_OPTIONS}
+          value={view}
+          onValueChange={onViewChange}
+          layoutId="compare-pill"
+          tone="dark"
+        />
+        <Button size="sm" variant="secondary" onClick={() => onResolve(false)}>
+          Keep original
+        </Button>
+        <Button size="sm" icon="tick-circle" onClick={() => onResolve(true)}>
+          Keep new
+        </Button>
+      </div>
     </div>
   );
 }

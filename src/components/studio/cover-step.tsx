@@ -23,7 +23,7 @@ export function CoverStep() {
   const a = draft.answers;
   const book = getBook(draft.baseId);
   const c = draft.cover;
-  const options = coverOptions(book, c.seed, a.mood);
+  const options = coverOptions(book, c.seed, a);
   const drawn = options.every((o) => o.layout === "art");
   // A topic of your own: pictures drawn for a mood, not for this book; another mood changes the book's colours.
   const byMood = options.some((o) => o.mood);

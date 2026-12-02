@@ -70,7 +70,6 @@ export function Rail({ onHelp, onExamples }: { onHelp: () => void; onExamples: (
         </Link>
         <div className="flex flex-col gap-3">
           <RailButton item={{ icon: "book", label: "Your book", active: true }} />
-          <RailButton item={{ icon: "home", label: "Home", href: "/" }} />
           <RailButton item={{ icon: "gallery", label: "Example books", onClick: onExamples }} />
         </div>
         <RailButton item={{ icon: "message-question", label: "How it works", onClick: onHelp }} />

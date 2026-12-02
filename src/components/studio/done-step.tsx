@@ -1,5 +1,6 @@
 "use client";
 
+import { AI_NOTE } from "@/content/catalog";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -124,6 +125,7 @@ export function DoneStep() {
           >
             {pdfState === "building" ? "Making your PDF…" : "Download PDF"}
           </Button>
+          <p className="text-caption text-ink-3">{AI_NOTE}</p>
           <AnimatePresence>
             {pdfState === "error" && (
               <motion.div

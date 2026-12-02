@@ -166,3 +166,6 @@ export const EDIT_ILLUSTRATIONS: Record<string, string> = {
   lighthouse: "/images/mood-dark.jpg",
   kite: "/images/mood-playful.jpg",
 };
+
+/** Shown wherever the person reviews or hands on the AI's text: the chapter editor and the finished book. */
+export const AI_NOTE = "AI can make mistakes — check facts before you share.";

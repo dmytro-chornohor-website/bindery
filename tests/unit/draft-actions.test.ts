@@ -205,7 +205,7 @@ describe("cover", () => {
     const mood = d.answers.mood;
     newCovers(d);
     pickCover(d, 2);
-    const picked = required(coverOptions(TEMPLATES.guide, 1, mood)[2], "a third cover");
+    const picked = required(coverOptions(TEMPLATES.guide, 1, { mood })[2], "a third cover");
     chooseCover(d);
     expect(d.answers.mood).toBe(picked.mood);
     expect(d.phase).toBe("book");

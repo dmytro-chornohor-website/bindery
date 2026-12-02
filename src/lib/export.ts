@@ -14,7 +14,7 @@ export function bookStats(book: SharedBook) {
 /** The finished book as one plain object: used by the share link, the PDF and the reader page. */
 export function toShared(d: Draft): SharedBook {
   const book = getBook(d.baseId);
-  const pick = coverPick(book, d.cover, d.answers.mood);
+  const pick = coverPick(book, d.cover, d.answers);
   const layout = pick.layout;
   return {
     v: 1,

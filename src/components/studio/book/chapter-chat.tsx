@@ -1,5 +1,6 @@
 "use client";
 
+import { AI_NOTE } from "@/content/catalog";
 import { Chip } from "@/components/ui/chip";
 import { QUICK_EDITS, type OutlineChapter } from "@/lib/book";
 import { secondsLeft, type ChapterState, type Draft } from "@/lib/draft";
@@ -72,7 +73,7 @@ export function ChapterChat({
         }
         placeholder="Ask for a change…"
         quickReplies={QUICK_EDITS}
-        footer={<p className="mt-3 text-caption text-ink-3">AI can make mistakes — check facts before you share.</p>}
+        footer={<p className="mt-3 text-caption text-ink-3">{AI_NOTE}</p>}
       />
     </>
   );

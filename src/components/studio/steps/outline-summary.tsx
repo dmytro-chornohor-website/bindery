@@ -13,7 +13,7 @@ export function OutlineSummary({ draft }: { draft: Draft }) {
   const a = draft.answers;
   const book = getBook(draft.baseId);
   // The cover the book will start with, so the summary card already looks like the book.
-  const preview = coverPick(book, { seed: 0, variant: 0 }, a.mood);
+  const preview = coverPick(book, { seed: 0, variant: 0 }, a);
   // A portrait illustration of this book fits the tall column; templates keep the generic one.
   const asideArt = COVER_ARTS[book.id]?.[1] ?? "/images/step-outline.jpg";
   const meta = [

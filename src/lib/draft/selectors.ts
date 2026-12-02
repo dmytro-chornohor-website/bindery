@@ -54,7 +54,7 @@ export function kickerOf(d: Draft) {
 
 /** The cover the book has now: the picked design in the book's mood. */
 export function coverOf(d: Draft): CoverPick {
-  return coverPick(getBook(d.baseId), d.cover, d.answers.mood);
+  return coverPick(getBook(d.baseId), d.cover, d.answers);
 }
 
 /** What a proposed change actually did, so "After" is never a guess: changed blocks are marked and counted. */

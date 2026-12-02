@@ -224,7 +224,7 @@ export function startWriting(d: Draft) {
 // ---------------------------------------------------------------- cover
 
 function currentCoverOptions(d: Draft) {
-  return coverOptions(getBook(d.baseId), d.cover.seed, d.answers.mood);
+  return coverOptions(getBook(d.baseId), d.cover.seed, d.answers);
 }
 
 export function pickCover(d: Draft, variant: number) {
