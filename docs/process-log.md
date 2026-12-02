@@ -16,13 +16,13 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 ### Kickoff and setup
 
 **My decisions**
-- Treat the brief as a real client project: the stakeholder is the stakeholder, so questions go to him early, not at the end.
+- Treat the brief as a real client project: the hiring contact is the stakeholder, so questions go to them early, not at the end.
 - Rule set for this project: base workflow, web interface, product thinking, client delivery, licences only. No backend/security or marketing rules — the prototype has no server, login or public SEO pages.
 - Stack: Next.js + TypeScript on Vercel — native to the required host, one URL per step so the browser Back button works.
 - Research and design are done in Figma first; every finding is mirrored into Markdown in this repo so the reasoning is reviewable.
 
 **What Claude did**
-- Read the brief, saved it verbatim (`docs/brief/assignment.md`), set up the project folder and the Figma file structure.
+- Read the brief, set up the project folder and the Figma file structure.
 - Proposed the rule set and stack with pros and cons; I picked from the options.
 
 **Corrections**
@@ -298,7 +298,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 ### Stakeholder reply and a product-thinking audit
 
 **Context**
-- the stakeholder replied: treat the submission as the final product — design quality, micro-interactions and animations included; priorities are ours (`docs/brief/client-messages.md`).
+- The stakeholder confirmed: treat the submission as the final product — design quality, micro-interactions and animations included; priorities are ours (`docs/brief/client-messages.md`).
 
 **My decisions**
 - I wasn't sure our research and product thinking were strong enough and asked Claude for an honest check.
@@ -399,7 +399,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 ### Large screens
 
 **My decisions**
-- I said it again: there is no responsiveness for big screens; everything lives in a narrow container. 
+- I flagged it again: on large desktop monitors everything lived in a narrow container.
 
 **What Claude did**
 - Admitted the first "responsive pass" had misread me: it fixed phones and tablets, not large screens.

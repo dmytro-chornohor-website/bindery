@@ -15,7 +15,6 @@ Read top to bottom: each document builds on the one before it.
 
 **Supporting material**
 
-- [`brief/`](brief/) — the assignment as received, and the stakeholder's reply.
 - [`research-teardown/`](research-teardown/) — screenshots from the hands-on competitor run.
 - [`design-history/`](design-history/) — how the design evolved before it moved into code: three flow options, three rounds of screens, and the walkthrough that produced v3.
 - [`08_PROJECT_CONTEXT.md`](08_PROJECT_CONTEXT.md) — the working notes the AI read at the start of every session: project facts, rules and a dated decision log.

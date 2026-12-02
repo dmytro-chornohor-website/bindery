@@ -22,12 +22,12 @@ Internal working notes kept for the AI assistant and the owner: project facts, r
 - **Added by the owner beyond the proposal:** —
 - **Not applied:** marketing (seo-and-ai-search, content-and-conversion) and backend (security): there is no backend, login or stored data.
 - **Review agents before submission:** product-designer (after each key screen or flow), product-critic, qa-engineer.
-- **Client work:** the stakeholder (Contrast UX) is the stakeholder, treated as a client; questions are welcome. The owner sends all messages; Claude drafts them.
+- **Client work:** The Contrast UX hiring contact is the stakeholder, treated as a client; questions are welcome. The owner sends all messages; Claude drafts them.
 - **Chosen on and why:** 2026-11-30 — product thinking, visual quality and build quality are graded separately; the stakeholder asked to be handled as a client.
 
 ## Brief and criteria
 
-- Full text: `docs/brief/assignment.md` (verbatim).
+- Every requirement is mapped to the screen that meets it in the README (section "Every requirement in the brief").
 - Deliverables: a working prototype on Vercel plus read access to the repository, a process document (how AI was used), research, and a video of up to 5 minutes in English.
 - Criteria: visual craft, usability, product thinking, process and AI use, research, build quality (end to end, errors), completeness, innovation (bonus).
 
@@ -55,7 +55,7 @@ Internal working notes kept for the AI assistant and the owner: project facts, r
 - 2026-11-30 — stack Next.js + TypeScript — native to Vercel, ready CI templates in the plugin, a URL for every step.
 - 2026-11-30 — Early research notes in Russian (internal), Markdown and everything for submission in English; the process log separates the owner's decisions from Claude's work — owner's decision.
 - 2026-11-30 — user: someone who wants to write a book but is not a writer (like the owner) — owner's decision; the question was not sent to the stakeholder.
-- 2026-11-30 — the user chooses the book length on one of the steps (up to a novel) — owner: "anything up to a novel"; so the flow supports both fiction and practical books.
+- 2026-11-30 — the user chooses the book length on one of the steps (up to a novel) — the owner wants anything up to a novel to be possible; so the flow supports both fiction and practical books.
 - 2026-11-30 — download as PDF only, no EPUB — owner: an ordinary person knows PDF and has never heard of EPUB.
 - 2026-11-30 — we invent the brand and product name ourselves — the brief is fictional.
 - 2026-11-30 — the GitHub repository is public — owner's decision.
@@ -73,7 +73,7 @@ Internal working notes kept for the AI assistant and the owner: project facts, r
 - 2026-11-30 — visuals v2 after the owner's critique: gradient background (Canvas/Gradient style), bluish surfaces instead of grey (bg/subtle, bg/muted, border/* moved to sky — old values neutral/25, neutral/100, neutral/100/200/300), coloured tiles (tint sky/peach/mint/lilac/butter), an icon rail on the left, generated illustrations (originals in `assets/generated/`), illustrated example covers; the owner approved the image-generation cost. Screens v1 are in Archive and `docs/design-history/screens/*.png`.
 - 2026-11-30 — the personal in the book: (1) an optional "Your touch" step — your own stories and tips, "must include", "leave out", voice input; stories go into chapters word for word as a "From the author" block; (2) a "Chapter editor" — a chat tied to one chapter (text or voice, quick replies, thumbs up/down, AI reply → before/after) instead of an edit panel. No whole-book chat. Voice uses the browser's built-in speech recognition (Web Speech API), no server; Firefox has no voice typing; a note that Chrome recognises speech on Google's servers — owner's decision on Claude's proposal.
 - 2026-11-30 — visuals +5 %: soft shadows and thin borders on blocks, a soft background on completed steps, icons on the "Guide / Story" cards, a denser and more useful "Your book, live" panel (first-page preview) — at the owner's request.
-- 2026-11-30 — the stakeholder: the submission is the final product, including design quality, micro-interactions and animation; we choose priorities ourselves (`docs/brief/client-messages.md`).
+- 2026-11-30 — the stakeholder confirmed: treat the submission as the final product, including design quality, micro-interactions and animation; we choose priorities ourselves.
 - 2026-11-30 — the main user is as in the brief (anyone without writing or design skills); "Guide" and "Story" are equal paths; no user interviews — the limitation is stated openly in `docs/insights-to-decisions.md` — owner's decisions.
 - 2026-11-30 — added `docs/product-strategy.md` (problem, metrics, assumptions, priorities, ethics) and `docs/insights-to-decisions.md` (18 links insight → decision → screen); Hands-on competitor review not done: the Chrome extension was not connected.
 - 2026-11-30 — product v3 after the owner went through every screen (`docs/design-history/product-v3.md`): no sign-up (a deliberate choice); a new Welcome; "Continue" only for returning visitors; honest benefits ("5–20 minutes", no "No sign-up" claim); no live book panel during the interview — one focused column; Guide/Story choice removed — the kind is detected from the idea; moods shown as pictures; signature and author photo; writing starts with choosing a cover (options + chat); the book screen is the book plus a large chat, chapters collapsed into a stepper, no time tiles; Finish only when all chapters are ready; "Book style" (Rich / Classic / Plain) on the Outline step — owner's decisions.

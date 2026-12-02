@@ -1,6 +1,6 @@
 # Product strategy — Bindery
 
-How we framed the problem, who it is for, how we would know it works, what we bet on, and what we cut. Inputs: `brief/assignment.md`, `research.md`, `personas.md`, `design-history/product.md`, `design-history/flow.md`.
+How we framed the problem, who it is for, how we would know it works, what we bet on, and what we cut. Inputs: the brief, `research.md`, `personas.md`, `design-history/product.md`, `design-history/flow.md`.
 
 ## Problem
 
@@ -108,7 +108,7 @@ Scored on how directly an item serves the brief's requirements and our problem s
 | Cover system by mood + 3 variants; drawn covers for the example books | Cover feels designed | High | Medium | **Build** (the 100 px thumbnail check was cut) |
 | PDF + share link with reader page | Download and share | High | Medium | **Build** |
 | *Your touch* + voice | Not generic (research #1 complaint) — innovation | High | Medium | **Build** |
-| Motion and micro-interactions | the stakeholder: "as if it were the final product" | High | Medium | **Build** |
+| Motion and micro-interactions | Stakeholder: "as if it were the final product" | High | Medium | **Build** |
 | EPUB behind "Publishing on Kindle?" | Download (publishers) | Medium | Low | **Cut for the prototype** — the panel says so and carries the KDP note |
 | Interface and books in the user's language | Effortless for anyone (usability sessions: participants needed a translation) | High | High | **Next**, first after launch |
 | Accounts, payments, collaboration | — | Low for the brief | High | **Cut** |

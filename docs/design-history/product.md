@@ -3,7 +3,7 @@
 > **Design-stage draft.** Kept to show how the product evolved. The final product is the live prototype, described in the [README](../../README.md); where this page disagrees with it, the README and the code win.
 
 Decision format: **what** → **why** → Fact / Assumption → how to check.
-Inputs: `brief/assignment.md`, `research.md`, `personas.md`.
+Inputs: the brief, `research.md`, `personas.md`.
 
 ## Goal
 

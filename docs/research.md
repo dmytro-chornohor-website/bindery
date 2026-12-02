@@ -1,6 +1,6 @@
 # Research: AI eBook creation for first-time creators
 
-Desk research for the Contrast UX home assignment (brief: `docs/brief/assignment.md`). Compiled 2026-11-30.
+Desk research for the Contrast UX home assignment. Compiled 2026-11-30.
 
 **How to read this document**
 - **Fact** means I read it on the linked page. Every fact has a link next to it.
