@@ -49,7 +49,7 @@ export function MotionDemo({
           {moved ? "Back" : "Play"}
         </Button>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {easings.map((e) => (
           <li key={e.name} className="flex flex-col gap-1 rounded-lg border border-line-subtle p-4">
             <p className="text-label-s font-semibold text-ink">{e.name}</p>

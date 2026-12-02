@@ -75,7 +75,7 @@ export function PrimitivesSection() {
       </Group>
 
       <Group title="Icon button" hint="A label is required: it becomes the accessible name and the tooltip">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {(["default", "plain", "dark", "accent"] as const).map((tone) => (
             <Specimen key={tone} label={`tone="${tone}" · sm, md, lg`}>
               <IconButton icon="edit-2" label={`Edit (${tone}, small)`} tone={tone} size="sm" />
@@ -91,7 +91,7 @@ export function PrimitivesSection() {
       </Group>
 
       <Group title="Chip" hint="Suggestions that fill a field; selected chips turn black">
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <Specimen label='tone="sky" (default) · click to select'>
             {["Busy parents", "Complete beginners", "People over 60"].map((c) => (
               <Chip key={c} icon="profile-2user" selected={chips.includes(c)} onClick={() => toggle(c)}>
@@ -131,7 +131,7 @@ export function PrimitivesSection() {
         </div>
       </Group>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         <Group title="Fields" hint="inputCls and FieldLabel from studio/step-card">
           <div className="flex flex-col gap-5 rounded-lg bg-subtle p-4">
             <div>

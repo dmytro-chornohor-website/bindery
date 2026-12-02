@@ -27,7 +27,7 @@ export function ColourSection() {
       lead="Components use semantic tokens named for their role, never the raw palette underneath. The swatches below are the live CSS variables."
     >
       <Group title="Text" hint="Contrast is measured on the white surface (inverse: on the black fill)">
-        <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {rootTokens("text-").map(({ name }) => {
             const value = valueOf(name);
             const inverse = name === "text-inverse";
@@ -73,7 +73,7 @@ export function ColourSection() {
 
       {COLOR_GROUPS.map((g) => (
         <Group key={g.prefix} title={g.title} hint={g.hint}>
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {rootTokens(g.prefix)
               .concat(g.prefix === "border-" ? rootTokens("focus-") : [])
               .map(({ name }) => {
@@ -199,7 +199,7 @@ export function SpaceSection() {
       title="Spacing, radius, shadow"
       lead="Things that belong together sit visibly closer. Spacing uses Tailwind's 0.25rem steps; the studio's panels and layout widths have names."
     >
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         <Group title="Spacing ladder">
           <ul className="flex flex-col gap-3">
             {LADDER.map((s) => (
