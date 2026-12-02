@@ -4,6 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { color } from "@/design/tokens";
 
+/** The canvas and its pen; null before mount or if the browser refuses a 2D context. */
+function pad(canvas: HTMLCanvasElement | null) {
+  const ctx = canvas?.getContext("2d");
+  return canvas && ctx ? { canvas, ctx } : null;
+}
+
 /** Draw a signature with mouse, finger or pen. Exported as a transparent PNG. */
 export function SignaturePad({ onSave, onCancel }: { onSave: (dataUrl: string) => void; onCancel: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -11,11 +17,12 @@ export function SignaturePad({ onSave, onCancel }: { onSave: (dataUrl: string) =
   const [empty, setEmpty] = useState(true);
 
   useEffect(() => {
-    const c = ref.current!;
+    const p = pad(ref.current);
+    if (!p) return;
+    const { canvas: c, ctx } = p;
     const ratio = window.devicePixelRatio || 1;
     c.width = c.offsetWidth * ratio;
     c.height = c.offsetHeight * ratio;
-    const ctx = c.getContext("2d")!;
     ctx.scale(ratio, ratio);
     ctx.lineWidth = 2.4;
     ctx.lineCap = "round";
@@ -23,8 +30,8 @@ export function SignaturePad({ onSave, onCancel }: { onSave: (dataUrl: string) =
     ctx.strokeStyle = color.textPrimary;
   }, []);
 
-  const point = (e: React.PointerEvent) => {
-    const r = ref.current!.getBoundingClientRect();
+  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
@@ -37,14 +44,16 @@ export function SignaturePad({ onSave, onCancel }: { onSave: (dataUrl: string) =
         onPointerDown={(e) => {
           drawing.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
-          const ctx = ref.current!.getContext("2d")!;
+          const ctx = pad(ref.current)?.ctx;
+          if (!ctx) return;
           const p = point(e);
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
         }}
         onPointerMove={(e) => {
           if (!drawing.current) return;
-          const ctx = ref.current!.getContext("2d")!;
+          const ctx = pad(ref.current)?.ctx;
+          if (!ctx) return;
           const p = point(e);
           ctx.lineTo(p.x, p.y);
           ctx.stroke();
@@ -57,8 +66,8 @@ export function SignaturePad({ onSave, onCancel }: { onSave: (dataUrl: string) =
         <Button
           variant="ghost"
           onClick={() => {
-            const c = ref.current!;
-            c.getContext("2d")!.clearRect(0, 0, c.width, c.height);
+            const p = pad(ref.current);
+            p?.ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
             setEmpty(true);
           }}
         >
@@ -71,11 +80,13 @@ export function SignaturePad({ onSave, onCancel }: { onSave: (dataUrl: string) =
           disabled={empty}
           onClick={() => {
             // Downscale so the signature stays small enough for the share link.
-            const src = ref.current!;
+            const src = ref.current;
             const out = document.createElement("canvas");
+            const ctx = out.getContext("2d");
+            if (!src || !ctx) return;
             out.width = 360;
             out.height = Math.round((src.height / src.width) * 360);
-            out.getContext("2d")!.drawImage(src, 0, 0, out.width, out.height);
+            ctx.drawImage(src, 0, 0, out.width, out.height);
             onSave(out.toDataURL("image/png"));
           }}
         >

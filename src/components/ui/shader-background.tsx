@@ -172,15 +172,18 @@ export function ShaderBackground({ className }: { className?: string }) {
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
     if (!gl) return;
 
+    // Each create* call returns null once the context is lost: then the CSS gradient stays.
     const compile = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
+      const s = gl.createShader(type);
+      if (!s) return null;
       gl.shaderSource(s, src);
       gl.compileShader(s);
       return s;
     };
-    const program = gl.createProgram()!;
+    const program = gl.createProgram();
     const vs = compile(gl.VERTEX_SHADER, VERT);
     const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+    if (!program || !vs || !fs) return;
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
