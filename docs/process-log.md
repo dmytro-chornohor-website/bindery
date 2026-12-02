@@ -628,3 +628,25 @@ A note on Figma: the day-1 drafts (research boards, variables, components, scree
 **What Claude did**
 - Removed the stakeholder's message and the assignment text from the repository, stopped naming private individuals, and paraphrased quotes from working conversations. Then rewrote the git history so none of it remains in old commits either, and set commit authorship to a GitHub no-reply address.
 - Checked the result by searching every commit for the removed strings, and kept a local backup of the old history.
+
+### Genre first, page numbers, Listen where you review, and the ChatGPT bar
+
+**My decisions**
+- A non-writer who wants a book will open ChatGPT first. Bindery has to be clearly better for a book-shaped job, and the docs should say how.
+- The kind of book comes first. I want to write a specific book (a novel, a reference, a memoir), not just drop in a topic, because the genre shapes everything in it.
+- Number the pages while I review chapters, so I see where each part will land.
+- Read-aloud belongs where I review the book, not only on the shared reader.
+
+**What Claude did**
+- Flagged a conflict with my own day-1 finding ("choosing guide or story before I've said anything is unclear") and proposed putting the genre with the idea: genre cards first, auto-picked from the idea if I type first. I agreed.
+- Five genres with their own templates: practical guide, reference (entries by topic), novel with five sub-genres (each with its own opening, titles and cover line), children's story (short read-aloud chapters, adjusted to the child's age) and memoir (first person). The genre also sets the moods, cover art and the questions in Details. Old saved drafts migrate.
+- Page numbers computed the same way as the PDF: each chapter shows its page range, with a marker where each new page begins, in the studio and the reader.
+- Listen on the Book screen (it follows the chapter being read) and on the Done screen.
+- The ChatGPT comparison in the product strategy, a new assumption (A8) with a cheap test, and a short section in the README.
+
+**Corrections**
+- I couldn't find the read-aloud: it existed, but only on the page a shared link opens. A good feature in the wrong place is a missing feature.
+- My first phrasing of the positioning said many books had already been made with Bindery. Claude flagged that as invented (there are no real users yet); we wrote what is true: the home page shows a wall of finished books before you start.
+
+**Learned**
+- New decisions can contradict old findings; the fix was a design that keeps both (genre first, without forcing a choice before the idea).

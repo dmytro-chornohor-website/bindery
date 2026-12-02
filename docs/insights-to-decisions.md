@@ -23,6 +23,8 @@ Every major design decision, the evidence behind it, and where it lives. "Owner"
 | 17 | *Owner:* a first-timer knows PDF, not EPUB | PDF is the main download; "Publishing on Kindle?" explains EPUB, which the prototype doesn't build | Done |
 | 18 | *Owner:* the user chooses length, up to a novel | Length options with honest page counts from the text each length produces | Details, Outline |
 | 19 | Hands-on (Dec 1): Squibler, Automateed and Designrr all ask for an account or payment before showing anything ([research §1.3](research.md#13-hands-on-first-run-december-1-2026)) | *Confirmed* an earlier decision: no sign-up was decided on Nov 30 in the v3 walkthrough. Outline, cover and first chapter with no account, and no pressure tactics such as countdowns | Whole flow |
+| 20 | *Owner:* a non-writer who wants a book will open ChatGPT first | Positioning against a chat: an interview that knows what to ask, an outline that holds the book together, per-chapter Before / After, a finished book with pages, PDF, link and read-aloud ([strategy](product-strategy.md#the-real-alternative-a-chat-window)) | Whole product |
+| 21 | *Owner:* the genre shapes the whole book | The kind of book is the first choice; each genre has its own template, chapters, titles, cover and questions; picked from the idea if typed first | Idea, Details, Outline |
 
 ## Research limitations (stated openly)
 

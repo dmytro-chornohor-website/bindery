@@ -5,7 +5,7 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 ## My method
 
 1. **Rules before work.** Before any research, the AI got my own written rules (my `studio` plugin, see `CLAUDE.md`): never invent data, plan before changing architecture, ask before anything outward-facing, and prove every check with a real run. The project's facts and a dated decision log live in [`08_PROJECT_CONTEXT.md`](08_PROJECT_CONTEXT.md), which the AI reads at the start of every session.
-2. **Research → insight → decision → screen.** Every decision had to point back to evidence. The [insight map](insights-to-decisions.md) traces 19 insights to the screens they shaped.
+2. **Research → insight → decision → screen.** Every decision had to point back to evidence. The [insight map](insights-to-decisions.md) traces 21 insights to the screens they shaped.
 3. **Diverge, then converge.** Three flow options and three visual directions on day 1; I chose, then iterated the screens three times on my own critique ([design history](design-history/)).
 4. **Move into code early.** From day 2 the code is the source of truth, including the design system, so every review is of the real thing, at real screen sizes.
 5. **Independent reviewers, scored honestly.** When the work looked done, I had separate AI reviewers judge it in the role of the people who would: a hiring reviewer, a UX critic, a QA engineer, a staff engineer. Their scores were lower than the AI's own estimate, and I acted on them.
@@ -33,12 +33,12 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 | Day 2 · Dec 1 | Straight to code: the full flow from idea to PDF and share link; a new home page from my reference; scaling up to large desktop monitors; my walkthrough of every studio step → three rounds of fixes |
 | Day 2 · Dec 1 | Four reviews in a hiring reviewer's shoes → bug fixes, docs made to match the product, a stronger path for a topic of your own; five usability sessions; drawn covers for any topic; *Listen* |
 | Day 2 · Dec 1, late | Hands-on competitor teardown: it confirmed the no-sign-up decision made on day 1 |
-| Day 3 · Dec 2 | A senior-level code review, then four phases: bugs, architecture, the design system in code (`/system`), quality and accessibility |
+| Day 3 · Dec 2 | A senior-level code review, then four phases: bugs, architecture, the design system in code (`/system`), quality and accessibility; then my product decisions: genre first (five genres, each writing a different book), page numbers that match the PDF, read-aloud in the studio, and the positioning against ChatGPT |
 
 ## Where AI accelerated the work
 
 - **From decision to working screen in hours.** A direction I chose in the morning was a tested, working screen the same day: the home page, the large-screen scaling and the studio fixes each took hours, not days.
-- **Breadth I couldn't cover alone.** Accessibility checks on every main screen, 44 browser tests, a PDF generator, a share link that carries the whole book with no server.
+- **Breadth I couldn't cover alone.** Accessibility checks on every main screen, 53 browser tests, a PDF generator, a share link that carries the whole book with no server.
 - **Assets in one consistent style.** 33 cover illustrations (15 for the examples, 18 by mood for any topic), 10 chapter illustrations and 4 portraits, sized and checked for stray text.
 - **Reviews on demand.** An independent review of the whole repository took minutes, so I could ask for one at every milestone instead of once at the end.
 
@@ -52,6 +52,10 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 
 ## Where my judgment took over
 
+- **Setting the bar against ChatGPT.** A non-writer who wants a book will open a chat first, so that is the real competitor. I framed Bindery against it: a chat gives text, Bindery gives a book that holds together, shows every change, and ends as something to share ([the comparison](product-strategy.md#the-real-alternative-a-chat-window)).
+- **The kind of book comes first.** I wanted to write a specific book, not drop in a topic: a novel, a reference and a memoir need different structures. I made the genre the first choice. On day 1 I had found that choosing a type before saying anything felt arbitrary, so the genre now sits with the idea: pick it first, or type and it's picked for you.
+- **Page numbers while reviewing.** Seeing which page each part lands on makes the draft feel like the printed book; the numbers match the PDF.
+- **Listening where the reading happens.** Read-aloud existed only on the shared reader; I asked for it where people review the book, on the Book and Done screens.
 - **Holding the visual bar.** I rejected the first design as monotone and generic and drove it to its current look from my own reference.
 - **Choosing honesty over a good-looking number.** When the reviews came back at 70%, I chose to fix the bugs and the overclaiming docs before adding anything new.
 - **Starting from what a person with their own idea sees.** Of the improvements on the table, I chose drawn covers for a topic of your own first: a cover is the first thing someone with their own idea sees, and it was the weakest part of that path.
@@ -73,4 +77,4 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 
 ## Quality
 
-TypeScript strict (including unchecked index access), ESLint with zero warnings and Prettier; 149 unit tests (77 behavioural, plus 72 generated checks that keep colour tokens and type sizes in sync) and 44 browser tests (happy path, every error path, autosave, accessibility on every main screen, responsive from 375 to 3440 px, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere; CI on every push. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Usability results: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).
+TypeScript strict (including unchecked index access), ESLint with zero warnings and Prettier; 184 unit tests (112 behavioural, plus 72 generated checks that keep colour tokens and type sizes in sync) and 53 browser tests (happy path, every error path, autosave, accessibility on every main screen, responsive from 375 to 3440 px, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere; CI on every push. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Usability results: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).

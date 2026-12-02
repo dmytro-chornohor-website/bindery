@@ -10,7 +10,25 @@ People with something worth sharing — know-how, a family story, an idea for a 
 
 ## Who it is for
 
-As the brief defines it: **anyone who wants to create a complete eBook without writing or design skills.** We do not narrow it to a genre or a profession. Both kinds of book are first-class paths — **a guide** (share what you know) and **a story** (fiction of any length) — because the brief's user is defined by missing skills, not by what they want to write. *Decision: owner, 2026-11-30.* Archetypes and evidence: `personas.md`.
+As the brief defines it: **anyone who wants to create a complete eBook without writing or design skills.** We do not narrow it to a genre or a profession. Every kind of book is a first-class path — **a practical guide**, **a reference**, **a novel** (literary, fantasy, science fiction, mystery, romance), **a children's story** and **a memoir** — because the brief's user is defined by missing skills, not by what they want to write. The genre is the first choice, because it shapes every chapter. *Decisions: owner, 2026-11-30 (guide and story) and 2026-12-02 (five genres, chosen first).* Archetypes and evidence: `personas.md`.
+
+## The real alternative: a chat window
+
+Most people who are not writers already know ChatGPT. When one of them decides to write a book, their first move is not to look for a book tool; it is to open a chat and type "write me a book about…". So Bindery's real competitor is not another eBook builder, it is **using a chat for a book-shaped job**. We don't compete with the model (a real Bindery would use one); we compete with the experience around it.
+
+Where a chat breaks down for a book, and what Bindery does instead:
+
+| In a chat | In Bindery |
+|---|---|
+| **A blank box.** You have to know what to ask, and the answer is only as good as the prompt. | **An interview that knows what a book needs:** the kind of book first, then one question at a time with examples to tap. The genre shapes everything that follows: a guide gets steps, a reference gets entries, a novel gets a hero and a plot. |
+| **A book is longer than a conversation.** Long answers get cut off, and later chapters drift from earlier ones. | **The book is a structured thing:** an outline you approve first, then every chapter written against that outline and your answers. |
+| **Changing one part rewrites everything,** and it's hard to see what actually changed. | **One chapter at a time,** with *Before / After*, the changed paragraphs marked, and a choice to keep or revert. Vague requests get coaching, not a fake "done". |
+| **The voice is the model's.** | **Your own stories go in word for word,** as "From the author". |
+| **Text is not a book.** Copy into a document, find a cover, lay it out, number the pages, export. | **A finished book:** a designed cover, chapters laid out as they will print, page numbers that match the PDF, a PDF and a link that opens on any phone. |
+| **One long scroll.** | **A workspace shaped like a book:** edit on one side, read the book on the other; listen to it read aloud; nothing to save, nothing lost. |
+| **Nothing to look at before you start.** | **The outcome first:** the home page shows a wall of finished books before you type a word. |
+
+Where a chat still wins: a quick paragraph, or a power user who enjoys prompting. Bindery's bet is the person who wants **a finished book they're proud to share**, not a pile of text. That bet is assumption **A8** below, with a cheap way to test it.
 
 ## What success looks like (if this shipped)
 
@@ -53,7 +71,7 @@ The prototype sends these as real events (`src/lib/analytics.ts`, to the console
 
 - **Failure recovery:** `chapter_retried` ending in `chapter_ready` ÷ `chapter_failed`, target > 90 %. `pdf_failed` ÷ (`pdf_downloaded` + `pdf_failed`) < 1 %.
 - **Blocked finishes:** `finish_blocked` per finished book. If people keep hitting "chapters still writing", the wait is too long or unclear.
-- **Mis-detected book type:** `kind_overridden` rate. Above 15 %, the guide/story guess on the idea step needs work.
+- **Mis-detected genre:** `genre_overridden` rate. Above 15 %, the genre guess from the idea needs work.
 - **Speed:** Core Web Vitals in the green on real devices (LCP < 2.5 s, INP < 200 ms, CLS < 0.1).
 
 ### How we would read it
@@ -70,7 +88,7 @@ The prototype sends these as real events (`src/lib/analytics.ts`, to the console
 | Time to first value > 3 min | Show the first chapter sooner: write chapter 1 before the cover step |
 | Edit acceptance < 60 % | Offer two rewrites to choose from instead of one |
 | Share rate < 25 % | Test a better link preview and a "send to a friend" step on Done |
-| `kind_overridden` > 15 % | Ask "guide or story?" directly instead of guessing |
+| `genre_overridden` > 15 % | Stop pre-selecting; leave the genre cards unselected until the person picks |
 
 ### First experiments after launch
 
@@ -93,6 +111,7 @@ Events carry no book text, names or photos: only counts, step names and settings
 | A5 | A chapter-scoped editor is enough control; nobody needs a whole-book chat | Users ask for global changes we can't express | Log free-text requests that mention "all chapters" |
 | A6 | Voice dictation helps more than it confuses | Mic is ignored or privacy-worrying | Mic use rate; note any privacy questions |
 | A7 | PDF + a link covers what first-timers need; EPUB is for a few | People look for other formats | EPUB isn't built in the prototype: count opens of "Publishing on Kindle or Apple Books?" vs PDF downloads |
+| A8 | People who would otherwise use a chat get to a finished, shareable book faster and like it more in Bindery | They stay in the chat, or rate the chat result as good | Give the same idea to two small groups (chat vs Bindery); measure time to a shareable PDF, and ask who would send their book to someone |
 
 ## Prioritisation
 
