@@ -43,11 +43,12 @@ export function CoverStep() {
     }, 900);
   };
 
+  const current = coverOf(draft);
+
   const useCover = () => {
-    const picked = coverOf(draft);
     track("cover_selected", {
-      layout: picked.layout,
-      art: picked.art,
+      layout: current.layout,
+      art: current.art,
       brightness: c.brightness,
       titleScale: c.titleScale,
     });
@@ -93,9 +94,9 @@ export function CoverStep() {
               >
                 <Cover
                   {...coverProps}
-                  mood={options[c.variant].mood ?? a.mood}
-                  layout={options[c.variant].layout}
-                  art={options[c.variant].art}
+                  mood={current.mood ?? a.mood}
+                  layout={current.layout}
+                  art={current.art}
                   brightness={c.brightness}
                   titleScale={c.titleScale}
                   seed={c.seed}

@@ -54,10 +54,11 @@ test("the wheel scrolls smoothly, with inertia", async ({ page }) => {
         requestAnimationFrame(tick);
       }),
   );
-  const moving = samples.filter((s, i) => i > 0 && s.y !== samples[i - 1].y);
-  const span = moving.length ? moving.at(-1)!.t - moving[0].t : 0;
-  expect(span).toBeGreaterThan(400);
-  expect(samples.at(-1)!.y).toBeGreaterThan(300);
+  const moving = samples.filter((s, i) => i > 0 && s.y !== samples[i - 1]?.y);
+  const firstMove = moving.at(0);
+  const lastMove = moving.at(-1);
+  expect(firstMove && lastMove ? lastMove.t - firstMove.t : 0).toBeGreaterThan(400);
+  expect(samples.at(-1)?.y).toBeGreaterThan(300);
 });
 
 test("an open dialog stops the page from scrolling behind it", async ({ page }) => {
@@ -87,11 +88,11 @@ test("the big home sections fill at least one screen; the cover row fits in one"
   for (const [width, height] of [
     [1440, 860],
     [3440, 1300],
-  ]) {
+  ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     const heights = await page.evaluate(() =>
-      Object.fromEntries(["covers", "editing", "people"].map((id) => [id, document.getElementById(id)!.offsetHeight])),
+      Object.fromEntries(["covers", "editing", "people"].map((id) => [id, document.getElementById(id)?.offsetHeight ?? 0])),
     );
     for (const [id, h] of Object.entries(heights)) expect(h, `${id} at ${width}×${height}`).toBeGreaterThanOrEqual(height);
     expect(heights.covers, `covers at ${width}×${height}`).toBeLessThanOrEqual(height + 1);

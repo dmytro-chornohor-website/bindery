@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { required } from "../required";
 import { cont, demo, toBook } from "./helpers";
 
 test("happy path: idea → book → PDF and share link", async ({ page, context }) => {
@@ -42,7 +43,7 @@ test("happy path: idea → book → PDF and share link", async ({ page, context 
   await page.getByRole("button", { name: "Download PDF" }).click();
   expect((await download).suggestedFilename()).toBe("dinner-in-twenty.pdf");
 
-  const link = (await page.locator("#share-link").textContent())!;
+  const link = required(await page.locator("#share-link").textContent(), "the share link");
   const reader = await context.newPage();
   await reader.goto(link);
   await expect(reader.getByRole("heading", { level: 1, name: "Dinner in Twenty" })).toBeVisible();

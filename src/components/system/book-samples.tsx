@@ -7,6 +7,7 @@ import { StyleToggle } from "@/components/studio/style-picker";
 import { dinner } from "@/content/books/dinner";
 import { MOOD_ARTS, MOODS } from "@/content/catalog";
 import type { Block, BookStyle, CoverLayout, MoodId } from "@/lib/book";
+import { cycle, must } from "@/lib/invariant";
 import { Group, Section } from "./section";
 
 const COVERS: { layout: CoverLayout; mood: MoodId; art?: string }[] = [
@@ -31,7 +32,7 @@ const SAMPLE: Block[] = [
   { type: "author", text: "Every Sunday my grandma made a huge pot of lentil soup." },
   first("image"),
 ].filter((b): b is Block => !!b);
-const chapter = dinner.chapters[0];
+const chapter = must(dinner.chapters[0], "the Dinner example has chapters");
 const TITLES = dinner.titleOptions;
 
 export function BookSection() {
@@ -52,8 +53,8 @@ export function BookSection() {
           {COVERS.map((c, i) => (
             <li key={i} className="flex flex-col gap-2">
               <Cover
-                title={TITLES[i % TITLES.length].title}
-                subtitle={TITLES[i % TITLES.length].subtitle}
+                title={cycle(TITLES, i).title}
+                subtitle={cycle(TITLES, i).subtitle}
                 kicker={dinner.kicker}
                 author="Maya Ortiz"
                 mood={c.mood}

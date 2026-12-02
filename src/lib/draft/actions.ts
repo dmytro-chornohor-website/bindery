@@ -23,8 +23,9 @@ import {
   type OutlineChapter,
 } from "@/lib/book";
 import { EDIT_ILLUSTRATIONS, MOODS } from "@/content/catalog";
+import { cycle } from "@/lib/invariant";
 import { uid } from "./create";
-import { INTERVIEW_STEPS, type ChatMessage, type Draft, type InterviewStep, type Phase } from "./model";
+import { INTERVIEW_STEPS, type ChapterState, type ChatMessage, type Draft, type InterviewStep, type Phase } from "./model";
 import { chapterSeconds, writingTarget } from "./selectors";
 
 /** Title suggestions shown at a time; "More ideas" pages through the rest. */
@@ -159,8 +160,8 @@ export function nextStep(d: Draft) {
 }
 
 export function previousStep(d: Draft) {
-  const i = INTERVIEW_STEPS.indexOf(d.step);
-  if (i > 0) goToStep(d, INTERVIEW_STEPS[i - 1]);
+  const to = INTERVIEW_STEPS[INTERVIEW_STEPS.indexOf(d.step) - 1];
+  if (to) goToStep(d, to);
 }
 
 // ---------------------------------------------------------------- outline
@@ -187,10 +188,12 @@ export function deleteOutlineChapter(d: Draft, id: string) {
 
 /** Swaps a chapter with its neighbour; false when it is already at that end. */
 export function moveOutlineChapter(d: Draft, index: number, delta: -1 | 1) {
-  const to = index + delta;
-  if (to < 0 || to >= d.outline.length) return false;
+  const a = d.outline[index];
+  const b = d.outline[index + delta];
+  if (!a || !b) return false;
   const next = [...d.outline];
-  [next[index], next[to]] = [next[to], next[index]];
+  next[index] = b;
+  next[index + delta] = a;
   setOutline(d, next);
   return true;
 }
@@ -207,12 +210,10 @@ export function anotherOutline(d: Draft) {
 export function startWriting(d: Draft) {
   d.phase = "cover";
   d.chapters = Object.fromEntries(
-    d.outline.map((c) => [
-      c.id,
-      d.chapters[c.id] && d.chapters[c.id].status === "ready"
-        ? d.chapters[c.id]
-        : { status: "waiting" as const, progress: 0, blocks: [], chat: [] },
-    ]),
+    d.outline.map((c): [string, ChapterState] => {
+      const written = d.chapters[c.id];
+      return [c.id, written?.status === "ready" ? written : { status: "waiting", progress: 0, blocks: [], chat: [] }];
+    }),
   );
   d.activeChapter = d.outline[0]?.id ?? null;
   if (!d.coverChat.length) {
@@ -275,8 +276,7 @@ export type WritingEvent = { type: "started" | "ready" | "failed"; chapterId: st
 export function advanceWriting(d: Draft, dtSeconds: number, failChapterId: string | null): WritingEvent[] {
   const target = writingTarget(d);
   if (!target) return [];
-  const { chapter, index } = target;
-  const s = d.chapters[chapter.id];
+  const { chapter, index, state: s } = target;
   if (!target.writing) {
     s.status = "writing";
     s.progress = 0;
@@ -316,7 +316,10 @@ export function finishAll(d: Draft) {
 /** Failed chapters go back in line; the reader opens the first and follows the writing again. */
 export function retryChapters(d: Draft, ids: string[]) {
   ids.forEach((id) => {
-    d.chapters[id] = { ...d.chapters[id], status: "waiting", progress: 0 };
+    const s = d.chapters[id];
+    if (!s) return;
+    s.status = "waiting";
+    s.progress = 0;
   });
   d.activeChapter = ids[0] ?? d.activeChapter;
   d.follow = true;
@@ -348,11 +351,12 @@ export function selectChapter(d: Draft, id: string) {
 }
 
 export function saveChapterText(d: Draft, id: string, blocks: Block[]) {
-  d.chapters[id].blocks = blocks;
+  const s = d.chapters[id];
+  if (s) s.blocks = blocks;
 }
 
 export function addUserMessage(d: Draft, chapterId: string, text: string, meta: string) {
-  d.chapters[chapterId].chat.push({ id: uid(), from: "user", text, meta });
+  d.chapters[chapterId]?.chat.push({ id: uid(), from: "user", text, meta });
 }
 
 export interface ChapterEditRequest {
@@ -379,7 +383,7 @@ export function applyChapterEdit(d: Draft, { chapterId, draftId, text, fail }: C
   const book = getBook(d.baseId);
   const index = d.outline.findIndex((c) => c.id === chapterId);
   const sourceId = d.outline[index]?.sourceId;
-  const source = book.chapters.find((c) => c.id === sourceId) ?? book.chapters[index % book.chapters.length];
+  const source = book.chapters.find((c) => c.id === sourceId) ?? cycle(book.chapters, Math.max(index, 0));
   const lastAi = [...s.chat].reverse().find((m) => m.from === "ai");
   const res = applyEdit(s.blocks, text, {
     source,
@@ -401,7 +405,7 @@ export function applyChapterEdit(d: Draft, { chapterId, draftId, text, fail }: C
 /** Keep new / Keep original. */
 export function resolvePending(d: Draft, chapterId: string, keep: boolean) {
   const s = d.chapters[chapterId];
-  if (!s.pending) return;
+  if (!s?.pending) return;
   if (keep) s.blocks = s.pending.blocks;
   s.pending = undefined;
   s.chat.push(aiMessage(keep ? "Kept the new version." : "Kept your original. Nothing changed."));
@@ -410,6 +414,7 @@ export function resolvePending(d: Draft, chapterId: string, keep: boolean) {
 /** Thumbs toggle; the first thumbs-down asks what should change. */
 export function rateChapter(d: Draft, chapterId: string, rating: "up" | "down") {
   const s = d.chapters[chapterId];
+  if (!s) return;
   s.rating = s.rating === rating ? undefined : rating;
   if (s.rating === "down" && !s.chat.some((m) => m.text.startsWith("Sorry it missed"))) {
     s.chat.push(aiMessage("Sorry it missed. What should change?", ["Simpler", "More examples", "Shorter"]));

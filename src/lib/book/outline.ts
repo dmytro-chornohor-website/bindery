@@ -1,5 +1,6 @@
 /** The chapter list, and the text each chapter of the book as outlined gets. */
 import type { IconName } from "@/design/icons";
+import { cycle } from "@/lib/invariant";
 import { fill, fillBlock } from "./fill";
 import { CHAPTER_SUMMARY_MAX, CHAPTER_TITLE_MAX, MAX_CHAPTERS } from "./limits";
 import type { Answers, Block, LengthId, OutlineChapter, SourceBook } from "./model";
@@ -33,11 +34,10 @@ export function alternativeOutline(book: SourceBook, a: Answers, current: Outlin
   }));
   const used = new Set(current.map((c) => c.sourceId));
   const unused = all.filter((c) => !used.has(c.sourceId));
-  const first = current[0];
-  const last = current[current.length - 1];
   const middle = current.slice(1, -1).reverse();
-  if (unused.length) middle.splice(Math.min(1, middle.length), 1, unused[0]);
-  return [first, ...middle, last].filter(Boolean);
+  const swapIn = unused[0];
+  if (swapIn) middle.splice(Math.min(1, middle.length), 1, swapIn);
+  return [current.at(0), ...middle, current.at(-1)].filter((c) => c !== undefined);
 }
 
 /** Paste my own outline: one chapter per non-empty line ("1. Title — summary" works too). */
@@ -49,13 +49,13 @@ export function parseOutline(text: string, book: SourceBook): OutlineChapter[] {
     .filter(Boolean)
     .slice(0, MAX_CHAPTERS)
     .map((line, i) => {
-      const [title, ...rest] = line.split(/\s+[—–-]\s+/);
+      const [title = "", ...rest] = line.split(/\s+[—–-]\s+/);
       return {
         id: `own-${i}-${Math.random().toString(36).slice(2, 7)}`,
         // Same limits as renaming a chapter by hand.
         title: title.trim().slice(0, CHAPTER_TITLE_MAX),
         summary: rest.join(" — ").trim().slice(0, CHAPTER_SUMMARY_MAX),
-        icon: icons[i % icons.length],
+        icon: cycle(icons, i),
         sourceId: book.chapters[i % book.chapters.length]?.id ?? null,
       };
     });
@@ -89,7 +89,7 @@ export function chapterBlocks(
   a: Answers,
   outline: OutlineChapter[],
 ): Block[] {
-  const source = book.chapters.find((c) => c.id === ch.sourceId) ?? book.chapters[index % book.chapters.length];
+  const source = book.chapters.find((c) => c.id === ch.sourceId) ?? cycle(book.chapters, index);
   const blocks = source.blocks.map((b) => fillBlock(b, a));
   // Longer books go deeper: every chapter gets its worked example.
   if (a.length !== "short" && source.extraExample) {

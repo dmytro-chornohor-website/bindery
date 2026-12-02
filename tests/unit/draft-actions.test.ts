@@ -22,6 +22,7 @@ import {
   updateAnswers,
   type Draft,
 } from "@/lib/draft";
+import { required } from "../required";
 
 const DINNER = getBook("dinner").idea;
 
@@ -42,7 +43,8 @@ function writeFirstChapter(d: Draft) {
   advanceWriting(d, 60, null);
 }
 
-const first = (d: Draft) => d.chapters[d.outline[0].id];
+const firstId = (d: Draft) => required(d.outline[0], "a first chapter in the outline").id;
+const first = (d: Draft) => required(d.chapters[firstId(d)], "the first chapter's state");
 
 describe("interview", () => {
   it("an example idea brings its answers, and a new topic afterwards clears them", () => {
@@ -75,7 +77,7 @@ describe("interview", () => {
     const written = first(d).blocks;
     startWriting(d);
     expect(first(d)).toMatchObject({ status: "ready", blocks: written });
-    expect(d.outline.slice(1).every((c) => d.chapters[c.id].status === "waiting")).toBe(true);
+    expect(d.outline.slice(1).every((c) => d.chapters[c.id]?.status === "waiting")).toBe(true);
     expect(d.phase).toBe("cover");
   });
 });
@@ -83,21 +85,21 @@ describe("interview", () => {
 describe("writing", () => {
   it("starts the next chapter, moves it forward, and reports it ready with a chat message", () => {
     const d = bookDraft();
-    expect(advanceWriting(d, 0.2, null)).toEqual([{ type: "started", chapterId: d.outline[0].id, index: 0 }]);
+    expect(advanceWriting(d, 0.2, null)).toEqual([{ type: "started", chapterId: firstId(d), index: 0 }]);
     expect(first(d).status).toBe("writing");
     expect(first(d).blocks.length).toBeGreaterThan(0);
 
     expect(advanceWriting(d, 1.1, null)).toEqual([]);
     expect(first(d).progress).toBeCloseTo(0.2);
 
-    expect(advanceWriting(d, 60, null)).toEqual([{ type: "ready", chapterId: d.outline[0].id, index: 0 }]);
+    expect(advanceWriting(d, 60, null)).toEqual([{ type: "ready", chapterId: firstId(d), index: 0 }]);
     expect(first(d)).toMatchObject({ status: "ready", progress: 1 });
-    expect(first(d).chat[0].text).toContain("Chapter 1 is ready");
+    expect(first(d).chat[0]?.text).toContain("Chapter 1 is ready");
   });
 
   it("fails the demo's target halfway, and the next chapter still gets written", () => {
     const d = bookDraft();
-    const target = d.outline[0].id;
+    const target = firstId(d);
     advanceWriting(d, 0.2, target);
     expect(advanceWriting(d, 1, target)).toEqual([]);
     expect(advanceWriting(d, 2.5, target)).toEqual([{ type: "failed", chapterId: target, index: 0 }]);
@@ -113,16 +115,16 @@ describe("writing", () => {
 
   it("Skip wait finishes everything that isn't failed", () => {
     const d = bookDraft();
-    advanceWriting(d, 0.2, d.outline[0].id);
-    advanceWriting(d, 5, d.outline[0].id);
+    advanceWriting(d, 0.2, firstId(d));
+    advanceWriting(d, 5, firstId(d));
     finishAll(d);
     expect(first(d).status).toBe("failed");
-    expect(d.outline.slice(1).every((c) => d.chapters[c.id].status === "ready")).toBe(true);
+    expect(d.outline.slice(1).every((c) => d.chapters[c.id]?.status === "ready")).toBe(true);
   });
 
   it("retry puts a failed chapter back in line and follows it", () => {
     const d = bookDraft();
-    const id = d.outline[0].id;
+    const id = firstId(d);
     advanceWriting(d, 0.2, id);
     advanceWriting(d, 5, id);
     d.follow = false;
@@ -133,7 +135,8 @@ describe("writing", () => {
 
   it("removing a chapter opens the one before it, or the cover", () => {
     const d = bookDraft();
-    const [a, b] = d.outline;
+    const a = required(d.outline[0], "chapter 1");
+    const b = required(d.outline[1], "chapter 2");
     removeChapter(d, b.id);
     expect(d.outline.map((c) => c.id)).not.toContain(b.id);
     expect(d.chapters[b.id]).toBeUndefined();
@@ -148,7 +151,7 @@ describe("editing a chapter", () => {
   function proposed() {
     const d = bookDraft();
     writeFirstChapter(d);
-    const ok = applyChapterEdit(d, { chapterId: d.outline[0].id, draftId: d.id, text: "Shorter", fail: false });
+    const ok = applyChapterEdit(d, { chapterId: firstId(d), draftId: d.id, text: "Shorter", fail: false });
     return { d, ok };
   }
 
@@ -161,7 +164,7 @@ describe("editing a chapter", () => {
   it("a reply for a replaced book, or a demo failure, changes nothing", () => {
     const d = bookDraft();
     writeFirstChapter(d);
-    const id = d.outline[0].id;
+    const id = firstId(d);
     expect(applyChapterEdit(d, { chapterId: id, draftId: "old", text: "Shorter", fail: false })).toBe(false);
     expect(applyChapterEdit(d, { chapterId: id, draftId: d.id, text: "Shorter", fail: true })).toBe(false);
     expect(first(d).pending).toBeUndefined();
@@ -169,8 +172,8 @@ describe("editing a chapter", () => {
 
   it("Keep new takes the proposed version", () => {
     const { d } = proposed();
-    const next = first(d).pending!.blocks;
-    resolvePending(d, d.outline[0].id, true);
+    const next = required(first(d).pending, "a proposed version").blocks;
+    resolvePending(d, firstId(d), true);
     expect(first(d).blocks).toEqual(next);
     expect(first(d).pending).toBeUndefined();
   });
@@ -178,7 +181,7 @@ describe("editing a chapter", () => {
   it("Keep original leaves the text as it was", () => {
     const { d } = proposed();
     const before = first(d).blocks;
-    resolvePending(d, d.outline[0].id, false);
+    resolvePending(d, firstId(d), false);
     expect(first(d).blocks).toEqual(before);
     expect(first(d).pending).toBeUndefined();
   });
@@ -186,7 +189,7 @@ describe("editing a chapter", () => {
   it("thumbs toggle, and the first thumbs-down asks once what should change", () => {
     const d = bookDraft();
     writeFirstChapter(d);
-    const id = d.outline[0].id;
+    const id = firstId(d);
     rateChapter(d, id, "down");
     rateChapter(d, id, "down");
     expect(first(d).rating).toBeUndefined();
@@ -202,7 +205,7 @@ describe("cover", () => {
     const mood = d.answers.mood;
     newCovers(d);
     pickCover(d, 2);
-    const picked = coverOptions(TEMPLATES.guide, 1, mood)[2];
+    const picked = required(coverOptions(TEMPLATES.guide, 1, mood)[2], "a third cover");
     chooseCover(d);
     expect(d.answers.mood).toBe(picked.mood);
     expect(d.phase).toBe("book");

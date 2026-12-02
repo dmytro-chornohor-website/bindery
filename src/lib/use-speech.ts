@@ -133,8 +133,10 @@ export function useSpeech(onFinal: (text: string) => void, demoText?: string) {
       let pending = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i];
-        if (res.isFinal) finalRef.current(res[0].transcript.trim());
-        else pending += res[0].transcript;
+        const transcript = res?.[0]?.transcript;
+        if (!res || transcript === undefined) continue;
+        if (res.isFinal) finalRef.current(transcript.trim());
+        else pending += transcript;
       }
       setInterim(pending.trim());
     };

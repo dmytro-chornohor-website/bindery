@@ -1,5 +1,6 @@
 import { bookPages, chapterImage, coverPick, getBook, wordsIn } from "@/lib/book";
 import { kickerOf, type Draft } from "./draft";
+import { must } from "./invariant";
 import type { SharedBook } from "./share";
 
 /** Words and pages of the finished book, as they come out in the A5 PDF. */
@@ -28,16 +29,17 @@ export function toShared(d: Draft): SharedBook {
     style: d.style,
     signature: d.signature,
     photo: d.photo,
-    chapters: d.outline
-      .filter((c) => d.chapters[c.id]?.status === "ready")
-      .map((c) => ({ title: c.title, blocks: d.chapters[c.id].blocks, image: chapterImage(book, c) })),
+    chapters: d.outline.flatMap((c) => {
+      const s = d.chapters[c.id];
+      return s?.status === "ready" ? [{ title: c.title, blocks: s.blocks, image: chapterImage(book, c) }] : [];
+    }),
   };
 }
 
 /** An example book, as a reader would see it (Welcome → "See what you'll get"). */
 export function exampleShared(id: string): SharedBook {
   const book = getBook(id);
-  const t = book.titleOptions[0];
+  const t = must(book.titleOptions[0], `example book "${id}" has no title`);
   return {
     v: 1,
     title: t.title,

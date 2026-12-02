@@ -2,6 +2,7 @@ import type { IconName } from "@/design/icons";
 import { EXAMPLE_BOOKS } from "@/content/books";
 import { COVER_ARTS } from "@/content/catalog";
 import type { CoverLayout, BookKind, MoodId } from "@/lib/book";
+import { cycle, must } from "@/lib/invariant";
 
 export interface HomeCover {
   key: string;
@@ -21,7 +22,7 @@ export interface HomeCover {
  */
 export function homeCovers(): HomeCover[] {
   return EXAMPLE_BOOKS.flatMap((book) => {
-    const arts = COVER_ARTS[book.id];
+    const arts = must(COVER_ARTS[book.id], `example book "${book.id}" has no cover art`);
     return book.titleOptions.map((t, j) => ({
       key: `${book.id}-${j}`,
       bookId: book.id,
@@ -30,7 +31,7 @@ export function homeCovers(): HomeCover[] {
       kicker: book.kicker,
       mood: book.defaultMood,
       layout: "art" as const,
-      art: arts[j % arts.length],
+      art: cycle(arts, j),
       seed: j,
     }));
   });
@@ -40,7 +41,12 @@ export function homeCovers(): HomeCover[] {
 function mix(covers: HomeCover[]) {
   const byBook = EXAMPLE_BOOKS.map((b) => covers.filter((c) => c.bookId === b.id));
   const out: HomeCover[] = [];
-  for (let i = 0; out.length < covers.length; i++) byBook.forEach((list) => list[i] && out.push(list[i]));
+  for (let i = 0; out.length < covers.length; i++) {
+    for (const list of byBook) {
+      const cover = list[i];
+      if (cover) out.push(cover);
+    }
+  }
   return out;
 }
 

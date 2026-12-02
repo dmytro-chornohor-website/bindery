@@ -7,14 +7,19 @@ import { color, cssVar, type ColorToken } from "@/design/tokens";
 // The :root block of globals.css: every custom property, with var() references resolved to their final value.
 const css = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
 const root = css.slice(css.indexOf("\n:root {"), css.indexOf("\n@theme inline {"));
-const vars = new Map([...root.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [`--${m[1]}`, m[2].trim()]));
+const vars = new Map(
+  [...root.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map(([, name = "", value = ""]): [string, string] => [
+    `--${name}`,
+    value.trim(),
+  ]),
+);
 
 function resolve(name: string, seen = new Set<string>()): string {
   const value = vars.get(name);
   if (value === undefined) throw new Error(`${name} is not defined in globals.css :root`);
   if (seen.has(name)) throw new Error(`${name} refers to itself`);
-  const ref = value.match(/^var\((--[a-z0-9-]+)\)$/);
-  return ref ? resolve(ref[1], seen.add(name)) : value.toLowerCase();
+  const ref = value.match(/^var\((--[a-z0-9-]+)\)$/)?.[1];
+  return ref ? resolve(ref, seen.add(name)) : value.toLowerCase();
 }
 
 describe("design tokens: src/design/tokens.ts mirrors globals.css", () => {
@@ -42,7 +47,7 @@ describe("design tokens: src/design/tokens.ts mirrors globals.css", () => {
 describe("type scale: cn() knows every text-* size in @theme", () => {
   // If tailwind-merge doesn't know a size, it takes it for a colour and drops `text-ink` (or the size).
   const theme = css.slice(css.indexOf("\n@theme inline {"));
-  const sizes = [...theme.matchAll(/--text-([a-z0-9-]+):/g)].map((m) => m[1]).filter((name) => !name.includes("--"));
+  const sizes = [...theme.matchAll(/--text-([a-z0-9-]+):/g)].flatMap(([, name]) => (name && !name.includes("--") ? [name] : []));
 
   it.each(sizes)("text-%s survives next to a text colour", (size) => {
     expect(cn("text-ink", `text-${size}`)).toBe(`text-ink text-${size}`);

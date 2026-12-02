@@ -8,12 +8,14 @@ async function downloadPdf(page: Page, click: () => Promise<void>) {
   page.on("console", (m) => /can't wrap|bigger than available/i.test(m.text()) && warnings.push(m.text()));
   const download = page.waitForEvent("download", { timeout: 90_000 });
   await click();
-  const raw = readFileSync((await (await download).path())!, "latin1");
+  const raw = readFileSync(await (await download).path(), "latin1");
   return { raw, warnings };
 }
 
 const sizes = (raw: string) =>
-  [...raw.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map((m) => `${Math.round(+m[1])}x${Math.round(+m[2])}`);
+  [...raw.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map(
+    ([, w, h]) => `${Math.round(Number(w))}x${Math.round(Number(h))}`,
+  );
 
 test("an illustrated example prints as A5 with the brand fonts and no layout overflow", async ({ page }) => {
   await page.goto("/b#example=dinner");

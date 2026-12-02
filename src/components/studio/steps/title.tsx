@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
+import { cycle } from "@/lib/invariant";
 import { shrinkImage, shrinkSignature } from "@/lib/images";
 import { DUR, EASE_OUT, SPRING } from "@/design/motion";
 import { getBook, TEXT_LIMITS, titleOptions } from "@/lib/book";
@@ -21,10 +22,7 @@ export function TitleStep() {
   const { next, back } = useStepNav();
   const a = draft.answers;
   const all = titleOptions(getBook(draft.baseId), a);
-  const shown = Array.from(
-    { length: Math.min(TITLES_PER_PAGE, all.length) },
-    (_, i) => all[(draft.titleOffset + i) % all.length],
-  );
+  const shown = Array.from({ length: Math.min(TITLES_PER_PAGE, all.length) }, (_, i) => cycle(all, draft.titleOffset + i));
   const isOwn = !all.some((o) => o.title === a.title);
   const [own, setOwn] = useState(isOwn);
   const [sigOpen, setSigOpen] = useState(false);

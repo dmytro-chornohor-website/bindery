@@ -32,7 +32,7 @@ export function useChapterEdit({
 
   const send = (text: string, meta: string) => {
     if (!chapter) return;
-    track("edit_requested", { chapter: index + 1, via: meta.split(" ")[0].toLowerCase() });
+    track("edit_requested", { chapter: index + 1, via: (meta.split(" ")[0] ?? meta).toLowerCase() });
     dispatch(addUserMessage, chapter.id, text, meta);
     setBusy(true);
     later(() => {

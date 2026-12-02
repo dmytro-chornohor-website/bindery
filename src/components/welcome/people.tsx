@@ -47,15 +47,15 @@ const DOTS = [
   { cls: "left-[91%] top-[8%]", dot: "size-[0.5625rem] bg-accent" },
 ];
 
-function Dot({ p, i }: { p: MotionValue<number>; i: number }) {
+function Dot({ p, i, dot }: { p: MotionValue<number>; i: number; dot: (typeof DOTS)[number] }) {
   const dir = i % 2 ? -1 : 1;
   // Three points read as an arc rather than a straight slide.
   const x = useTransform(p, [i * 0.03, 0.4, 0.85], [`${-dir * 9}vw`, `${-dir * 1.8}vw`, "0vw"]);
   const y = useTransform(p, [i * 0.03, 0.4, 0.85], [62, -48 - i * 7, 0]);
   const opacity = useSlice(p, i * 0.03, 0.3, [0, 1]);
   return (
-    <motion.span aria-hidden style={{ x, y, opacity }} className={cn("pointer-events-none absolute", DOTS[i].cls)}>
-      <i className={cn("block rounded-full", DOTS[i].dot)} />
+    <motion.span aria-hidden style={{ x, y, opacity }} className={cn("pointer-events-none absolute", dot.cls)}>
+      <i className={cn("block rounded-full", dot.dot)} />
     </motion.span>
   );
 }
@@ -176,8 +176,8 @@ export function People() {
         >
           <motion.path d={PHONE_WAVE} fill="none" stroke="var(--border-strong)" strokeWidth={1.5} style={{ pathLength: trace }} />
         </motion.svg>
-        {DOTS.map((_, i) => (
-          <Dot key={i} p={p} i={i} />
+        {DOTS.map((dot, i) => (
+          <Dot key={i} p={p} i={i} dot={dot} />
         ))}
         <ul className="grid grid-cols-2 grid-rows-[15rem_15rem] md:grid-cols-4 md:grid-rows-1">
           {PEOPLE.map((person, i) => (

@@ -29,12 +29,14 @@ export function bookPages(chapters: PageChapter[], style: BookStyle, hasAboutPag
 
 /** Pages for an outline as it would be written: per chapter, and for the whole book. */
 export function outlinePages(book: SourceBook, a: Answers, outline: OutlineChapter[], style: BookStyle) {
-  const chapters = outline.map((ch, i) => ({
-    blocks: chapterBlocks(book, ch, i, a, outline),
-    hasImage: !!chapterImage(book, ch),
-  }));
+  const chapters = outline.map((chapter, i) => {
+    const blocks = chapterBlocks(book, chapter, i, a, outline);
+    const hasImage = !!chapterImage(book, chapter);
+    return { chapter, blocks, hasImage, pages: chapterPages(blocks, style, hasImage) };
+  });
   return {
-    perChapter: chapters.map((c) => chapterPages(c.blocks, style, c.hasImage)),
+    /** The outline's chapters, in order, each with its page count. */
+    perChapter: chapters.map(({ chapter, pages }) => ({ chapter, pages })),
     total: bookPages(chapters, style, !!a.author.trim()),
   };
 }

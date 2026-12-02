@@ -4,6 +4,7 @@ import { ART_TONE, MOOD_ARTS, MOODS_BY_KIND } from "@/content/catalog";
 import { coverOptions, coverPick, getBook } from "@/lib/book";
 import { decodeBook, encodeBook } from "@/lib/share";
 import { exampleShared } from "@/lib/export";
+import { required } from "../required";
 
 describe("cover options", () => {
   const custom = TEMPLATES.guide;
@@ -21,7 +22,7 @@ describe("cover options", () => {
   });
 
   it("a pick stays the same after its mood becomes the book's mood", () => {
-    const picked = coverOptions(custom, 1, "warm")[2];
+    const picked = required(coverOptions(custom, 1, "warm")[2], "a third cover");
     expect(coverPick(custom, { seed: 1, variant: 2 }, picked.mood)).toEqual(picked);
   });
 
@@ -38,7 +39,7 @@ describe("cover options", () => {
 
   it("a share link can only point the cover at our own pictures", () => {
     const book = { ...exampleShared("dinner"), coverArt: "https://evil.example/x.jpg" };
-    const back = decodeBook(encodeBook(book))!;
+    const back = required(decodeBook(encodeBook(book)), "the decoded book");
     expect(back.coverArt).toBeUndefined();
     expect(back.layout).not.toBe("art");
   });

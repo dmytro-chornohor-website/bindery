@@ -10,7 +10,7 @@ export function topicFrom(idea: string) {
   t = t.replace(/\s+/g, " ").trim();
   if (!t) return "your idea";
   // keep acronyms and proper nouns (e.g. "AI", "Lisbon"), lowercase only the first letter of a normal word
-  return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+  return /^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
 }
 
 const SMALL_WORDS = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "with"]);
@@ -27,7 +27,7 @@ export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** For titles only: "starting a vegetable garden on a small balcony" → "starting a vegetable garden". */
 export function titleTopic(idea: string) {
   const topic = topicFrom(idea);
-  const cut = topic.split(/\s+(?:on|for|in|with|at|when|while|without|using)\s+/i)[0];
+  const cut = topic.split(/\s+(?:on|for|in|with|at|when|while|without|using)\s+/i)[0] ?? topic;
   return cut.split(/\s+/).length >= 2 ? cut : topic;
 }
 

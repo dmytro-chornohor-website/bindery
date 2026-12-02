@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exampleShared } from "@/lib/export";
 import { decodeBook, encodeBook, shareUrl, type SharedBook } from "@/lib/share";
+import { required } from "../required";
 
 describe("share link", () => {
   it("round-trips a whole book", () => {
@@ -27,7 +28,7 @@ describe("share link", () => {
     };
     const url = shareUrl(book, "https://x.test");
     expect(url.length).toBeLessThan(12000);
-    const back = decodeBook(url.split("#")[1])!;
+    const back = required(decodeBook(url.split("#")[1] ?? ""), "the decoded book");
     expect(back.photo).toBeUndefined();
     expect(back.signature).toBeUndefined();
     expect(back.title).toBe(book.title);

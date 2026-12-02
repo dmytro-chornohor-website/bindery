@@ -99,11 +99,12 @@ export function ChapterPills({ draft, view, onView }: { draft: Draft; view: stri
 /** A failed chapter elsewhere in the book: one tap opens it to retry. */
 export function FailedChapterLink({ draft, view, onView }: { draft: Draft; view: string; onView: (id: string) => void }) {
   const failedIdx = draft.outline.findIndex((c) => draft.chapters[c.id]?.status === "failed");
-  if (failedIdx < 0 || draft.outline[failedIdx].id === view) return null;
+  const failed = draft.outline[failedIdx];
+  if (!failed || failed.id === view) return null;
   return (
     <button
       type="button"
-      onClick={() => onView(draft.outline[failedIdx].id)}
+      onClick={() => onView(failed.id)}
       className="inline-flex items-center gap-1.5 rounded-full border border-line-danger bg-tint-danger px-3 py-1.5 text-label-s font-medium text-ink-danger"
     >
       <Icon name="danger" size={16} className="text-icon-danger" />

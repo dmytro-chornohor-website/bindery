@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { Cover } from "@/components/book/cover";
 import {
   CHAPTER_TITLE_MAX,
-  coverOptions,
+  coverPick,
   getBook,
   LENGTHS,
   MAX_CHAPTERS,
@@ -152,9 +152,9 @@ export function OutlineStep() {
   const a = draft.answers;
   const book = getBook(draft.baseId);
   // The cover the book will start with, so the summary card already looks like the book.
-  const preview = coverOptions(book, 0, a.mood)[0];
+  const preview = coverPick(book, { seed: 0, variant: 0 }, a.mood);
   const tooFew = draft.outline.length < MIN_CHAPTERS;
-  const { perChapter: pages, total: totalPages } = outlinePages(book, a, draft.outline, draft.style);
+  const { perChapter, total: totalPages } = outlinePages(book, a, draft.outline, draft.style);
   // A portrait illustration of this book fits the tall column; templates keep the generic one.
   const asideArt = COVER_ARTS[book.id]?.[1] ?? "/images/step-outline.jpg";
 
@@ -177,7 +177,8 @@ export function OutlineStep() {
   }, []);
 
   // Parsed once per edit of the pasted text, so the preview, the count and "Use this outline" share the same ids.
-  const parsed = useMemo(() => parseOutline(pasted, book), [pasted, book]);
+  const baseId = draft.baseId;
+  const parsed = useMemo(() => parseOutline(pasted, getBook(baseId)), [pasted, baseId]);
 
   const meta = [
     a.kind === "guide" ? "Guide" : "Story",
@@ -239,12 +240,12 @@ export function OutlineStep() {
           className="mt-5 flex flex-col gap-2"
         >
           <AnimatePresence initial={false}>
-            {draft.outline.map((ch, i) => (
+            {perChapter.map(({ chapter: ch, pages }, i) => (
               <ChapterRow
                 key={ch.id}
                 ch={ch}
                 index={i}
-                pages={pages[i]}
+                pages={pages}
                 canDelete={draft.outline.length > MIN_CHAPTERS}
                 onRename={(title) => dispatch(renameOutlineChapter, ch.id, title)}
                 onDelete={() => dispatch(deleteOutlineChapter, ch.id)}

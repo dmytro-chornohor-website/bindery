@@ -11,9 +11,11 @@ const rootBlock = css.slice(css.indexOf("\n:root {"), css.indexOf("\n@theme inli
 const themeBlock = css.slice(css.indexOf("\n@theme inline {"), css.indexOf("\n@layer base {"));
 
 const declarations = (block: string) =>
-  [...block.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((m) => ({ name: m[1], value: m[2].trim().replace(/\s+/g, " ") }));
+  [...block.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].flatMap(([, name, value]) =>
+    name && value ? [{ name, value: value.trim().replace(/\s+/g, " ") }] : [],
+  );
 
-const root = new Map(declarations(rootBlock).map((d) => [d.name, d.value]));
+const root = new Map(declarations(rootBlock).map((d): [string, string] => [d.name, d.value]));
 const theme = declarations(themeBlock);
 
 /** A :root token's own value (one level, e.g. "var(--sky-50)" or "140ms"). */

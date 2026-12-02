@@ -69,19 +69,19 @@ export function applyEdit(blocks: Block[], request: string, ctx: EditContext): E
   const done: string[] = [];
   const kinds: string[] = [];
 
-  const removeMatch = text.match(RX.remove);
-  if (removeMatch) {
-    const word = removeMatch[2].toLowerCase().replace(/s$/, "");
+  const removeTarget = text.match(RX.remove)?.[2];
+  if (removeTarget) {
+    const word = removeTarget.toLowerCase().replace(/s$/, "");
     if (word.length > 2) {
       const before = next.length;
       next = next.filter(
         (b) => !(b.type === "p" && b.text.toLowerCase().includes(word)) || next.filter((x) => x.type === "p").length <= 2,
       );
       if (next.length < before) {
-        done.push(`the bit about ${removeMatch[2]} is gone`);
+        done.push(`the bit about ${removeTarget} is gone`);
         kinds.push("remove");
       } else {
-        done.push(`I couldn't find anything about ${removeMatch[2]}, so nothing was removed`);
+        done.push(`I couldn't find anything about ${removeTarget}, so nothing was removed`);
       }
     }
   }

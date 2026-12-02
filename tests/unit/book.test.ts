@@ -19,6 +19,10 @@ import {
   titleTopic,
   topicFrom,
 } from "@/lib/book";
+import { required } from "../required";
+
+/** "Dinner in Twenty", the first example book. */
+const FIRST_EXAMPLE = required(EXAMPLE_BOOKS[0], "an example book");
 
 const base: Answers = {
   idea: "Starting a vegetable garden on a small balcony",
@@ -90,7 +94,7 @@ describe("filling the user's words", () => {
   });
 
   it("puts the user's story into the book verbatim", () => {
-    const book = EXAMPLE_BOOKS[0];
+    const book = FIRST_EXAMPLE;
     const a = { ...base, idea: book.idea, touch: "My grandma's soup.", include: [] };
     const outline = buildOutline(book, a);
     const all = outline.flatMap((ch, i) => chapterBlocks(book, ch, i, a, outline));
@@ -98,14 +102,14 @@ describe("filling the user's words", () => {
   });
 
   it("keeps example titles as written", () => {
-    expect(titleOptions(EXAMPLE_BOOKS[0], base)[0].title).toBe("Dinner in Twenty");
+    expect(titleOptions(FIRST_EXAMPLE, base)[0]?.title).toBe("Dinner in Twenty");
     expect(fill("{Topic} for {audience}", base)).toBe("Starting a vegetable garden on a small balcony for busy parents");
   });
 });
 
 describe("outline", () => {
   it("short books skip optional chapters, medium adds them, long adds the long-only ones too", () => {
-    const book = EXAMPLE_BOOKS[0];
+    const book = FIRST_EXAMPLE;
     expect(buildOutline(book, base)).toHaveLength(book.chapters.filter((c) => !c.optional && !c.longOnly).length);
     expect(buildOutline(book, { ...base, length: "medium" })).toHaveLength(book.chapters.filter((c) => !c.longOnly).length);
     expect(buildOutline(book, { ...base, length: "long" })).toHaveLength(book.chapters.length);
@@ -114,7 +118,7 @@ describe("outline", () => {
   it("parses a pasted outline, one chapter per line", () => {
     const out = parseOutline("1. Why I started — the spark\n- The first month\n\n• What I'd change", TEMPLATES.guide);
     expect(out.map((c) => c.title)).toEqual(["Why I started", "The first month", "What I'd change"]);
-    expect(out[0].summary).toBe("the spark");
+    expect(out[0]?.summary).toBe("the spark");
   });
 });
 
@@ -158,7 +162,7 @@ describe("chapter editor", () => {
   });
 
   // A real chapter of an example book, with no story given yet.
-  const ch = EXAMPLE_BOOKS[0].chapters[0];
+  const ch = required(FIRST_EXAMPLE.chapters[0], "a chapter");
   const chCtx = { source: ch, touch: "", illustration: "/x.jpg", kind: "guide" as const };
 
   it("asks for the story, then takes the next message as that story, word for word", () => {
@@ -206,7 +210,7 @@ describe("cover editor", () => {
 });
 
 describe("length and limits", () => {
-  const dinner = EXAMPLE_BOOKS[0];
+  const dinner = FIRST_EXAMPLE;
 
   it("longer books really get more pages, and the count matches what is written", () => {
     const short = plannedPages(dinner, { ...base, idea: dinner.idea }, "short");
@@ -218,13 +222,13 @@ describe("length and limits", () => {
     const long = "x".repeat(200);
     const out = parseOutline(`7. First\n- Second\n${long}`, dinner);
     expect(out.map((c) => c.title.length <= CHAPTER_TITLE_MAX)).toEqual([true, true, true]);
-    expect(out[0].title).toBe("First");
-    expect(out[1].title).toBe("Second");
+    expect(out[0]?.title).toBe("First");
+    expect(out[1]?.title).toBe("Second");
   });
 });
 
 describe("the author's story and Leave out", () => {
-  const book = EXAMPLE_BOOKS[0];
+  const book = FIRST_EXAMPLE;
   const story = "My grandma's soup.";
 
   it("lands in the book even when 'must include' names a chapter a short book doesn't have", () => {
@@ -238,7 +242,7 @@ describe("the author's story and Leave out", () => {
     const a = { ...base, idea: book.idea, touch: story, include: ["pantry"] };
     const outline = [...buildOutline(book, a)].reverse();
     const target = outline.findIndex((c) => /pantry/i.test(c.title));
-    const blocks = chapterBlocks(book, outline[target], target, a, outline);
+    const blocks = chapterBlocks(book, required(outline[target], "the pantry chapter"), target, a, outline);
     expect(blocks.some((b) => b.type === "author")).toBe(true);
   });
 

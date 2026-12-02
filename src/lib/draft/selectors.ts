@@ -38,13 +38,14 @@ export function secondsLeft(d: Draft) {
  * user goes back to change the cover.
  */
 export function writingTarget(d: Draft) {
-  const started = d.outline.some((c) => d.chapters[c.id] && d.chapters[c.id].status !== "waiting");
+  const started = d.outline.some((c) => (d.chapters[c.id]?.status ?? "waiting") !== "waiting");
   if (d.phase !== "book" && !(d.phase === "cover" && started)) return null;
   const writing = d.outline.findIndex((c) => d.chapters[c.id]?.status === "writing");
   const index = writing >= 0 ? writing : d.outline.findIndex((c) => d.chapters[c.id]?.status === "waiting");
-  if (index < 0) return null;
   const chapter = d.outline[index];
-  return { chapter, index, writing: writing >= 0, progress: d.chapters[chapter.id].progress };
+  const state = chapter && d.chapters[chapter.id];
+  if (!chapter || !state) return null;
+  return { chapter, state, index, writing: writing >= 0, progress: state.progress };
 }
 
 export function kickerOf(d: Draft) {

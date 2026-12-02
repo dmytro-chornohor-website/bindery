@@ -102,6 +102,7 @@ export function CoverStrip({ covers }: { covers: HomeCover[] }) {
     // Hold still until the row is almost fully on screen, so the first cover is seen whole; rewind once it's gone.
     const view = new IntersectionObserver(
       ([entry]) => {
+        if (!entry) return;
         cancelAnimationFrame(raf);
         raf = 0;
         last = 0;

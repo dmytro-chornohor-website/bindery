@@ -25,8 +25,8 @@ type State = { kind: "loading" } | { kind: "broken" } | { kind: "ok"; book: Shar
 function readHash(): State {
   const hash = window.location.hash.slice(1);
   if (!hash) return { kind: "broken" };
-  const example = hash.match(/^example=(dinner|freelance|lighthouse|kite)$/);
-  if (example) return { kind: "ok", book: exampleShared(example[1]) };
+  const exampleId = hash.match(/^example=(dinner|freelance|lighthouse|kite)$/)?.[1];
+  if (exampleId) return { kind: "ok", book: exampleShared(exampleId) };
   const book = decodeBook(hash);
   return book ? { kind: "ok", book } : { kind: "broken" };
 }

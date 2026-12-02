@@ -6,6 +6,7 @@ import { type Block, shows } from "@/lib/book";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { track } from "@/lib/analytics";
+import { cycle } from "@/lib/invariant";
 import { DUR, EASE_OUT } from "@/design/motion";
 import type { SharedBook } from "@/lib/share";
 
@@ -114,13 +115,14 @@ export function useReadAloud(book: SharedBook) {
       const voice = pickVoice();
       const say = (i: number) => {
         if (id !== run.current) return;
-        if (i >= segments.length) {
+        const segment = segments[i];
+        if (!segment) {
           setStatus("idle");
           setIndex(0);
           return;
         }
         setIndex(i);
-        const u = new SpeechSynthesisUtterance(segments[i].text);
+        const u = new SpeechSynthesisUtterance(segment.text);
         u.lang = voice?.lang ?? "en-US";
         if (voice) u.voice = voice;
         u.rate = speed;
@@ -168,7 +170,7 @@ export function useReadAloud(book: SharedBook) {
     else setIndex(to);
   };
   const cycleRate = () => {
-    const next = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+    const next = cycle(RATES, RATES.indexOf(rate) + 1);
     setRate(next);
     if (status === "playing") speakFrom(index, next);
   };
