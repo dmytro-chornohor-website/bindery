@@ -56,6 +56,11 @@ test("a blocked microphone explains how to allow it and offers the demo", async 
     // Chromium also ships an unprefixed SpeechRecognition, which the app prefers — replace both.
     (window as unknown as Record<string, unknown>).SpeechRecognition = Blocked;
     (window as unknown as Record<string, unknown>).webkitSpeechRecognition = Blocked;
+    // A microphone is plugged in (CI machines have none), so the browser's own "blocked" answer is what we test.
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: { enumerateDevices: async () => [{ kind: "audioinput", deviceId: "mic", label: "", groupId: "" }] },
+    });
   });
   await page.goto("/create");
   await page.getByRole("button", { name: "Quick family dinners" }).click();
