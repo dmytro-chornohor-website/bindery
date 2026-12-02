@@ -8,7 +8,7 @@ Built for the Contrast UX *Product Design Builder* home assignment.
 - **Process — how the work used AI:** [`docs/process.md`](docs/process.md) (the short version) · full log in [`docs/process-log.md`](docs/process-log.md)
 - **Usability tests:** five people went through the prototype; results and plan in [`docs/usability-test-plan.md`](docs/usability-test-plan.md)
 - **Research:** [`docs/research.md`](docs/research.md) · [`docs/insights-to-decisions.md`](docs/insights-to-decisions.md) · [`docs/product-strategy.md`](docs/product-strategy.md)
-- **Design system:** lives in the code: tokens in [`src/app/globals.css`](src/app/globals.css), primitives in [`src/components/ui`](src/components/ui); reference in [`docs/design-system.md`](docs/design-system.md)
+- **Design system:** live at [`/system`](https://bindery-flax.vercel.app/system) (every token and component rendered from the code). Tokens in [`src/app/globals.css`](src/app/globals.css) (values for the PDF and canvas in [`src/design/tokens.ts`](src/design/tokens.ts), kept equal by a unit test), primitives in [`src/components/ui`](src/components/ui); rules in [`docs/design-system.md`](docs/design-system.md)
 
 ## Try it in two minutes
 

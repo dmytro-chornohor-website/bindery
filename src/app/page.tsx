@@ -61,12 +61,15 @@ export default function Welcome() {
             </Link>
             <p className="mt-2 text-body-s text-ink-2">Bring an idea. Leave with a book.</p>
           </div>
-          <nav aria-label="Footer" className="flex gap-6 text-body-s text-ink-2">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-body-s text-ink-2">
             {NAV.map((n) => (
               <a key={n.href} href={n.href} className="grid min-h-11 items-center hover:text-ink-sky">
                 {n.label}
               </a>
             ))}
+            <Link href="/system" className="grid min-h-11 items-center hover:text-ink-sky">
+              Design system
+            </Link>
           </nav>
           <p className="basis-full text-caption text-ink-2">
             Bindery is a design prototype. Books are simulated: no real AI runs here. Your draft stays in this browser.

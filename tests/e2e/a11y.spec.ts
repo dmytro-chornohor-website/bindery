@@ -35,3 +35,14 @@ test("reader", async ({ page }) => {
   await page.goto("/b#example=dinner");
   await noSeriousIssues(page);
 });
+
+test("design system", async ({ page }) => {
+  await page.goto("/system");
+  await expect(page.getByRole("heading", { level: 1, name: "Design system" })).toBeVisible();
+  await noSeriousIssues(page);
+  // Every chapter style renders without issues too.
+  for (const style of ["Classic", "Plain"]) {
+    await page.getByRole("radio", { name: style }).click();
+    await noSeriousIssues(page);
+  }
+});

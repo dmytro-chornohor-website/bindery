@@ -18,6 +18,8 @@ for (const width of WIDTHS) {
     await noSidewaysScroll(page, "book");
     await page.goto("/b#example=dinner");
     await noSidewaysScroll(page, "reader");
+    await page.goto("/system");
+    await noSidewaysScroll(page, "design system");
   });
 }
 
