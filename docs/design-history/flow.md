@@ -1,6 +1,6 @@
 # User flow — approach B: interview + live book (v2)
 
-> **Design-stage draft.** Kept to show how the product evolved. The final product is the live prototype, described in the [README](../README.md); where this page disagrees with it, the README and the code win.
+> **Design-stage draft.** Kept to show how the product evolved. The final product is the live prototype, described in the [README](../../README.md); where this page disagrees with it, the README and the code win.
 
 Chosen 2026-11-30 (my decision, from three approaches in `product.md`). v2 applies an independent product-design review (see "Review log" below). One simple path; shortcuts for experienced users; every error has a way forward — no dead ends.
 

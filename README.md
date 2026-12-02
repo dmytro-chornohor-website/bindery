@@ -1,77 +1,119 @@
 # Bindery — bring an idea, leave with a book
 
-A desktop web prototype of an AI eBook builder for people with no writing or design skills. Answer five short questions, pick a cover, watch the book being written chapter by chapter, change anything by talking or typing, then download a PDF or share a link that opens on any phone.
+A desktop web tool that takes someone with no writing or design skills from a rough idea to a finished, illustrated eBook they are proud to share. Designed and built by Dmytro Chornohor for the Contrast UX *Product Design Builder* home assignment, with AI as a design and engineering partner.
 
-Built for the Contrast UX *Product Design Builder* home assignment.
+**[Open the live prototype →](https://bindery-flax.vercel.app)** · [How I worked with AI](docs/process.md) · [Research](docs/research.md) · [Design system, live](https://bindery-flax.vercel.app/system) · [All docs](docs/README.md)
 
-- **Live prototype:** https://bindery-flax.vercel.app
-- **Process — how the work used AI:** [`docs/process.md`](docs/process.md) (the short version) · full log in [`docs/process-log.md`](docs/process-log.md)
-- **Usability tests:** five people went through the prototype; results and plan in [`docs/usability-test-plan.md`](docs/usability-test-plan.md)
-- **Research:** [`docs/research.md`](docs/research.md) · [`docs/insights-to-decisions.md`](docs/insights-to-decisions.md) · [`docs/product-strategy.md`](docs/product-strategy.md)
-- **Design system:** live at [`/system`](https://bindery-flax.vercel.app/system) (every token and component rendered from the code). Tokens in [`src/app/globals.css`](src/app/globals.css) (values for the PDF and canvas in [`src/design/tokens.ts`](src/design/tokens.ts), kept equal by a unit test), primitives in [`src/components/ui`](src/components/ui); rules in [`docs/design-system.md`](docs/design-system.md)
+![Bindery home page: "Bring an idea. Leave with a book." next to a wall of illustrated covers](docs/readme/home.jpg)
 
-## Try it in two minutes
+## Reviewing this? Start here
 
-1. **Start your book** → pick an example chip (or type your own idea) → **Continue** through Details, Your touch (optional — try the mic in Chrome), Title and Outline.
-2. **Write my book** → choose a cover, or ask the cover chat for “brighter” or “bigger title”.
-3. Chapters are written one by one; read any finished chapter right away. In the chapter editor, try **Shorter** or type *“make it simpler and add an example”*: you always get **Before / After** and choose what to keep.
-4. **Finish book** unlocks when every chapter is ready → **Download PDF** or **Copy** the share link.
-5. Open the link: the reader page has **Listen**, which reads the book aloud in the browser's own voice and highlights the paragraph being read.
+**10 minutes**
 
-**Demo controls** (the “Demo” button in the bottom corner, clearly labelled) let reviewers trigger every error state on demand: a failed chapter, going offline, a failed edit, a failed PDF, and **Skip wait**.
+1. **Try it with your own idea (4 min).** [Open the prototype](https://bindery-flax.vercel.app), press *Start your book* and type any topic of your own rather than picking an example. Then: *Continue* through four short steps → *Write my book* → pick a cover → in the chapter editor type *"make it simpler and add an example"* → keep or revert the change → *Finish book* → open the share link and press *Listen*.
+   The **Demo** button in the bottom corner triggers every failure on demand (a failed chapter, going offline, a failed edit, a failed PDF) and *Skip wait*.
+2. **Read how I worked (4 min):** [`docs/process.md`](docs/process.md), my method, where AI sped me up, where it fell short, and where my own judgment took over.
+3. **Skim the decisions (2 min):** [Key decisions](#key-decisions-and-the-evidence-behind-them) below, each with the evidence that drove it.
+
+**30 minutes:** the research trail, [`research.md`](docs/research.md) → [`insights-to-decisions.md`](docs/insights-to-decisions.md) (19 insights traced to the screens they shaped) → [`product-strategy.md`](docs/product-strategy.md) (problem, bets, cuts, how we'd measure success) → [usability results](docs/usability-test-plan.md#results--december-1-2026). Then the system: [`/system`](https://bindery-flax.vercel.app/system) and the [architecture](#under-the-hood). The full, step-by-step log is [`process-log.md`](docs/process-log.md).
+
+## The experience
+
+| | |
+|---|---|
+| ![Interview step "Who is this book for?" with readers, outcome, mood pictures and length](docs/readme/interview.jpg) | ![Cover step with three illustrated covers drawn for the book's mood](docs/readme/cover.jpg) |
+| **One question at a time.** Five short steps; the book type is detected from the idea, and every answer has examples to tap. | **A cover that feels designed.** Illustrated covers in the book's mood; *3 new covers* brings other moods, and a chat takes "brighter" or "bigger title". |
+| ![Chapter editor showing Before / After with the changed paragraph highlighted](docs/readme/compare.jpg) | ![Done screen: the finished cover, Download PDF and a share link](docs/readme/done.jpg) |
+| **Control without starting over.** Every change arrives as *Before / After*, the changed paragraphs are marked, and you choose what to keep. | **Finish, download, share.** A PDF built in the browser and a link that carries the whole book; no account needed. |
+| ![Shared reader page reading the book aloud with a small player at the bottom](docs/readme/reader.jpg) | ![The /system page rendering colour tokens and type scale from the code](docs/readme/system.jpg) |
+| **A reader for the people you share with.** It works on any phone and can read the book aloud, following along paragraph by paragraph. | **The design system lives in the code.** `/system` renders every token and component from the same source the app uses. |
+
+## How this maps to your criteria
+
+| Criterion | Where to see it |
+|---|---|
+| **Visual design & craft** | The prototype itself; 33 cover illustrations in one style, each with a title colour fitted to the picture; fluid scaling from 375 px phones to 3440 px monitors; [`/system`](https://bindery-flax.vercel.app/system) |
+| **Usability** | One question per screen, examples everywhere, an outline check before writing, *Before / After* on every change. [Five usability sessions](docs/usability-test-plan.md#results--december-1-2026); axe accessibility checks on every main screen; full keyboard support, including arrow keys in choice groups |
+| **Product thinking** | [Key decisions](#key-decisions-and-the-evidence-behind-them) and [deliberate cuts](docs/product-strategy.md); success metrics wired to real events in the code ([measuring success](docs/product-strategy.md#measuring-success-after-launch)) |
+| **Process & AI fluency** | [`docs/process.md`](docs/process.md): my method, written rules for the AI, independent AI reviewers in the role of a hiring reviewer, QA and a staff engineer, and what I changed because of them |
+| **Research** | Desk research with sources, a [hands-on first-run teardown](docs/research.md#13-hands-on-first-run-december-1-2026) of three competitors, five usability sessions, and an [insight → decision map](docs/insights-to-decisions.md) |
+| **Build quality** | End to end on [Vercel](https://bindery-flax.vercel.app); every failure is recoverable and can be triggered from the Demo panel; 145 unit and 44 browser tests run in CI on every push |
+| **Completeness** | Every requirement in the brief, mapped to a screen [below](#every-requirement-in-the-brief) |
+| **Innovation** | The whole book lives inside the share link (no server); the author's own stories go into the book word for word; *Listen*; voice typing with an honest fallback; coaching instead of a fake "done" for vague requests |
+
+## Key decisions, and the evidence behind them
+
+1. **An interview that builds the book, not a blank editor or a single prompt.** I chose it from three flow options. Overwhelm is the most common complaint from first-time authors, and generic text is the most common complaint about AI book tools. One question at a time collects enough context without feeling like a form ([flow options](docs/design-history/flow.md)).
+2. **No sign-up.** All three competitors I tried hands-on ask for an account or payment before showing anything; one pre-ticks the consent box ([teardown](docs/research.md#13-hands-on-first-run-december-1-2026)). Bindery shows the outline, the cover and the first chapter with no account. If accounts come later, they should be asked for at save or share, not at the door.
+3. **Check the outline before writing.** Structure is the cheapest thing to fix before a long generation; the best AI tools show the plan first.
+4. **Every AI change is shown, never claimed.** "It said it changed it but didn't" is a trust killer in competitor reviews. Every edit is a *Before / After* with the changed paragraphs marked, and vague requests ("make it better") get coaching instead of a fake "done".
+5. **A failure is a chapter state, not a book state.** A failed chapter can be retried or left out while the rest keeps writing; offline pauses and resumes by itself; nothing is lost on a reload.
+6. **The cover reflects the book.** Drawn illustrations, not text swapped into a template. For a topic of your own, the covers are drawn per mood, and the one you pick sets the book's colours.
+7. **The author's own words stay theirs.** A story from *Your touch* goes into the right chapter word for word, as "From the author".
+8. **Cut on purpose.** EPUB, accounts, whole-book chat, a rich-text editor and real AI calls were cut and the reasons written down ([priorities](docs/product-strategy.md)). I also removed an animation I had asked for once it made the main button harder to press.
+
+## Every requirement in the brief
+
+| The brief asks that users can… | In Bindery |
+|---|---|
+| Understand the tool and start quickly | Home page with one action and "5–20 minutes"; a half-finished book can be continued or deleted |
+| Describe the book: topic, theme, audience | *Idea* and *Details* steps: topic, readers, outcome, mood (as pictures), length with real page counts |
+| Give the book a title | Suggested titles, or your own; title, subtitle and author can be fixed after writing too |
+| Understand what's happening during generation | Chapters are written one by one with a status and seconds left; finished chapters can be read right away |
+| Review the cover, the structure and a full section | Cover choice, an outline with pages per chapter, every chapter in full, in three book styles |
+| Make a meaningful adjustment | Chapter editor by text or voice, quick edits, *Before / After*, hand edits of the text, outline reordering |
+| Finalize, download and share | A finish check, a PDF with the brand fonts and art, a share link, a reader page |
+| Feel effortless for first-timers | One question per screen, examples, a progress line, autosave |
+| Stay confident during generation | The book assembles in view, with something to read and do while it writes |
+| Control the result without starting over | Outline edits, per-chapter edits, a book style switch, title fixes |
+| Recover from errors and unclear input | Failed chapter, offline, failed PDF, blocked microphone, broken link, vague request: each has its own recovery |
+| A cover that feels designed | Drawn covers for every book; title colour fitted to each picture |
+| A small design system, applied consistently | Three tiers of tokens, shared primitives, one colour source for the app and the PDF ([docs](docs/design-system.md), [live](https://bindery-flax.vercel.app/system)) |
 
 ## What is real and what is simulated
 
-There is no AI model behind the prototype, by design — the brief asks for a simulated experience.
+There is no AI model behind the prototype, by design: the brief asks for a simulated experience.
 
-- Four example books (two guides, two stories) are fully written. Picking an example gives you that book, with your own answers, title, name and story inside it.
-- Any other idea uses a template book written to read naturally for any topic: your topic, readers, goal or main character are filled into the title, chapters and text. Book type (guide or story) is detected from the idea and can be changed with one click.
-- Edits are rule-based (shorter, simpler, more examples, add an illustration, add your story, remove a part, cover brightness and title size). Vague requests get coaching instead of a fake “done”.
-- Everything else is real: autosave, voice typing (the browser's own speech recognition), the PDF (built in the browser), the share link, the reader page and reading aloud (the browser's own speech synthesis).
+- **Real:** autosave, voice typing (the browser's own speech recognition), the PDF (built in the browser), the share link, the reader and reading aloud (the browser's own speech synthesis).
+- **Simulated:** four example books (two guides, two stories) are written in full. Any other idea uses a guide or story template that fills in your topic, readers, goal or hero. Edits are rule-based (shorter, simpler, more examples, add an illustration, add your story, remove a part, cover brightness and title size).
 
-## Known limitations
+**Known limitations.** A topic of your own gets template chapter text, and its covers are drawn per mood rather than per topic. Only *Dinner in Twenty* has chapter illustrations and a longer Long. English only: the usability participants needed a translation, so the interface in the user's language is the first thing to build after launch. No EPUB: PDF and a link, with a panel that explains what stores need.
 
-- **Your own topic gets template text.** The words you give go into the title, cover, chapter titles, summaries and your own story; the chapter body comes from a guide or story template. Its covers are drawn for the book's mood (18 pictures, three per mood), not for the topic itself.
-- **Illustration depth varies.** "Dinner in Twenty" is fully illustrated (chapter art, six covers, a long version); the other examples have drawn covers but no chapter art, and their Long equals Medium.
-- **English only.** The usability participants needed a translation; the interface in the user's language is the first thing to build after launch.
-- **No EPUB.** PDF and a share link; the Kindle panel explains what stores need.
-- **Research:** desk research, a hands-on first-run check of three competitors (up to their sign-up walls) and five usability sessions; no interviews.
+## Under the hood
 
-## Product decisions worth knowing
+```mermaid
+flowchart LR
+  design["src/design<br/>tokens · icons · motion"]
+  book["src/lib/book<br/>the simulated AI:<br/>kind, outline, pages, editor"]
+  draft["src/lib/draft<br/>named actions · selectors<br/>· safe persistence"]
+  store["src/lib/store.ts<br/>dispatch(action, …args)"]
+  ui["src/components<br/>ui primitives · studio · reader"]
+  design --> book --> draft --> store --> ui
+  design --> ui
+```
 
-- **No sign-up.** Accounts don't prove the experience the brief is about. The draft is saved on the device; with accounts, “My books” would live there.
-- **The whole book lives inside the share link** (after `#`, never sent to a server), so a friend can open it on any device without a backend.
-- **PDF first** — first-time authors know PDF. A “Publishing on Kindle or Apple Books?” panel explains that stores want EPUB (not built in this prototype) and carries KDP's AI-disclosure note.
-- **Finish only when every chapter is ready**; a failed chapter never blocks the rest and can be retried or left out.
+- **Layers point one way:** design system → pure domain → interface. Every change to a book is a named, pure, unit-tested action that components only dispatch; no screen holds business logic.
+- **Design system in code:** primitives → semantic tokens → Tailwind theme in [`globals.css`](src/app/globals.css). The PDF and canvas read the same values from [`src/design/tokens.ts`](src/design/tokens.ts), and a test stops the two from drifting.
+- **Quality:** TypeScript strict, including unchecked index access; ESLint with zero warnings; 145 unit tests and 44 Playwright tests (happy path, every error path, autosave, a custom topic end to end, PDF output, axe on every main screen, 375–3440 px layouts); reduced motion respected; CI on every push.
 
-Full reasoning, with what we moved away from: [`docs/product-v3.md`](docs/product-v3.md), [`docs/flow.md`](docs/flow.md).
-
-## Stack
-
-Next.js 16 (App Router, static pages) · React 19 · TypeScript (strict) · Tailwind CSS 4 on a token-based design system · [Animate UI](https://animate-ui.com) primitives on Radix + Motion for interactions · Zustand (autosave) · @react-pdf/renderer · lz-string · Vitest + Playwright + axe-core.
-
-## Run locally
+**Stack:** Next.js 16 (App Router, static pages) · React 19 · TypeScript · Tailwind CSS 4 · Radix + Motion · Zustand · @react-pdf/renderer · lz-string · Vitest · Playwright · axe-core.
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000
 npm run check:all    # format, lint, types
-npm run test:unit    # simulation engine, share link
-npm run test:e2e     # happy path, error paths, autosave, accessibility (axe), mobile reader
+npm run test:unit    # domain, persistence, tokens, share link
+npm run test:e2e     # flows, error paths, accessibility, responsive
 ```
-
-## Where things are
 
 | Path | What |
 |---|---|
-| `src/app` | Routes: `/` welcome, `/create` studio, `/b` shared reader |
-| `src/components/studio` | Interview steps, cover, book screen (`studio/book/`), chapter editor, done |
-| `src/components/book` | Cover system (4 layouts) and chapter renderer (Rich / Classic / Plain) |
-| `src/design` | Design-system tokens in code: icons and motion |
-| `src/lib/book` | The book domain and simulated “AI”: type detection, filling your words, outline, pages, edits |
-| `src/lib/draft` | The book being made: its shape, every change as a pure named action, and selectors |
-| `src/lib/store.ts` | Zustand store with autosave; components change the draft with `dispatch(action, …args)` |
-| `src/content/books` | The written books and templates |
-| `docs/` | Brief, research, strategy, flow, design system, process log |
+| `src/app` | Routes: `/` home, `/create` studio, `/b` shared reader, `/system` design system |
+| `src/components` | `ui` primitives · `studio` (interview, cover, book, done) · `book` (cover and chapter renderers) · `reader` · `system` |
+| `src/lib/book` | The book domain and simulated AI |
+| `src/lib/draft` | The book being made: model, actions, selectors, persistence |
+| `src/design` | Tokens, icons and motion for code that can't read CSS |
+| `src/content` | The written books, templates and catalogues |
+| `docs/` | Process, research, strategy, usability, design system ([reading guide](docs/README.md)) |
 
-Illustrations were generated with AI image models for this prototype; icons are Vuesax Bulk (free set).
+Illustrations were generated with AI image models for this prototype; icons are the free Vuesax Bulk set; fonts are Newsreader and Plus Jakarta Sans (OFL).

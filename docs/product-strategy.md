@@ -1,6 +1,6 @@
 # Product strategy — Bindery
 
-How we framed the problem, who it is for, how we would know it works, what we bet on, and what we cut. Inputs: `brief/assignment.md`, `research.md`, `personas.md`, `product.md`, `flow.md`.
+How we framed the problem, who it is for, how we would know it works, what we bet on, and what we cut. Inputs: `brief/assignment.md`, `research.md`, `personas.md`, `design-history/product.md`, `design-history/flow.md`.
 
 ## Problem
 

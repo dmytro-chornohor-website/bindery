@@ -48,7 +48,7 @@ Not included: **Jasper** is a marketing-copy platform, and I found no dedicated 
 
 ### 1.3 Hands-on first run (December 1, 2026)
 
-I gave three tools the same idea I use to test Bindery, *"A beginner's guide to sourdough baking at home"*, and went as far as each allows without creating an account. Screenshots are in [`research-teardown/`](research-teardown/).
+I gave three tools the same idea I use to test Bindery, *"A beginner's guide to sourdough baking at home"*, and went as far as each allows without creating an account. Screenshots are in [`research-teardown/`](research-teardown).
 
 | Tool | What happens after you type the idea | Value before sign-up |
 |---|---|---|

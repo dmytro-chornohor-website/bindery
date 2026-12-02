@@ -1,6 +1,6 @@
 # Visual direction
 
-> **Design-stage draft.** Kept to show how the product evolved. The final product is the live prototype, described in the [README](../README.md); where this page disagrees with it, the README and the code win.
+> **Design-stage draft.** Kept to show how the product evolved. The final product is the live prototype, described in the [README](../../README.md); where this page disagrees with it, the README and the code win.
 
 **Decision (2026-11-30, owner):** name **Bindery**. No metaphor concept — the visual language follows the owner's reference (dashboard shot, Figma `8:257`): calm off-white canvas, large rounded white panels, generous and consistent spacing, round icon buttons, one dark pill for the main action, Linear-level interaction quality. Colour lives mainly in the book itself (covers, chapter openers). The options below are kept for the process record; direction A's spine metaphor was dropped by the owner.
 
