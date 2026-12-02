@@ -10,7 +10,7 @@ import type { SourceBook } from "@/lib/book";
  */
 export const guideTemplate: SourceBook = {
   id: "guide-template",
-  kind: "guide",
+  genre: "guide",
   template: true,
   idea: "",
   kicker: "A practical guide",

@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "motion/react";
+import { Fragment } from "react";
 import Image from "next/image";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
-import { shows, type Block, type BookStyle } from "@/lib/book";
+import { shows, type Block, type BookStyle, type ChapterPageSpan } from "@/lib/book";
 
 interface ChapterViewProps {
   number: number;
@@ -21,8 +22,15 @@ interface ChapterViewProps {
   live?: boolean;
   /** Before/After: the earlier version's blocks (as JSON); anything not among them is marked as changed. */
   changedAgainst?: Set<string>;
+  /** Where the chapter falls in the PDF: a page range in the header and a marker where each new page begins. */
+  pages?: ChapterPageSpan;
+  /** Read aloud: the chapter's index for `data-say` targets, and the target being read now (highlighted). */
+  say?: { chapter: number; current?: string };
   className?: string;
 }
+
+/** The paragraph being read aloud: a soft butter mark, like a finger following the line. */
+const SAYING = "-mx-3 rounded-md bg-tint-butter px-3 transition-colors duration-base";
 
 export function ChapterView({
   number,
@@ -35,35 +43,76 @@ export function ChapterView({
   visible,
   live,
   changedAgainst,
+  pages,
+  say,
   className,
 }: ChapterViewProps) {
-  const shown = blocks.slice(0, visible ?? blocks.length).filter((b) => shows(b, style));
+  const shown = blocks
+    .slice(0, visible ?? blocks.length)
+    .map((block, index) => ({ block, index }))
+    .filter(({ block }) => shows(block, style));
+  const titleTarget = say ? `${say.chapter}-t` : undefined;
   return (
     <article className={cn("mx-auto w-full max-w-reading", className)}>
       <header className="mb-6">
         <ChapterHeaderArt style={style} image={image} icon={icon} />
-        <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {number}</p>
-        <h2 className="mt-2 font-serif text-book-chapter font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+        <div className="flex items-baseline justify-between gap-4">
+          <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {number}</p>
+          {pages && (
+            <p className="text-caption text-ink-3">
+              {pages.start === pages.end ? `Page ${pages.start}` : `Pages ${pages.start}–${pages.end}`}
+              <span className="sr-only"> in the PDF</span>
+            </p>
+          )}
+        </div>
+        <h2
+          data-say={titleTarget}
+          className={cn(
+            "mt-2 font-serif text-book-chapter font-semibold tracking-[-0.01em] text-ink",
+            titleTarget && say?.current === titleTarget && SAYING,
+          )}
+        >
+          {title}
+        </h2>
         {summary && <p className="mt-2 font-serif text-book-body italic leading-6 text-ink-2">{summary}.</p>}
       </header>
       <div className="flex flex-col gap-5">
-        {shown.map((block, i) => {
+        {shown.map(({ block, index }, i) => {
           const changed = !!changedAgainst && !changedAgainst.has(JSON.stringify(block));
+          const target = say ? `${say.chapter}-${i}` : undefined;
+          const newPage = pages?.breaks.get(index);
           return (
-            <motion.div
-              key={`${i}-${block.type}`}
-              initial={live ? { opacity: 0, y: 6 } : false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DUR.slow, ease: EASE_OUT }}
-              data-changed={changed || undefined}
-              className={cn(changed && "-mx-3 rounded-md border-l-[3px] border-accent bg-tint-butter px-3 py-2")}
-            >
-              <BlockView block={block} />
-            </motion.div>
+            <Fragment key={`${index}-${block.type}`}>
+              {newPage && <PageBreak page={newPage} />}
+              <motion.div
+                initial={live ? { opacity: 0, y: 6 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: DUR.slow, ease: EASE_OUT }}
+                data-changed={changed || undefined}
+                data-say={target}
+                className={cn(
+                  changed && "-mx-3 rounded-md border-l-[3px] border-accent bg-tint-butter px-3 py-2",
+                  target && say?.current === target && SAYING,
+                )}
+              >
+                <BlockView block={block} />
+              </motion.div>
+            </Fragment>
           );
         })}
       </div>
     </article>
+  );
+}
+
+/** Where a new PDF page begins: a hairline with the page number, so the reader sees how the book will print. */
+export function PageBreak({ page }: { page: number }) {
+  return (
+    <div aria-hidden className="flex items-center gap-3 text-caption font-medium tabular-nums text-ink-3">
+      <span className="h-px flex-1 bg-line-subtle" />
+      Page {page}
+      <span className="h-px flex-1 bg-line-subtle" />
+    </div>
   );
 }
 

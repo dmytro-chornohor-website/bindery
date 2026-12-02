@@ -46,3 +46,34 @@ export function plannedPages(book: SourceBook, a: Answers, length: LengthId, sty
   const answers = { ...a, length };
   return outlinePages(book, answers, buildOutline(book, answers), style).total;
 }
+
+/** Where a chapter falls in the PDF: its first and last page, and the page each block that starts a new one begins. */
+export interface ChapterPageSpan {
+  start: number;
+  end: number;
+  /** Block index (in the chapter's blocks) → the page that block starts. Only blocks that begin a new page. */
+  breaks: Map<number, number>;
+}
+
+/**
+ * Page numbers as they will print: chapters start on a new page after the front matter, and words fill pages
+ * at the same rate `chapterPages` uses, so the numbers shown while reviewing agree with the page counts and the PDF.
+ */
+export function pageLayout(chapters: PageChapter[], style: BookStyle): ChapterPageSpan[] {
+  let next = FRONT_MATTER_PAGES + 1;
+  return chapters.map(({ blocks, hasImage }) => {
+    const start = next;
+    const breaks = new Map<number, number>();
+    let used = hasImage ? ART_PAGES[style] * WORDS_PER_PAGE : 0;
+    let lastPage = 0;
+    blocks.forEach((block, i) => {
+      const page = Math.floor(used / WORDS_PER_PAGE);
+      if (i > 0 && page > lastPage) breaks.set(i, start + page);
+      lastPage = page;
+      used += wordsIn([block]);
+    });
+    const end = start + chapterPages(blocks, style, hasImage) - 1;
+    next = end + 1;
+    return { start, end, breaks };
+  });
+}

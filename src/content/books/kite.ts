@@ -2,15 +2,14 @@ import type { SourceBook } from "@/lib/book";
 
 export const kite: SourceBook = {
   id: "kite",
-  kind: "story",
+  genre: "children",
   idea: "A bedtime story for my kid — a small girl, a kite and the moon",
   kicker: "A bedtime story",
   defaultMood: "playful",
   coverArt: "/images/art-kite-1.jpg",
   defaults: {
-    genre: "Bedtime story",
     hero: "Pip, a small girl with a big kite",
-    readerAge: "kids",
+    readerAge: "young",
   },
   titleOptions: [
     { title: "Pip and the Moon Kite", subtitle: "A bedtime story" },

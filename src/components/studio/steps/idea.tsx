@@ -4,17 +4,17 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Chip } from "@/components/ui/chip";
-import { Icon } from "@/components/ui/icon";
-import { EXAMPLE_CHIPS } from "@/content/catalog";
+import { EXAMPLE_CHIPS, genreLabel } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
-import { DUR, EASE_OUT } from "@/design/motion";
+import { DUR } from "@/design/motion";
 import { Button } from "@/components/ui/button";
-import { detectKind, isVague } from "@/lib/book";
-import { overrideKind, pickExampleIdea, updateAnswers } from "@/lib/draft";
+import { detectGenre, isVague, kindOf, type GenreId, type NovelSubgenre } from "@/lib/book";
+import { pickExampleIdea, pickGenre, pickSubgenre, setIdea as setIdeaAction } from "@/lib/draft";
 import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { useStepNav } from "../nav";
 import { StepCard } from "../step-card";
+import { GenrePicker } from "./genre-picker";
 
 /** The guided path: this idea leads to the fully illustrated example book. */
 const DEMO_IDEA = "Dinner in 20 minutes for busy parents";
@@ -26,9 +26,9 @@ export function IdeaStep() {
   const ref = useRef<HTMLTextAreaElement>(null);
   const a = draft.answers;
   const idea = a.idea;
-  const guess = detectKind(idea);
-  const kind = a.kindOverridden ? a.kind : guess.kind;
-  const showKind = idea.trim().split(/\s+/).length >= 3;
+  // The genre follows the idea as it's typed (see setIdea) until the person picks one; nothing is picked for an empty idea.
+  const genre: GenreId | null = a.genreOverridden || idea.trim() ? a.genre : null;
+  const detected = genre !== null && !a.genreOverridden;
   const vague = isVague(idea);
   const [typing, setTyping] = useState(false);
   const typer = useRef<number | undefined>(undefined);
@@ -68,19 +68,21 @@ export function IdeaStep() {
     ref.current?.focus({ preventScroll: true });
   }, []);
 
-  const setIdea = (idea: string) => dispatch(updateAnswers, { idea });
+  const setIdea = (idea: string) => dispatch(setIdeaAction, idea);
 
-  const flipKind = () => {
-    const to = kind === "guide" ? "story" : "guide";
-    track("kind_overridden", { from: kind, to });
-    dispatch(overrideKind, to);
+  const choose = (to: GenreId) => {
+    const from = detectGenre(idea);
+    if (idea.trim() && from.genre !== to) track("genre_overridden", { from: from.genre, to });
+    dispatch(pickGenre, to);
   };
+
+  const chooseSubgenre = (to: NovelSubgenre) => dispatch(pickSubgenre, to);
 
   return (
     <StepCard
       art="/images/step-idea.jpg"
       artPosition="50% 25%"
-      title={kind === "story" && showKind ? "What's your story about?" : "What's your book about?"}
+      title={genre && kindOf(genre) === "story" ? "What's your story about?" : "What's your book about?"}
       lead="A sentence is plenty. You can change it later."
       onNext={next}
       nextDisabled={!idea.trim()}
@@ -88,6 +90,14 @@ export function IdeaStep() {
         !idea.trim() ? <span className="hidden text-body-s text-ink-3 sm:inline">Type an idea or pick an example</span> : null
       }
     >
+      {/* The kind of book comes first: it shapes every chapter. Typing first still works; the genre follows the idea. */}
+      <div className="mb-8">
+        <GenrePicker value={genre} subgenre={a.subgenre} detected={detected} onGenre={choose} onSubgenre={chooseSubgenre} />
+        <p className="sr-only" aria-live="polite">
+          {detected && genre ? `Looks like a ${genreLabel(genre, a.subgenre).toLowerCase()}.` : ""}
+        </p>
+      </div>
+
       <div
         className={cn(
           "rounded-lg border-2 bg-surface p-[1.125rem] transition-[border-color,box-shadow] duration-base",
@@ -115,36 +125,6 @@ export function IdeaStep() {
             </Button>
           </div>
         )}
-        <AnimatePresence initial={false}>
-          {showKind && (
-            <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: DUR.base, ease: EASE_OUT }}
-              className="mt-3"
-            >
-              <div
-                className="flex items-center gap-3 rounded-md border border-line-sky bg-tint-sky px-3 py-2 text-body-s text-ink"
-                aria-live="polite"
-              >
-                <Icon name={kind === "guide" ? "book" : "moon"} size={18} className="text-icon-sky" />
-                <span className="flex-1">
-                  {kind === "guide"
-                    ? "Looks like a guide — we'll ask who it's for and what they'll learn."
-                    : "Looks like a story — we'll ask about the genre and your main character."}
-                </span>
-                <button
-                  type="button"
-                  onClick={flipKind}
-                  className="shrink-0 rounded-sm font-medium text-ink-sky underline-offset-4 hover:underline"
-                >
-                  {kind === "guide" ? "It's a story" : "It's a guide"}
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       <AnimatePresence initial={false}>

@@ -11,15 +11,18 @@ import {
   buildOutline,
   chapterBlocks,
   coverOptions,
-  detectKind,
+  detectGenre,
+  exampleFor,
   findBaseBook,
   getBook,
+  kindOf,
   moodForIdea,
   titleOptions,
   type Answers,
   type Block,
-  type BookKind,
   type BookStyle,
+  type GenreId,
+  type NovelSubgenre,
   type OutlineChapter,
 } from "@/lib/book";
 import { EDIT_ILLUSTRATIONS, MOODS } from "@/content/catalog";
@@ -62,15 +65,46 @@ export function setSignature(d: Draft, signature: string | undefined) {
 
 // ---------------------------------------------------------------- interview
 
-/** An example chip: its idea, and the book type detected from it again. */
-export function pickExampleIdea(d: Draft, idea: string) {
-  d.answers.idea = idea;
-  d.answers.kindOverridden = false;
+/** The genre the idea reads as, unless the person picked one; the sub-genre likewise, on its own. */
+function detectFromIdea(d: Draft) {
+  const a = d.answers;
+  const guess = detectGenre(a.idea);
+  if (!a.genreOverridden) a.genre = guess.genre;
+  if (!a.subgenreOverridden) a.subgenre = guess.subgenre;
 }
 
-export function overrideKind(d: Draft, kind: BookKind) {
-  d.answers.kind = kind;
-  d.answers.kindOverridden = true;
+/** Typing the idea: the genre follows it until the person picks one themselves. */
+export function setIdea(d: Draft, idea: string) {
+  d.answers.idea = idea;
+  detectFromIdea(d);
+}
+
+/** An example chip: its idea and its book's genre; typing over it detects again. */
+export function pickExampleIdea(d: Draft, idea: string) {
+  const a = d.answers;
+  a.idea = idea;
+  a.genreOverridden = false;
+  a.subgenreOverridden = false;
+  detectFromIdea(d);
+  const example = exampleFor(idea);
+  if (example) {
+    a.genre = example.genre;
+    a.subgenre = example.subgenre ?? a.subgenre;
+  }
+}
+
+/** The person picks the genre: from now on the idea never overrides it. */
+export function pickGenre(d: Draft, genre: GenreId) {
+  d.answers.genre = genre;
+  d.answers.genreOverridden = true;
+}
+
+/** Picking a sub-genre makes the book a novel. On the Details step it also swaps in that sub-genre's book. */
+export function pickSubgenre(d: Draft, subgenre: NovelSubgenre) {
+  pickGenre(d, "novel");
+  d.answers.subgenre = subgenre;
+  d.answers.subgenreOverridden = true;
+  if (d.step !== "idea") applyIdea(d);
 }
 
 /** Dictation adds each phrase to what's already written. */
@@ -98,13 +132,13 @@ export function setBookDetails(d: Draft, details: Pick<Answers, "title" | "subti
 }
 
 /**
- * Applies the idea to the draft: book type (unless the user overrode it), base book and
+ * Applies the idea to the draft: genre (unless the person picked one), base book and
  * the example's defaults. Called when leaving the Idea step.
  */
 export function applyIdea(d: Draft) {
   const a = d.answers;
-  if (!a.kindOverridden) a.kind = detectKind(a.idea).kind;
-  const base = findBaseBook(a.idea, a.kind);
+  detectFromIdea(d);
+  const base = findBaseBook(a.idea, a.genre, a.subgenre);
   if (base.id === d.baseId) return;
   const fromExample = !getBook(d.baseId).template;
   d.baseId = base.id;
@@ -116,7 +150,6 @@ export function applyIdea(d: Draft) {
   if (!base.template) {
     a.audience = base.defaults.audience ?? a.audience;
     a.outcome = base.defaults.outcome ?? a.outcome;
-    a.genre = base.defaults.genre ?? a.genre;
     a.hero = base.defaults.hero ?? a.hero;
     a.readerAge = base.defaults.readerAge ?? a.readerAge;
     a.mood = base.defaultMood;
@@ -126,10 +159,9 @@ export function applyIdea(d: Draft) {
   if (fromExample) {
     a.audience = "";
     a.outcome = "";
-    a.genre = "";
     a.hero = "";
   }
-  a.mood = moodForIdea(a.idea, a.kind) ?? base.defaultMood;
+  a.mood = moodForIdea(a.idea, a.genre) ?? base.defaultMood;
 }
 
 /** First suggestion is pre-selected so the user can just continue (design: "one is pre-selected"). */
@@ -389,7 +421,7 @@ export function applyChapterEdit(d: Draft, { chapterId, draftId, text, fail }: C
     source,
     touch: d.answers.touch.trim(),
     illustration: EDIT_ILLUSTRATIONS[d.baseId] ?? MOODS[d.answers.mood].image,
-    kind: d.answers.kind,
+    kind: kindOf(d.answers.genre),
     awaitingStory: lastAi?.text === ASK_STORY,
   });
   if (!res.ok) {

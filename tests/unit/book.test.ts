@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXAMPLE_BOOKS, TEMPLATES } from "@/content/books";
+import { EXAMPLE_BOOKS, NOVELS, TEMPLATES } from "@/content/books";
 import {
   type Answers,
   applyCoverEdit,
@@ -9,7 +9,7 @@ import {
   buildOutline,
   CHAPTER_TITLE_MAX,
   chapterBlocks,
-  detectKind,
+  detectGenre,
   fill,
   findBaseBook,
   isVague,
@@ -26,13 +26,16 @@ const FIRST_EXAMPLE = required(EXAMPLE_BOOKS[0], "an example book");
 
 const base: Answers = {
   idea: "Starting a vegetable garden on a small balcony",
-  kind: "guide",
-  kindOverridden: false,
+  genre: "guide",
+  subgenre: "literary",
+  genreOverridden: false,
+  subgenreOverridden: false,
   audience: "Busy parents",
   outcome: "grow their own tomatoes",
-  genre: "",
+  covers: "",
   hero: "",
-  readerAge: "adults",
+  setting: "",
+  readerAge: "young",
   mood: "fresh",
   length: "short",
   touch: "",
@@ -43,18 +46,35 @@ const base: Answers = {
   author: "",
 };
 
-describe("book type detection", () => {
+describe("genre detection", () => {
   it.each([
-    ["A novel set in a lighthouse", "story"],
-    ["A bedtime story for my kid", "story"],
+    ["A novel set in a lighthouse", "novel"],
+    ["A bedtime story for my kid", "children"],
+    ["A story for my daughter about a brave little fox", "children"],
+    ["Cooking with kids on rainy weekends", "guide"],
     ["How to start running after 40", "guide"],
     ["Money basics for freelancers", "guide"],
-  ])("%s → %s", (idea, kind) => {
-    expect(detectKind(idea).kind).toBe(kind);
+    ["An encyclopedia of houseplants", "reference"],
+    ["A field guide to the birds of Oregon", "reference"],
+    ["My grandmother's life in Odesa", "memoir"],
+    ["A memoir about growing up on a farm", "memoir"],
+    ["My grandmother's best soup recipes", "guide"],
+  ])("%s → %s", (idea, genre) => {
+    expect(detectGenre(idea).genre).toBe(genre);
+  });
+
+  it.each([
+    ["A novel about a dragon who is afraid of fire", "fantasy"],
+    ["A sci-fi novel about a colony ship", "scifi"],
+    ["A mystery about a missing letter", "mystery"],
+    ["A romance between two strangers at a bus stop", "romance"],
+    ["A novel set in a lighthouse", "literary"],
+  ])("%s → %s novel", (idea, subgenre) => {
+    expect(detectGenre(idea)).toMatchObject({ genre: "novel", subgenre });
   });
 
   it("falls back to a guide without claiming confidence", () => {
-    expect(detectKind("Lisbon")).toEqual({ kind: "guide", confident: false });
+    expect(detectGenre("Lisbon")).toEqual({ genre: "guide", subgenre: "literary", confident: false });
   });
 
   it("flags one- or two-word ideas as vague", () => {
@@ -65,12 +85,18 @@ describe("book type detection", () => {
 
 describe("base book", () => {
   it("uses the written example for an example chip", () => {
-    for (const b of EXAMPLE_BOOKS) expect(findBaseBook(b.idea, b.kind).id).toBe(b.id);
+    for (const b of EXAMPLE_BOOKS) expect(findBaseBook(b.idea, b.genre, b.subgenre).id).toBe(b.id);
   });
 
   it("uses the template for an unknown topic", () => {
     expect(findBaseBook("Learning to sketch", "guide").template).toBe(true);
-    expect(findBaseBook("A robot who bakes bread", "story").id).toBe(TEMPLATES.story.id);
+    expect(findBaseBook("A robot who bakes bread", "novel").id).toBe(TEMPLATES.novel.id);
+    expect(findBaseBook("A robot who bakes bread", "novel", "scifi").id).toBe(NOVELS.scifi.id);
+  });
+
+  it("an example idea under another genre starts from that genre's template", () => {
+    const dinner = required(EXAMPLE_BOOKS[0], "the dinner example");
+    expect(findBaseBook(dinner.idea, "memoir").id).toBe(TEMPLATES.memoir.id);
   });
 });
 
@@ -82,8 +108,8 @@ describe("filling the user's words", () => {
   });
 
   it("leaves no placeholders in any template text", () => {
-    for (const t of [TEMPLATES.guide, TEMPLATES.story]) {
-      const a = { ...base, kind: t.kind, hero: "Ana, a retired sailor" };
+    for (const t of [...Object.values(TEMPLATES), ...Object.values(NOVELS)]) {
+      const a = { ...base, genre: t.genre, hero: "Ana, a retired sailor" };
       const outline = buildOutline(t, { ...a, length: "long" });
       outline.forEach((ch, i) => {
         const text = JSON.stringify(chapterBlocks(t, ch, i, a, outline)) + ch.title + ch.summary;

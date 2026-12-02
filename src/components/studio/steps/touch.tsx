@@ -10,6 +10,7 @@ import { TagList } from "@/components/ui/tag-list";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
+import { kindOf } from "@/lib/book";
 import { appendTouch, updateAnswers } from "@/lib/draft";
 import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { formatTime, useSpeech } from "@/lib/use-speech";
@@ -27,7 +28,7 @@ export function TouchStep() {
   const setTouch = (touch: string) => dispatch(updateAnswers, { touch });
   const speech = useSpeech(
     (phrase) => dispatch(appendTouch, phrase),
-    a.kind === "guide"
+    kindOf(a.genre) === "guide"
       ? "Every Sunday my grandma made a huge pot of lentil soup and froze it in jars. On busy weeknights we thawed one, added a handful of pasta, and dinner was ready in fifteen minutes."
       : "My grandfather kept a lamp in the window every night, even after the boats stopped coming. He said someone out there might still be finding their way home.",
   );
@@ -55,7 +56,7 @@ export function TouchStep() {
       artPosition="50% 30%"
       title="Make it yours"
       lead={
-        a.kind === "guide"
+        kindOf(a.genre) === "guide"
           ? "Tell a story, tip or example only you know. Type it or just talk — we'll keep your words."
           : "A memory, a line of dialogue, a place you know well. Type it or just talk — we'll keep your words."
       }
@@ -115,7 +116,7 @@ export function TouchStep() {
             value={a.touch}
             onChange={(e) => setTouch(e.target.value)}
             placeholder={
-              a.kind === "guide"
+              kindOf(a.genre) === "guide"
                 ? "e.g. Every Sunday my grandma made a huge pot of lentil soup and froze it in jars…"
                 : "e.g. My grandfather kept a lamp in the window every night, even after the boats stopped coming…"
             }

@@ -9,7 +9,7 @@ test("happy path: idea → book → PDF and share link", async ({ page, context 
 
   await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "Quick family dinners" }).click();
-  await expect(page.getByText("Looks like a guide")).toBeVisible();
+  await expect(page.getByRole("radio", { name: /^Practical guide/ })).toHaveAttribute("aria-checked", "true");
   await cont(page);
 
   await expect(page.getByRole("heading", { name: "Who is this book for?" })).toBeVisible();
@@ -88,7 +88,8 @@ test("errors: failed chapter, offline, failed PDF", async ({ page }) => {
 test("autosave: a returning visitor can continue", async ({ page }) => {
   await page.goto("/create");
   await page.getByRole("button", { name: "A novel set in a lighthouse" }).click();
-  await expect(page.getByText("Looks like a story")).toBeVisible();
+  await expect(page.getByRole("radio", { name: /^Novel/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: "Literary", exact: true })).toHaveAttribute("aria-checked", "true");
   await cont(page);
   await expect(page.getByRole("heading", { name: "Tell me about your story" })).toBeVisible();
   await page.goto("/");

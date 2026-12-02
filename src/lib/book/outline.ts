@@ -82,6 +82,9 @@ function leaveOut(blocks: Block[], exclude: string[]): Block[] {
   });
 }
 
+/** A chapter read together with a two-to-four-year-old: a few short paragraphs, then sleep. */
+const TODDLER_PARAGRAPHS = 4;
+
 export function chapterBlocks(
   book: SourceBook,
   ch: OutlineChapter,
@@ -90,9 +93,14 @@ export function chapterBlocks(
   outline: OutlineChapter[],
 ): Block[] {
   const source = book.chapters.find((c) => c.id === ch.sourceId) ?? cycle(book.chapters, index);
-  const blocks = source.blocks.map((b) => fillBlock(b, a));
+  // Children's books: the reader's age sets the chapter length (read together, read aloud, first chapter books).
+  const age = book.genre === "children" ? a.readerAge : null;
+  let paragraphs = 0;
+  const blocks = source.blocks
+    .filter((b) => age !== "toddlers" || b.type !== "p" || ++paragraphs <= TODDLER_PARAGRAPHS)
+    .map((b) => fillBlock(b, a));
   // Longer books go deeper: every chapter gets its worked example.
-  if (a.length !== "short" && source.extraExample) {
+  if ((a.length !== "short" || age === "older") && age !== "toddlers" && source.extraExample) {
     const lastP = blocks.map((b) => b.type).lastIndexOf("p");
     blocks.splice(lastP >= 0 ? lastP : blocks.length, 0, fillBlock(source.extraExample, a));
   }

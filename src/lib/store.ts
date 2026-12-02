@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { createDraft, type DemoFlags, type Draft } from "./draft";
-import { looksLikeDraft, throttledLocalStorage } from "./draft/persist";
+import { looksLikeDraft, migrateDraft, throttledLocalStorage } from "./draft/persist";
 
 interface StoreState {
   draft: Draft | null;
@@ -45,7 +45,8 @@ export const useStore = create<StoreState>()(
     {
       // The key's "v1" is the storage format; `version` below counts draft-shape changes inside it.
       name: "bindery-draft-v1",
-      version: 1,
+      // 2: books have a genre (guide, reference, novel, children's, memoir) instead of guide-or-story.
+      version: 2,
       storage: createJSONStorage(() => throttledLocalStorage()),
       partialize: (s) => ({ draft: s.draft }),
       // A saved draft that doesn't have the expected shape is dropped rather than crashing a screen.
@@ -53,7 +54,10 @@ export const useStore = create<StoreState>()(
         const draft = (persisted as { draft?: unknown } | undefined)?.draft;
         return { ...current, draft: looksLikeDraft(draft) ? (draft as Draft) : null };
       },
-      migrate: (persisted) => persisted as { draft: Draft | null },
+      migrate: (persisted) => {
+        const draft = (persisted as { draft?: unknown } | undefined)?.draft;
+        return { draft: migrateDraft(draft) as Draft | null };
+      },
       skipHydration: true,
       onRehydrateStorage: () => () => useStore.setState({ hydrated: true }),
     },

@@ -10,10 +10,11 @@ import type { SourceBook } from "@/lib/book";
  */
 export const storyTemplate: SourceBook = {
   id: "story-template",
-  kind: "story",
+  genre: "novel",
+  subgenre: "literary",
   template: true,
   idea: "",
-  kicker: "A story",
+  kicker: "A novel",
   defaultMood: "warm",
   defaults: {},
   titleOptions: [

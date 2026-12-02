@@ -2,9 +2,9 @@
 
 import { motion, useScroll, useSpring } from "motion/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { BlockView, ChapterHeaderArt } from "@/components/book/chapter-view";
-import { shows } from "@/lib/book";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { BlockView, ChapterHeaderArt, PageBreak } from "@/components/book/chapter-view";
+import { pageLayout, shows } from "@/lib/book";
 import { Cover } from "@/components/book/cover";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -82,6 +82,15 @@ function BookPage({ book }: { book: SharedBook }) {
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
   const ra = useReadAloud(book);
   const saying = ra.current?.target;
+  // The same page numbers the PDF prints, so a shared book reads like the printed one.
+  const pages = useMemo(
+    () =>
+      pageLayout(
+        book.chapters.map((c) => ({ blocks: c.blocks, hasImage: !!c.image })),
+        book.style,
+      ),
+    [book],
+  );
 
   return (
     <div className="min-h-dvh bg-surface">
@@ -165,7 +174,14 @@ function BookPage({ book }: { book: SharedBook }) {
         {book.chapters.map((c, i) => (
           <article key={i} id={`ch-${i + 1}`} className="scroll-mt-20 border-b border-line-subtle py-14">
             <ChapterHeaderArt style={book.style} image={c.image} ruleClassName="mb-6" />
-            <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {i + 1}</p>
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="text-overline font-semibold uppercase text-ink-accent">Chapter {i + 1}</p>
+              {pages[i] && (
+                <p className="text-caption text-ink-3">
+                  {pages[i].start === pages[i].end ? `Page ${pages[i].start}` : `Pages ${pages[i].start}–${pages[i].end}`}
+                </p>
+              )}
+            </div>
             <h2
               data-say={`${i}-t`}
               className={cn("mt-2 font-serif text-book-chapter font-semibold text-ink", saying === `${i}-t` && SAYING)}
@@ -174,12 +190,19 @@ function BookPage({ book }: { book: SharedBook }) {
             </h2>
             <div className="mt-8 flex flex-col gap-5">
               {c.blocks
-                .filter((b) => shows(b, book.style))
-                .map((b, j) => (
-                  <div key={j} data-say={`${i}-${j}`} className={cn(saying === `${i}-${j}` && SAYING)}>
-                    <BlockView block={b} />
-                  </div>
-                ))}
+                .map((block, index) => ({ block, index }))
+                .filter(({ block }) => shows(block, book.style))
+                .map(({ block, index }, j) => {
+                  const newPage = pages[i]?.breaks.get(index);
+                  return (
+                    <Fragment key={j}>
+                      {newPage && <PageBreak page={newPage} />}
+                      <div data-say={`${i}-${j}`} className={cn(saying === `${i}-${j}` && SAYING)}>
+                        <BlockView block={block} />
+                      </div>
+                    </Fragment>
+                  );
+                })}
             </div>
           </article>
         ))}

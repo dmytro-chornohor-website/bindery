@@ -1,13 +1,23 @@
 "use client";
 
 import { Chip } from "@/components/ui/chip";
-import { AUDIENCE_CHIPS, GENRE_CHIPS, HERO_CHIPS, OUTCOME_CHIPS, READER_AGES } from "@/content/catalog";
+import {
+  AUDIENCE_CHIPS,
+  CHILD_HERO_CHIPS,
+  COVERS_CHIPS,
+  HERO_CHIPS,
+  MEMOIR_HERO_CHIPS,
+  OUTCOME_CHIPS,
+  READER_AGES,
+  SETTING_CHIPS,
+} from "@/content/catalog";
 import { cn } from "@/lib/cn";
-import { getBook, type LengthId, LENGTHS, plannedPages, type ReaderAge, titleTopic } from "@/lib/book";
-import { updateDetails } from "@/lib/draft";
+import { type GenreId, getBook, type LengthId, LENGTHS, plannedPages, type ReaderAge, titleTopic } from "@/lib/book";
+import { pickSubgenre, updateDetails } from "@/lib/draft";
 import { useDispatch, useRequiredDraft } from "@/lib/store";
 import { useStepNav } from "../nav";
 import { MoodPicker, OptionCards } from "../pickers";
+import { SubgenreChips } from "./genre-picker";
 import { FieldLabel, inputCls, StepCard } from "../step-card";
 
 function TextField({
@@ -47,6 +57,15 @@ function TextField({
   );
 }
 
+/** The question each genre asks first: about the readers for books that teach, about the story for the rest. */
+const DETAILS_TITLE: Record<GenreId, string> = {
+  guide: "Who is this book for?",
+  reference: "Who will look things up in it?",
+  novel: "Tell me about your story",
+  children: "Who is the story about?",
+  memoir: "Tell me about your memoir",
+};
+
 export function DetailsStep() {
   const draft = useRequiredDraft();
   const dispatch = useDispatch();
@@ -64,15 +83,9 @@ export function DetailsStep() {
     dispatch(updateDetails, { [key]: value } as Pick<typeof a, K>);
 
   return (
-    <StepCard
-      art="/images/step-readers.jpg"
-      artPosition="50% 40%"
-      title={a.kind === "guide" ? "Who is this book for?" : "Tell me about your story"}
-      onBack={back}
-      onNext={next}
-    >
+    <StepCard art="/images/step-readers.jpg" artPosition="50% 40%" title={DETAILS_TITLE[a.genre]} onBack={back} onNext={next}>
       <div className="flex flex-col gap-8">
-        {a.kind === "guide" ? (
+        {a.genre === "guide" && (
           <>
             <TextField
               id="audience"
@@ -95,28 +108,60 @@ export function DetailsStep() {
               chips={OUTCOME_CHIPS}
             />
           </>
-        ) : (
+        )}
+        {a.genre === "reference" && (
           <>
-            <div className="grid gap-8 md:grid-cols-2">
-              <TextField
-                id="genre"
-                label="Kind of story"
-                value={a.genre}
-                onChange={(v) => set("genre", v)}
-                placeholder="e.g. mystery"
-                chips={GENRE_CHIPS.slice(0, 3)}
-              />
-              <TextField
-                id="hero"
-                label="Main character"
-                value={a.hero}
-                onChange={(v) => set("hero", v)}
-                placeholder="e.g. Edith, a lighthouse keeper"
-                chips={HERO_CHIPS.slice(0, 2)}
-              />
-            </div>
+            <TextField
+              id="audience"
+              label="Readers"
+              value={a.audience}
+              onChange={(v) => set("audience", v)}
+              placeholder="e.g. complete beginners"
+              chips={AUDIENCE_CHIPS}
+            />
+            <TextField
+              id="covers"
+              label="What should it cover?"
+              value={a.covers}
+              onChange={(v) => set("covers", v)}
+              placeholder={`e.g. the tools and techniques of ${titleTopic(a.idea)}`}
+              chips={COVERS_CHIPS}
+            />
+          </>
+        )}
+        {a.genre === "novel" && (
+          <>
+            <TextField
+              id="hero"
+              label="Main character"
+              value={a.hero}
+              onChange={(v) => set("hero", v)}
+              placeholder="e.g. Edith, a lighthouse keeper"
+              chips={HERO_CHIPS.slice(0, 2)}
+            />
             <div>
-              <FieldLabel id="age-label">Who will read it?</FieldLabel>
+              <FieldLabel id="subgenre-label" hint="Chosen with your idea">
+                Kind of novel
+              </FieldLabel>
+              {/* Changing it here swaps in that sub-genre's opening and titles. */}
+              <SubgenreChips value={a.subgenre} onChange={(v) => dispatch(pickSubgenre, v)} />
+            </div>
+          </>
+        )}
+        {a.genre === "children" && (
+          <>
+            <TextField
+              id="hero"
+              label="Main character"
+              value={a.hero}
+              onChange={(v) => set("hero", v)}
+              placeholder="e.g. Pip, a small girl with a big kite"
+              chips={CHILD_HERO_CHIPS}
+            />
+            <div>
+              <FieldLabel id="age-label" hint="Sets how long each chapter is">
+                How old are the readers?
+              </FieldLabel>
               <OptionCards<ReaderAge>
                 group="age"
                 label="Reader age"
@@ -127,9 +172,29 @@ export function DetailsStep() {
             </div>
           </>
         )}
+        {a.genre === "memoir" && (
+          <>
+            <TextField
+              id="hero"
+              label="Whose story is it?"
+              value={a.hero}
+              onChange={(v) => set("hero", v)}
+              placeholder="e.g. my grandmother, Rose"
+              chips={MEMOIR_HERO_CHIPS}
+            />
+            <TextField
+              id="setting"
+              label="When and where does it begin?"
+              value={a.setting}
+              onChange={(v) => set("setting", v)}
+              placeholder="e.g. a fishing town in the 1960s"
+              chips={SETTING_CHIPS}
+            />
+          </>
+        )}
         <div>
           <FieldLabel id="mood-label">Theme & mood</FieldLabel>
-          <MoodPicker kind={a.kind} value={a.mood} onChange={(m) => set("mood", m)} />
+          <MoodPicker genre={a.genre} value={a.mood} onChange={(m) => set("mood", m)} />
         </div>
         <div>
           <FieldLabel id="length-label" hint="Short is quickest to try">

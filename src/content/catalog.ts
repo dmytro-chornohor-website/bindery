@@ -1,5 +1,5 @@
 import type { IconName } from "@/design/icons";
-import type { BookKind, MoodId, ReaderAge } from "@/lib/book";
+import type { GenreId, MoodId, NovelSubgenre, ReaderAge } from "@/lib/book";
 
 export interface Mood {
   id: MoodId;
@@ -49,10 +49,47 @@ export const MOODS: Record<MoodId, Mood> = {
   },
 };
 
-export const MOODS_BY_KIND: Record<BookKind, MoodId[]> = {
+/** The moods offered for each genre: a children's book is never "dark", a reference never "playful". */
+export const MOODS_BY_GENRE: Record<GenreId, MoodId[]> = {
   guide: ["warm", "fresh", "bold", "calm"],
-  story: ["warm", "playful", "dark", "calm"],
+  reference: ["calm", "fresh", "bold"],
+  novel: ["warm", "playful", "dark", "calm"],
+  children: ["playful", "warm", "calm"],
+  memoir: ["warm", "calm", "dark"],
 };
+
+export interface Genre {
+  id: GenreId;
+  label: string;
+  /** One line under the name on the Idea step. */
+  hint: string;
+  icon: IconName;
+}
+
+/** The five kinds of book, in the order the Idea step offers them. */
+export const GENRES: Genre[] = [
+  { id: "guide", label: "Practical guide", hint: "How-to, step by step", icon: "lamp-on" },
+  { id: "reference", label: "Reference", hint: "Terms and entries by topic", icon: "document-text" },
+  { id: "novel", label: "Novel", hint: "A plot and characters", icon: "book" },
+  { id: "children", label: "Children's story", hint: "Short chapters to read aloud", icon: "star" },
+  { id: "memoir", label: "Memoir", hint: "Your life or your family's", icon: "home" },
+];
+
+export const GENRE_BY_ID = Object.fromEntries(GENRES.map((g) => [g.id, g])) as Record<GenreId, Genre>;
+
+export const NOVEL_SUBGENRES: { value: NovelSubgenre; label: string; hint: string }[] = [
+  { value: "literary", label: "Literary", hint: "Quiet, everyday realism" },
+  { value: "fantasy", label: "Fantasy", hint: "Maps, doors and old magic" },
+  { value: "scifi", label: "Science fiction", hint: "A near-future city" },
+  { value: "mystery", label: "Mystery", hint: "A missing letter, a locked room" },
+  { value: "romance", label: "Romance", hint: "A chance meeting" },
+];
+
+/** "Fantasy novel", "Children's story": how the book is named in summaries. */
+export function genreLabel(genre: GenreId, subgenre: NovelSubgenre) {
+  if (genre !== "novel" || subgenre === "literary") return GENRE_BY_ID[genre].label;
+  return `${NOVEL_SUBGENRES.find((s) => s.value === subgenre)?.label ?? ""} novel`;
+}
 
 export interface ExampleChip {
   label: string;
@@ -82,13 +119,17 @@ export const EXAMPLE_CHIPS: ExampleChip[] = [
 
 export const AUDIENCE_CHIPS = ["Complete beginners", "Busy parents", "Students on a budget", "People over 60"];
 export const OUTCOME_CHIPS = ["get started this week", "avoid the common mistakes", "do it on a small budget"];
-export const GENRE_CHIPS = ["Literary fiction", "Mystery", "Fantasy", "Romance", "Bedtime story"];
+export const COVERS_CHIPS = ["key terms and definitions", "tools and materials", "common problems and fixes"];
 export const HERO_CHIPS = ["A retired sailor", "A shy ten-year-old", "A baker who can't sleep"];
+export const CHILD_HERO_CHIPS = ["A little fox", "A girl who collects pebbles", "A brave small tugboat"];
+export const MEMOIR_HERO_CHIPS = ["my grandmother", "my parents", "my own childhood"];
+export const SETTING_CHIPS = ["a small town in the 1960s", "a city flat in the 1980s", "a farm after the war"];
 
+/** Children's books: the reader's age sets how long each chapter is. */
 export const READER_AGES: { id: ReaderAge; label: string; hint: string; icon: IconName }[] = [
-  { id: "adults", label: "Adults", hint: "Full chapters", icon: "profile-2user" },
-  { id: "teens", label: "Teens", hint: "Fast-paced", icon: "star" },
-  { id: "kids", label: "Kids", hint: "Read aloud", icon: "moon" },
+  { id: "toddlers", label: "2–4 years", hint: "Read together, very short", icon: "moon" },
+  { id: "young", label: "5–7 years", hint: "Read aloud", icon: "star" },
+  { id: "older", label: "8–10 years", hint: "First chapter books", icon: "book" },
 ];
 
 /** Cover illustrations: which text colour reads on top of each picture. */

@@ -15,6 +15,7 @@ export interface EditContext {
   source: { extraExample: Block; simplerOpening: string };
   touch: string;
   illustration: string;
+  /** Narrative books ("story") never get the encouraging word to the reader. */
   kind?: BookKind;
   /** The editor just asked for the author's story: this message is that story. */
   awaitingStory?: boolean;

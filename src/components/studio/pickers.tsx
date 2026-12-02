@@ -4,16 +4,22 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { RadioCard, RadioCards } from "@/components/ui/radio-cards";
-import { MOODS, MOODS_BY_KIND } from "@/content/catalog";
+import { MOODS, MOODS_BY_GENRE } from "@/content/catalog";
 import { cn } from "@/lib/cn";
 import { SPRING } from "@/design/motion";
-import type { BookKind, MoodId } from "@/lib/book";
+import type { GenreId, MoodId } from "@/lib/book";
 
-/** Mood as pictures, not colour swatches (v3 change #7). The selection ring slides between cards. */
-export function MoodPicker({ kind, value, onChange }: { kind: BookKind; value: MoodId; onChange: (m: MoodId) => void }) {
+/** Mood as pictures, not colour swatches (v3 change #7), the ones that suit the genre. The selection ring slides between cards. */
+export function MoodPicker({ genre, value, onChange }: { genre: GenreId; value: MoodId; onChange: (m: MoodId) => void }) {
   return (
-    <RadioCards label="Theme and mood" value={value} onValueChange={onChange} className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      {MOODS_BY_KIND[kind].map((id) => {
+    <RadioCards
+      label="Theme and mood"
+      value={value}
+      onValueChange={onChange}
+      // Three moods fill the row too, rather than leaving a gap where a fourth would be.
+      className={cn("grid grid-cols-2 gap-3", MOODS_BY_GENRE[genre].length === 3 ? "md:grid-cols-3" : "md:grid-cols-4")}
+    >
+      {MOODS_BY_GENRE[genre].map((id) => {
         const m = MOODS[id];
         return (
           <RadioCard

@@ -49,7 +49,7 @@ export function writingTarget(d: Draft) {
 }
 
 export function kickerOf(d: Draft) {
-  return kickerFor(getBook(d.baseId), d.answers);
+  return kickerFor(getBook(d.baseId));
 }
 
 /** The cover the book has now: the picked design in the book's mood. */

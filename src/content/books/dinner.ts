@@ -2,7 +2,7 @@ import type { SourceBook } from "@/lib/book";
 
 export const dinner: SourceBook = {
   id: "dinner",
-  kind: "guide",
+  genre: "guide",
   idea: "Healthy weeknight dinners for busy families — quick, cheap and kid-approved",
   kicker: "A weeknight guide",
   defaultMood: "warm",

@@ -1,13 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChapterView } from "@/components/book/chapter-view";
+import { ListenBar, ListenButton, useReadAloud } from "@/components/reader/read-aloud";
 import { Button } from "@/components/ui/button";
 import { DUR, EASE_OUT } from "@/design/motion";
 import { track } from "@/lib/analytics";
 import { chapterImage, getBook, MIN_CHAPTERS, type BookStyle } from "@/lib/book";
 import { pendingDiff, removeChapter, retryChapter, saveChapterText, selectChapter, setStyle } from "@/lib/draft";
+import { draftPageLayout } from "@/lib/draft/page-map";
+import { toShared } from "@/lib/export";
 import { useDispatch, useOnline, useRequiredDraft } from "@/lib/store";
 import { useMediaQuery, WIDE } from "@/lib/use-media";
 import { ChapterChat } from "./book/chapter-chat";
@@ -40,6 +43,18 @@ export function BookStep() {
   const setEditingText = (on: boolean) => setEditingFor(on ? view : null);
   const compareView = compare?.id === view ? compare.v : "after";
   const setCompareView = (v: CompareView) => setCompare({ id: view, v });
+  // Page numbers as the PDF will print them, shown while reviewing each chapter.
+  const pageMap = useMemo(() => draftPageLayout(draft), [draft]);
+  // Listen to the whole book once every chapter is written; the screen follows the chapter being read.
+  const complete = draft.outline.length > 0 && draft.outline.every((c) => draft.chapters[c.id]?.status === "ready");
+  const shared = useMemo(() => toShared(draft), [draft]);
+  const ra = useReadAloud(shared, {
+    startChapter: () => Math.max(0, index),
+    onChapter: (i) => {
+      const next = draft.outline[i];
+      if (next && next.id !== view) dispatch(selectChapter, next.id);
+    },
+  });
 
   const chapterEdit = useChapterEdit({
     draftId: draft.id,
@@ -97,6 +112,9 @@ export function BookStep() {
             ? "Finish editing the text first."
             : undefined;
   const editorTitle = chapter ? `Chapter ${index + 1} editor` : "Chapter editor";
+  const span = chapter ? pageMap.get(chapter.id) : undefined;
+  // "After" shows other blocks than the page breaks were counted for: keep the range, drop the in-text markers.
+  const chapterPages = span && showAfter ? { ...span, breaks: new Map<number, number>() } : span;
 
   return (
     <div className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-studio gap-gutter lg:grid-cols-[minmax(0,1fr)_minmax(21.25rem,27.5rem)]">
@@ -105,6 +123,7 @@ export function BookStep() {
           <ChapterPills draft={draft} view={view} onView={onView} />
           <FailedChapterLink draft={draft} view={view} onView={onView} />
           <div className="ml-auto flex items-center gap-2">
+            {complete && !comparing && !editingText && <ListenButton ra={ra} />}
             <StyleToggle value={draft.style} onChange={changeStyle} />
             <Button
               variant="ghost"
@@ -177,6 +196,8 @@ export function BookStep() {
                     image={chapterImage(book, chapter)}
                     blocks={showAfter && pending ? pending.blocks : state.blocks}
                     changedAgainst={showAfter ? diff?.before : undefined}
+                    pages={chapterPages}
+                    say={complete ? { chapter: index, current: ra.current?.target } : undefined}
                     style={draft.style}
                     live={state.status === "writing"}
                     visible={
@@ -204,6 +225,7 @@ export function BookStep() {
           onRate={chapterEdit.rate}
         />
       </EditorSheet>
+      <ListenBar ra={ra} book={shared} />
     </div>
   );
 }

@@ -2,15 +2,14 @@ import type { SourceBook } from "@/lib/book";
 
 export const lighthouse: SourceBook = {
   id: "lighthouse",
-  kind: "story",
+  genre: "novel",
+  subgenre: "literary",
   idea: "A novel set in a lighthouse — a keeper, a storm and a letter that arrives forty years late",
   kicker: "A novel",
   defaultMood: "dark",
   coverArt: "/images/art-lighthouse-1.jpg",
   defaults: {
-    genre: "Literary fiction",
     hero: "Edith, the last keeper",
-    readerAge: "adults",
   },
   titleOptions: [
     { title: "The Last Lighthouse", subtitle: "A keeper, a storm and a letter forty years late" },

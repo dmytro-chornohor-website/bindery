@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEMPLATES } from "@/content/books";
-import { ART_TITLES, ART_TONE, COVER_ARTS, MOOD_ARTS, MOODS_BY_KIND } from "@/content/catalog";
+import { ART_TITLES, ART_TONE, COVER_ARTS, MOOD_ARTS, MOODS_BY_GENRE } from "@/content/catalog";
 import { coverOptions, coverPick, getBook, themedArts } from "@/lib/book";
 import { decodeBook, encodeBook } from "@/lib/share";
 import { exampleShared } from "@/lib/export";
@@ -26,8 +26,8 @@ describe("cover options", () => {
     expect(coverPick(custom, { seed: 1, variant: 2 }, { mood: picked.mood })).toEqual(picked);
   });
 
-  it("every mood a book kind offers has drawn covers, each with a title colour", () => {
-    for (const moods of Object.values(MOODS_BY_KIND))
+  it("every mood a genre offers has drawn covers, each with a title colour", () => {
+    for (const moods of Object.values(MOODS_BY_GENRE))
       for (const m of moods) for (const art of MOOD_ARTS[m]) expect(ART_TONE[art], art).toBeDefined();
   });
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { AI_NOTE } from "@/content/catalog";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AI_NOTE } from "@/content/catalog";
+import { ListenBar, ListenButton, useReadAloud } from "@/components/reader/read-aloud";
 import { DraftCover } from "./draft-cover";
 import { EditDetailsButton } from "./edit-details";
 import { Banner } from "@/components/ui/banner";
@@ -33,6 +34,8 @@ export function DoneStep() {
   }, [draft.finishedAt]);
   const dispatch = useDispatch();
   const shared = useMemo(() => toShared(draft), [draft]);
+  // Hear the finished book before sharing it: the same read-aloud as the reader page, from chapter 1.
+  const ra = useReadAloud(shared, { startChapter: () => 0 });
   // The studio renders only in the browser (after the saved draft loads), so window is available.
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const [copied, setCopied] = useState(false);
@@ -116,15 +119,18 @@ export function DoneStep() {
         </motion.div>
 
         <div className="mt-8 flex flex-col gap-3">
-          <Button
-            size="lg"
-            icon="document-download"
-            onClick={downloadPdf}
-            disabled={pdfState === "building"}
-            className="w-full sm:w-auto sm:self-start"
-          >
-            {pdfState === "building" ? "Making your PDF…" : "Download PDF"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              size="lg"
+              icon="document-download"
+              onClick={downloadPdf}
+              disabled={pdfState === "building"}
+              className="w-full sm:w-auto"
+            >
+              {pdfState === "building" ? "Making your PDF…" : "Download PDF"}
+            </Button>
+            <ListenButton ra={ra} size="lg" label="Listen to your book" />
+          </div>
           <p className="text-caption text-ink-3">{AI_NOTE}</p>
           <AnimatePresence>
             {pdfState === "error" && (
@@ -285,6 +291,7 @@ export function DoneStep() {
           </>
         }
       />
+      <ListenBar ra={ra} book={shared} />
     </div>
   );
 }

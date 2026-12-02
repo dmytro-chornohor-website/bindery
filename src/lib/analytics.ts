@@ -11,7 +11,7 @@ export type AnalyticsEvent =
   | "book_listened"
   | "step_completed"
   | "demo_idea_typed"
-  | "kind_overridden"
+  | "genre_overridden"
   | "touch_dictation_started"
   | "outline_edited"
   | "writing_started"

@@ -57,7 +57,7 @@ describe("interview", () => {
     updateAnswers(d, { idea: "Learning to sketch in the park" });
     applyIdea(d);
     expect(getBook(d.baseId).template).toBe(true);
-    expect(d.answers).toMatchObject({ audience: "", outcome: "", genre: "", hero: "", title: "" });
+    expect(d.answers).toMatchObject({ audience: "", outcome: "", hero: "", title: "" });
     expect(d.outline).toEqual([]);
   });
 

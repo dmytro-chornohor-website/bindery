@@ -1,4 +1,5 @@
 import type { StateStorage } from "zustand/middleware";
+import { detectSubgenre, type GenreId, type NovelSubgenre, type ReaderAge } from "@/lib/book";
 
 /**
  * Saving the draft to localStorage.
@@ -70,4 +71,42 @@ export function looksLikeDraft(v: unknown): boolean {
     typeof cover.variant === "number" &&
     typeof cover.seed === "number"
   );
+}
+
+const GENRES = new Set(["guide", "reference", "novel", "children", "memoir"]);
+const READER_AGES = new Set(["toddlers", "young", "older"]);
+
+/**
+ * Drafts saved before genres (storage version 1) have `kind: "guide" | "story"` and a free-text genre ("Mystery").
+ * The genre comes from the book they were built on, the sub-genre from that free text, and the rest gets
+ * its defaults. A draft that already has a genre, or isn't a draft at all, is returned as it is.
+ */
+export function migrateDraft(v: unknown): unknown {
+  if (!isObject(v) || !isObject(v.answers)) return v;
+  const { kind, kindOverridden, genre: oldGenre, readerAge, ...answers } = v.answers;
+  if (typeof oldGenre === "string" && GENRES.has(oldGenre)) return v;
+  const baseId = typeof v.baseId === "string" ? v.baseId : "";
+  const genre: GenreId =
+    baseId === "kite"
+      ? "children"
+      : baseId === "lighthouse" || baseId.startsWith("story-template") || kind === "story"
+        ? "novel"
+        : "guide";
+  const subgenre: NovelSubgenre = genre === "novel" && typeof oldGenre === "string" ? detectSubgenre(oldGenre) : "literary";
+  const age: ReaderAge = typeof readerAge === "string" && READER_AGES.has(readerAge) ? (readerAge as ReaderAge) : "young";
+  return {
+    ...v,
+    // A custom novel moves to its sub-genre's book; its chapter ids are the same, so the outline still fits.
+    baseId: baseId === "story-template" && subgenre !== "literary" ? `story-template-${subgenre}` : v.baseId,
+    answers: {
+      covers: "",
+      setting: "",
+      ...answers,
+      genre,
+      subgenre,
+      genreOverridden: kindOverridden === true,
+      subgenreOverridden: false,
+      readerAge: age,
+    },
+  };
 }

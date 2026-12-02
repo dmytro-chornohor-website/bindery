@@ -2,7 +2,7 @@ import type { SourceBook } from "@/lib/book";
 
 export const freelance: SourceBook = {
   id: "freelance",
-  kind: "guide",
+  genre: "guide",
   idea: "Money basics for freelancers — taxes, savings and getting paid on time",
   kicker: "A practical guide",
   defaultMood: "fresh",

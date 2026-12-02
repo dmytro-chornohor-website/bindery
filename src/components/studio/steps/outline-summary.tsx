@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import Image from "next/image";
 import { Cover } from "@/components/book/cover";
-import { COVER_ARTS, MOODS } from "@/content/catalog";
+import { COVER_ARTS, genreLabel, MOODS } from "@/content/catalog";
 import { DUR, EASE_OUT } from "@/design/motion";
 import { coverPick, getBook, LENGTHS } from "@/lib/book";
 import { kickerOf, type Draft } from "@/lib/draft";
@@ -17,8 +17,8 @@ export function OutlineSummary({ draft }: { draft: Draft }) {
   // A portrait illustration of this book fits the tall column; templates keep the generic one.
   const asideArt = COVER_ARTS[book.id]?.[1] ?? "/images/step-outline.jpg";
   const meta = [
-    a.kind === "guide" ? "Guide" : "Story",
-    a.kind === "guide" && a.audience ? `for ${a.audience.toLowerCase()}` : a.genre,
+    genreLabel(a.genre, a.subgenre),
+    a.genre === "guide" || a.genre === "reference" ? a.audience && `for ${a.audience.toLowerCase()}` : a.hero,
     MOODS[a.mood].label.toLowerCase(),
     LENGTHS[a.length].label.toLowerCase(),
   ]

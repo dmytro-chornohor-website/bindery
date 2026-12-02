@@ -1,13 +1,13 @@
 import type { IconName } from "@/design/icons";
 import { EXAMPLE_BOOKS } from "@/content/books";
 import { COVER_ARTS } from "@/content/catalog";
-import type { CoverLayout, BookKind, MoodId } from "@/lib/book";
+import type { CoverLayout, GenreId, MoodId } from "@/lib/book";
 import { cycle, must } from "@/lib/invariant";
 
 export interface HomeCover {
   key: string;
   bookId: string;
-  kind: BookKind;
+  genre: GenreId;
   title: string;
   kicker: string;
   mood: MoodId;
@@ -26,7 +26,7 @@ export function homeCovers(): HomeCover[] {
     return book.titleOptions.map((t, j) => ({
       key: `${book.id}-${j}`,
       bookId: book.id,
-      kind: book.kind,
+      genre: book.genre,
       title: t.title,
       kicker: book.kicker,
       mood: book.defaultMood,

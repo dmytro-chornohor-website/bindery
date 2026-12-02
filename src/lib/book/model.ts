@@ -1,10 +1,18 @@
 import type { IconName } from "@/design/icons";
 
+/**
+ * What kind of book it is: chosen on the first step with the idea, because it shapes every word of the content.
+ * The single source of truth; `kindOf` derives the coarser narrative-or-not split some logic needs.
+ */
+export type GenreId = "guide" | "reference" | "novel" | "children" | "memoir";
+export type NovelSubgenre = "literary" | "fantasy" | "scifi" | "mystery" | "romance";
+/** Derived from the genre, never stored: "story" for narrative prose (novel, children's, memoir), "guide" otherwise. */
 export type BookKind = "guide" | "story";
 export type MoodId = "warm" | "fresh" | "bold" | "calm" | "playful" | "dark";
 export type LengthId = "short" | "medium" | "long";
 export type BookStyle = "rich" | "classic" | "plain";
-export type ReaderAge = "adults" | "teens" | "kids";
+/** How old the children are (children's books only). */
+export type ReaderAge = "toddlers" | "young" | "older";
 
 /** One piece of chapter content. `tip` and `quote` only render in the Rich style. */
 export type Block =
@@ -43,12 +51,14 @@ export interface TitleOption {
 
 /**
  * A fully written book. Example books are used as-is; template books contain
- * placeholders ({topic}, {audience}, {outcome}, {hero}, {setting}, {Topic}) that are
+ * placeholders ({topic}, {short}, {audience}, {outcome}, {covers}, {hero}, {setting}, {Topic}) that are
  * filled from the user's answers.
  */
 export interface SourceBook {
   id: string;
-  kind: BookKind;
+  genre: GenreId;
+  /** Novels only: the written opening, titles and kicker belong to this sub-genre. */
+  subgenre?: NovelSubgenre;
   template?: boolean;
   /** The idea text of the matching example chip. */
   idea: string;
@@ -59,7 +69,6 @@ export interface SourceBook {
   defaults: {
     audience?: string;
     outcome?: string;
-    genre?: string;
     hero?: string;
     readerAge?: ReaderAge;
   };
@@ -71,12 +80,21 @@ export interface SourceBook {
 /** Everything the interview collects. */
 export interface Answers {
   idea: string;
-  kind: BookKind;
-  kindOverridden: boolean;
+  genre: GenreId;
+  subgenre: NovelSubgenre;
+  /** The person picked the genre (or sub-genre) themselves: the idea no longer re-detects it. */
+  genreOverridden: boolean;
+  subgenreOverridden: boolean;
+  /** Guide and reference: who reads it. */
   audience: string;
+  /** Guide: what readers will be able to do. */
   outcome: string;
-  genre: string;
+  /** Reference: what it covers. */
+  covers: string;
+  /** Novel and children's: the main character. Memoir: whose story it is. */
   hero: string;
+  /** Memoir: the era and place. */
+  setting: string;
   readerAge: ReaderAge;
   mood: MoodId;
   length: LengthId;
@@ -88,8 +106,9 @@ export interface Answers {
   author: string;
 }
 
-export interface KindGuess {
-  kind: BookKind;
+export interface GenreGuess {
+  genre: GenreId;
+  subgenre: NovelSubgenre;
   /** True when the idea gives a clear signal; otherwise we still guess "guide" but don't claim it loudly. */
   confident: boolean;
 }

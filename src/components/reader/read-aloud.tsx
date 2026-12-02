@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { type Block, shows } from "@/lib/book";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -85,11 +85,19 @@ const canSpeak = () => "speechSynthesis" in window && typeof SpeechSynthesisUtte
 type Status = "idle" | "playing" | "paused";
 const RATES = [1, 1.25, 0.85] as const;
 
+interface ReadAloudOptions {
+  /** The chapter to start from; the reader page uses the one at the top of the screen. */
+  startChapter?: () => number;
+  /** Called when reading moves on to another chapter, so a screen that shows one chapter at a time can follow. */
+  onChapter?: (index: number) => void;
+}
+
 /**
- * "Listen" for the reader page: the browser's own speech synthesis reads the book aloud, chapter by chapter,
- * highlighting the paragraph being read. No server, no account. Hidden where the browser can't speak.
+ * "Listen": the browser's own speech synthesis reads the book aloud, chapter by chapter, highlighting the
+ * paragraph being read. Used on the reader page and on the studio's Book and Done screens. No server, no account.
+ * Hidden where the browser can't speak.
  */
-export function useReadAloud(book: SharedBook) {
+export function useReadAloud(book: SharedBook, { startChapter, onChapter }: ReadAloudOptions = {}) {
   const segments = useMemo(() => segmentsOf(book), [book]);
   const supported = useSyncExternalStore(noop, canSpeak, () => false);
   const [status, setStatus] = useState<Status>("idle");
@@ -140,7 +148,7 @@ export function useReadAloud(book: SharedBook) {
   );
 
   const start = () => {
-    const chapter = chapterInView(book.chapters.length);
+    const chapter = startChapter ? startChapter() : chapterInView(book.chapters.length);
     const from = Math.max(
       0,
       segments.findIndex((s) => s.chapter === chapter),
@@ -177,16 +185,33 @@ export function useReadAloud(book: SharedBook) {
 
   const current = status === "idle" ? null : segments[index];
 
+  // Follow along on screens that show one chapter at a time.
+  const followChapter = useEffectEvent((i: number) => onChapter?.(i));
+  const currentChapter = current?.chapter;
+  useEffect(() => {
+    if (currentChapter !== undefined) followChapter(currentChapter);
+  }, [currentChapter]);
+
   // Keep the paragraph being read on screen (instantly for people who prefer less motion).
+  // After a chapter switch the paragraph may mount a moment later, so look for it for a few frames.
   useEffect(() => {
     if (!current || status !== "playing") return;
-    const el = document.querySelector<HTMLElement>(`[data-say="${current.target}"]`);
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    if (r.top < 80 || r.bottom > window.innerHeight - 120) {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-    }
+    let frame = 0;
+    let tries = 0;
+    const find = () => {
+      const el = document.querySelector<HTMLElement>(`[data-say="${current.target}"]`);
+      if (!el) {
+        if (++tries < 30) frame = requestAnimationFrame(find);
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.top < 80 || r.bottom > window.innerHeight - 120) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      }
+    };
+    find();
+    return () => cancelAnimationFrame(frame);
   }, [current, status]);
 
   return { supported, status, current, rate, start, pause, resume, stop, nextChapter, cycleRate };
@@ -194,12 +219,20 @@ export function useReadAloud(book: SharedBook) {
 
 export type ReadAloud = ReturnType<typeof useReadAloud>;
 
-export function ListenButton({ ra }: { ra: ReadAloud }) {
+export function ListenButton({
+  ra,
+  size = "sm",
+  label = "Listen",
+}: {
+  ra: ReadAloud;
+  size?: "sm" | "md" | "lg";
+  label?: string;
+}) {
   if (!ra.supported) return null;
   const on = ra.status !== "idle";
   return (
-    <Button size="sm" variant="secondary" icon="headphone" onClick={on ? ra.stop : ra.start} aria-pressed={on}>
-      <span className="hidden sm:inline">{on ? "Stop listening" : "Listen"}</span>
+    <Button size={size} variant="secondary" icon="headphone" onClick={on ? ra.stop : ra.start} aria-pressed={on}>
+      <span className="hidden sm:inline">{on ? "Stop listening" : label}</span>
       <span className="sm:hidden">{on ? "Stop" : "Listen"}</span>
     </Button>
   );
