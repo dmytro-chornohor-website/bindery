@@ -18,8 +18,10 @@ test("a broken link shows a friendly page", async ({ page }) => {
 test("Listen reads the book aloud from the chapter on screen, with pause, next chapter and stop", async ({ page }) => {
   // A recording stand-in for the browser's voice. Like Chrome, cancelling fires `end` on the utterance it stops.
   await page.addInitScript(() => {
-    const w = window as unknown as { __said: string[] };
+    // __endsDue: `end` events from cancel() not delivered yet — the test waits for them instead of guessing a delay.
+    const w = window as unknown as { __said: string[]; __endsDue: number };
     w.__said = [];
+    w.__endsDue = 0;
     let current: { text: string; onend?: () => void } | null = null;
     class Utterance {
       text: string;
@@ -40,7 +42,13 @@ test("Listen reads the book aloud from the chapter on screen, with pause, next c
         cancel() {
           const u = current;
           current = null;
-          if (u?.onend) setTimeout(() => u.onend!(), 0);
+          const onend = u?.onend;
+          if (!onend) return;
+          w.__endsDue++;
+          setTimeout(() => {
+            onend();
+            w.__endsDue--;
+          }, 0);
         },
         finish() {
           const u = current;
@@ -71,7 +79,8 @@ test("Listen reads the book aloud from the chapter on screen, with pause, next c
   // Next chapter: the cancelled phrase must not push reading on by one more.
   await bar.getByRole("button", { name: "Next chapter" }).click();
   await expect(bar).toContainText("Chapter 2");
-  await page.waitForTimeout(50);
+  // The phrase that Next chapter cancelled ends late; once it has, reading must still be at chapter 2.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __endsDue: number }).__endsDue)).toBe(0);
   expect((await said()).at(-1)).toMatch(/^Chapter 2\. /);
 
   await bar.getByRole("button", { name: "Stop listening" }).click();

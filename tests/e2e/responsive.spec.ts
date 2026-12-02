@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { toBook } from "./helpers";
+import { animationsDone, toBook } from "./helpers";
 
 const WIDTHS = [375, 768, 1024, 1280];
 
 async function noSidewaysScroll(page: Page, where: string) {
-  await page.waitForTimeout(400);
+  // Things that slide in from the side may stick out while they move; measure the page at rest.
+  await animationsDone(page);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, `${where}: page scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(0);
 }

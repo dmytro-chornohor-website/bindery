@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { scrollAtRest, scrollSamples } from "./helpers";
 
 test("a cover in the strip opens its example book", async ({ page }) => {
   // The strip glides on its own; Playwright only clicks elements that hold still.
@@ -41,19 +42,7 @@ test("the wheel scrolls smoothly, with inertia", async ({ page }) => {
   await page.mouse.wheel(0, 600);
   // Record position and time on every frame. A smooth scroll keeps moving for most of a second;
   // a native wheel scroll is done in about 0.2 s. Measuring time, not frames, holds on slow machines too.
-  const samples = await page.evaluate(
-    () =>
-      new Promise<{ t: number; y: number }[]>((resolve) => {
-        const out: { t: number; y: number }[] = [];
-        const start = performance.now();
-        const tick = () => {
-          out.push({ t: performance.now() - start, y: window.scrollY });
-          if (performance.now() - start < 1500) requestAnimationFrame(tick);
-          else resolve(out);
-        };
-        requestAnimationFrame(tick);
-      }),
-  );
+  const samples = await scrollSamples(page, 1500);
   const moving = samples.filter((s, i) => i > 0 && s.y !== samples[i - 1]?.y);
   const firstMove = moving.at(0);
   const lastMove = moving.at(-1);
@@ -70,18 +59,13 @@ test("an open dialog stops the page from scrolling behind it", async ({ page }) 
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeGreaterThan(100);
   // Let the smooth scroll that brought the button into view come to rest first.
-  await expect
-    .poll(async () => {
-      const a = await page.evaluate(() => window.scrollY);
-      await page.waitForTimeout(150);
-      return (await page.evaluate(() => window.scrollY)) - a;
-    })
-    .toBe(0);
+  await scrollAtRest(page);
   const before = await page.evaluate(() => window.scrollY);
   await page.mouse.move(40, 400);
   await page.mouse.wheel(0, 800);
-  await page.waitForTimeout(700);
-  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  // "Doesn't move" can only be watched over time: 0.7 s covers a native jump and most of a smooth scroll.
+  const samples = await scrollSamples(page, 700);
+  expect(samples.filter((s) => s.y !== before)).toEqual([]);
 });
 
 test("the big home sections fill at least one screen; the cover row fits in one", async ({ page }) => {

@@ -1,7 +1,8 @@
-import { expect, test } from "@playwright/test";
-import { cont, demo, toBook } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { cont, demo, toBook, toDone } from "./helpers";
 
 test("without browser voice typing, Dictate plays a demo dictation that Stop keeps", async ({ page }) => {
+  await page.clock.install(); // time runs as usual; after Stop the test fast-forwards it
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     delete w.SpeechRecognition;
@@ -17,7 +18,8 @@ test("without browser voice typing, Dictate plays a demo dictation that Stop kee
   await expect(page.locator("#touch")).toHaveValue(/Every Sunday my grandma/, { timeout: 10_000 });
   await page.getByRole("button", { name: "Stop" }).click();
   const kept = await page.locator("#touch").inputValue();
-  await page.waitForTimeout(800);
+  // A dictation that kept running would type its next words within these 2 s of its word timer.
+  await page.clock.runFor(2000);
   expect(await page.locator("#touch").inputValue()).toBe(kept);
 });
 
@@ -96,31 +98,54 @@ test("a radio group is one Tab stop, and arrow keys move the choice", async ({ p
   await expect(classic).toBeFocused();
 });
 
-const canvasCount = (page: import("@playwright/test").Page) => page.evaluate(() => document.querySelectorAll("canvas").length);
+const canvasCount = (page: Page) => page.evaluate(() => document.querySelectorAll("canvas").length);
 
-async function finishBook(page: import("@playwright/test").Page) {
-  await toBook(page);
-  await page.getByRole("button", { name: "Demo" }).click();
-  await page.getByRole("button", { name: /Skip wait/ }).click();
-  await page.getByRole("button", { name: "Demo" }).click();
-  await page.getByRole("button", { name: "Finish book" }).click();
-  await expect(page.getByText("Your book is ready")).toBeVisible();
+/**
+ * Two signals the confetti tests wait for instead of a fixed delay: the Done screen has checked whether
+ * to celebrate (it reads its sessionStorage key), and canvas-confetti has loaded (as it loads, it starts its
+ * drawing worker from a blob: URL; it then fires at once — or, with reduced motion on, does nothing).
+ */
+async function watchCelebration(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __celebration: { checked: boolean; loaded: boolean } };
+    w.__celebration = { checked: false, loaded: false };
+    const getItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key: string) {
+      if (key.startsWith("bindery-celebrated-")) w.__celebration.checked = true;
+      return getItem.call(this, key);
+    };
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        if (String(url).startsWith("blob:")) w.__celebration.loaded = true;
+      }
+    };
+  });
+  return (key: "checked" | "loaded") =>
+    page.evaluate((k) => (window as unknown as { __celebration: Record<string, boolean> }).__celebration[k], key);
 }
 
 test("finishing a book fires confetti once, not again on reload", async ({ page }) => {
   // canvas-confetti reads the motion setting once, when it loads, so this test sets it before anything runs.
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await finishBook(page);
+  const celebration = await watchCelebration(page);
+  await toDone(page);
   await expect.poll(() => canvasCount(page)).toBe(2); // background + confetti layer
   await page.reload();
   await expect(page.getByText("Your book is ready")).toBeVisible();
-  await page.waitForTimeout(600);
+  await expect.poll(() => celebration("checked")).toBe(true);
+  // Already celebrated: confetti is never even loaded (that would show as a request before the network goes quiet).
+  await page.waitForLoadState("networkidle");
+  expect(await celebration("loaded")).toBe(false);
   expect(await canvasCount(page)).toBe(1);
 });
 
 test("no confetti with reduced motion", async ({ page }) => {
-  await finishBook(page); // the suite runs with reduced motion
-  await page.waitForTimeout(600);
+  const celebration = await watchCelebration(page);
+  await toDone(page); // the suite runs with reduced motion
+  // Once canvas-confetti has loaded, it has already fired — or, with reduced motion, decided not to.
+  await expect.poll(() => celebration("loaded")).toBe(true);
   expect(await canvasCount(page)).toBe(1);
 });
 
