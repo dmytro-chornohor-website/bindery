@@ -169,3 +169,40 @@ export const EDIT_ILLUSTRATIONS: Record<string, string> = {
 
 /** Shown wherever the person reviews or hands on the AI's text: the chapter editor and the finished book. */
 export const AI_NOTE = "AI can make mistakes — check facts before you share.";
+
+/** A short name for every drawn cover, so the cover choices read as pictures, not "Picture 1/2/3". */
+export const ART_TITLES: Record<string, string> = {
+  "/images/art-dinner-1.jpg": "Family table",
+  "/images/art-dinner-2.jpg": "Kitchen at dusk",
+  "/images/art-dinner-3.jpg": "Fresh ingredients",
+  "/images/art-dinner-4.jpg": "Dinner together",
+  "/images/art-dinner-5.jpg": "Straight from the oven",
+  "/images/art-dinner-6.jpg": "Market bike",
+  "/images/art-freelance-1.jpg": "Home office",
+  "/images/art-freelance-2.jpg": "Morning ride",
+  "/images/art-freelance-3.jpg": "Steady growth",
+  "/images/art-lighthouse-1.jpg": "Winter storm",
+  "/images/art-lighthouse-2.jpg": "The keeper's window",
+  "/images/art-lighthouse-3.jpg": "Rowing at dusk",
+  "/images/art-kite-1.jpg": "Kite at twilight",
+  "/images/art-kite-2.jpg": "Over the village",
+  "/images/art-kite-3.jpg": "Asleep on the moon",
+  "/images/art-warm-1.jpg": "Kitchen table",
+  "/images/art-warm-2.jpg": "Armchair by the window",
+  "/images/art-warm-3.jpg": "Cottage path",
+  "/images/art-fresh-1.jpg": "Seedlings",
+  "/images/art-fresh-2.jpg": "Meadow path",
+  "/images/art-fresh-3.jpg": "Fern and notebook",
+  "/images/art-bold-1.jpg": "Summit flag",
+  "/images/art-bold-2.jpg": "Paper rocket",
+  "/images/art-bold-3.jpg": "Rising steps",
+  "/images/art-calm-1.jpg": "Lake at dawn",
+  "/images/art-calm-2.jpg": "Vase and branch",
+  "/images/art-calm-3.jpg": "Lone tree",
+  "/images/art-playful-1.jpg": "Kites and balloons",
+  "/images/art-playful-2.jpg": "Treehouse",
+  "/images/art-playful-3.jpg": "Paper boat",
+  "/images/art-dark-1.jpg": "Lantern in the forest",
+  "/images/art-dark-2.jpg": "House on the hill",
+  "/images/art-dark-3.jpg": "Rainy alley",
+};

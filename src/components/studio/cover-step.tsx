@@ -7,7 +7,7 @@ import { Cover, LAYOUT_NAMES } from "@/components/book/cover";
 import { COVER_QUICK_EDITS, coverOptions, getBook } from "@/lib/book";
 import { Button } from "@/components/ui/button";
 import { RadioCard, RadioCards } from "@/components/ui/radio-cards";
-import { MOODS } from "@/content/catalog";
+import { ART_TITLES, MOODS } from "@/content/catalog";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { DUR, EASE_OUT } from "@/design/motion";
@@ -138,7 +138,7 @@ export function CoverStep() {
                   />
                   <span>
                     <span className="block text-label font-medium text-ink">
-                      {drawn ? `Picture ${i + 1}` : LAYOUT_NAMES[layout].name}
+                      {drawn ? ((art && ART_TITLES[art]) ?? `Picture ${i + 1}`) : LAYOUT_NAMES[layout].name}
                     </span>
                     <span className={cn("block text-body-s", on ? "text-ink-success" : "text-ink-3")}>
                       {on ? "Selected" : mood ? MOODS[mood].label : drawn ? "Illustrated" : LAYOUT_NAMES[layout].hint}

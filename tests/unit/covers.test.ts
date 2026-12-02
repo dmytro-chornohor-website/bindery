@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEMPLATES } from "@/content/books";
-import { ART_TONE, MOOD_ARTS, MOODS_BY_KIND } from "@/content/catalog";
+import { ART_TITLES, ART_TONE, COVER_ARTS, MOOD_ARTS, MOODS_BY_KIND } from "@/content/catalog";
 import { coverOptions, coverPick, getBook, themedArts } from "@/lib/book";
 import { decodeBook, encodeBook } from "@/lib/share";
 import { exampleShared } from "@/lib/export";
@@ -60,5 +60,12 @@ describe("covers for a recognisable topic", () => {
 
   it("a bedtime story gets the moon-and-kite art", () => {
     expect(themedArts("A bedtime story about a shy fox")?.[0]).toContain("art-kite-");
+  });
+});
+
+describe("cover names", () => {
+  it("every drawn cover has a short name for the cover choices", () => {
+    for (const art of [...Object.values(COVER_ARTS).flat(), ...Object.values(MOOD_ARTS).flat()])
+      expect(ART_TITLES[art], art).toBeTruthy();
   });
 });
