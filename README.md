@@ -107,7 +107,7 @@ flowchart TB
 
 - **Layers point one way:** design system → pure domain → interface. Every change to a book is a named, pure, unit-tested action that components only dispatch; no screen holds business logic.
 - **Design system in code:** primitives → semantic tokens → Tailwind theme in [`globals.css`](src/app/globals.css). The PDF and canvas read the same values from [`src/design/tokens.ts`](src/design/tokens.ts), and a test stops the two from drifting.
-- **Quality:** TypeScript strict, including unchecked index access; ESLint with zero warnings; 183 unit tests (111 behavioural, plus 72 generated checks that keep colour tokens and type sizes in sync) and 57 Playwright tests (happy path, every error path, autosave, a custom topic end to end, PDF output, axe on every main screen, 375–3440 px layouts); reduced motion respected; CI on every push.
+- **Quality:** TypeScript strict, including unchecked index access; ESLint with zero warnings; 183 unit tests (111 behavioural, plus 72 generated checks that keep colour tokens and type sizes in sync) and 57 Playwright tests (happy path, every error path, autosave, a custom topic end to end, PDF output, axe on every main screen, 375–3440 px layouts), also passing on Safari's engine (`npm run test:e2e:safari`); reduced motion respected; CI on every push.
 
 **Stack:** Next.js 16 (App Router, static pages) · React 19 · TypeScript · Tailwind CSS 4 · Radix + Motion · Zustand · @react-pdf/renderer · lz-string · Vitest · Playwright · axe-core.
 
@@ -117,6 +117,7 @@ npm run dev          # http://localhost:3000
 npm run check:all    # format, lint, types
 npm run test:unit    # domain, persistence, tokens, share link
 npm run test:e2e     # flows, error paths, accessibility, responsive
+npm run test:e2e:safari  # the same suite on WebKit (Safari's engine)
 ```
 
 | Path | What |

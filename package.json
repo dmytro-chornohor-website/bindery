@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "check:all": "prettier --check . && eslint . && next typegen && tsc --noEmit",
     "test:unit": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:safari": "SAFARI=1 playwright test --project=safari"
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.6",
