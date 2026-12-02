@@ -19,14 +19,20 @@ A desktop web tool that takes someone with no writing or design skills from a ro
 
 ## The experience
 
-| | |
-|---|---|
-| ![Interview step "Who is this book for?" with readers, outcome, mood pictures and length](docs/readme/interview.jpg) | ![Cover step with three illustrated covers drawn for the book's mood](docs/readme/cover.jpg) |
-| **One question at a time.** Five short steps; the book type is detected from the idea, and every answer has examples to tap. | **A cover that feels designed.** Illustrated covers in the book's mood; *3 new covers* brings other moods, and a chat takes "brighter" or "bigger title". |
-| ![Chapter editor showing Before / After with the changed paragraph highlighted](docs/readme/compare.jpg) | ![Done screen: the finished cover, Download PDF and a share link](docs/readme/done.jpg) |
-| **Control without starting over.** Every change arrives as *Before / After*, the changed paragraphs are marked, and you choose what to keep. | **Finish, download, share.** A PDF built in the browser and a link that carries the whole book; no account needed. |
-| ![Shared reader page reading the book aloud with a small player at the bottom](docs/readme/reader.jpg) | ![The /system page rendering colour tokens and type scale from the code](docs/readme/system.jpg) |
-| **A reader for the people you share with.** It works on any phone and can read the book aloud, following along paragraph by paragraph. | **The design system lives in the code.** `/system` renders every token and component from the same source the app uses. |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/interview.jpg" alt="Interview step “Who is this book for?” with readers, outcome, mood pictures and length"><br><br><b>One question at a time.</b> Five short steps; the book type is detected from the idea, and every answer has examples to tap.</td>
+    <td width="50%"><img src="docs/readme/cover.jpg" alt="Cover step with three illustrated covers drawn for the book's mood"><br><br><b>A cover that feels designed.</b> Illustrated covers in the book's mood; <i>3 new covers</i> brings other moods, and a chat takes "brighter" or "bigger title".</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/readme/compare.jpg" alt="Chapter editor showing Before / After with the changed paragraph highlighted"><br><br><b>Control without starting over.</b> Every change arrives as <i>Before / After</i>, the changed paragraphs are marked, and you choose what to keep.</td>
+    <td width="50%"><img src="docs/readme/done.jpg" alt="Done screen: the finished cover, Download PDF and a share link"><br><br><b>Finish, download, share.</b> A PDF built in the browser and a link that carries the whole book; no account needed.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/readme/reader.jpg" alt="Shared reader page reading the book aloud with a small player at the bottom"><br><br><b>A reader for the people you share with.</b> It works on any phone and can read the book aloud, following along paragraph by paragraph.</td>
+    <td width="50%"><img src="docs/readme/system.jpg" alt="The /system page rendering colour tokens and type scale from the code"><br><br><b>The design system lives in the code.</b> <code>/system</code> renders every token and component from the same source the app uses.</td>
+  </tr>
+</table>
 
 ## How this maps to your criteria
 
@@ -83,12 +89,7 @@ There is no AI model behind the prototype, by design: the brief asks for a simul
 
 ```mermaid
 flowchart LR
-  design["src/design<br/>tokens · icons · motion"]
-  book["src/lib/book<br/>the simulated AI:<br/>kind, outline, pages, editor"]
-  draft["src/lib/draft<br/>named actions · selectors<br/>· safe persistence"]
-  store["src/lib/store.ts<br/>dispatch(action, …args)"]
-  ui["src/components<br/>ui primitives · studio · reader"]
-  design --> book --> draft --> store --> ui
+  design["Design system<br/>src/design"] --> book["Book domain<br/>src/lib/book"] --> draft["Draft actions<br/>src/lib/draft"] --> store["Store<br/>dispatch"] --> ui["Screens<br/>src/components"]
   design --> ui
 ```
 
