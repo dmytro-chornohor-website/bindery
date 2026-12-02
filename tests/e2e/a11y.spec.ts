@@ -1,9 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { toBook } from "./helpers";
+import { animationsDone, toBook, toDone, toOutline } from "./helpers";
 
 async function noSeriousIssues(page: Page) {
-  await page.waitForTimeout(800); // let entrance animations finish so colours are final
+  await animationsDone(page); // entrance fades over: colours are final
   // The home cover wall is pure decoration (aria-hidden), which WCAG 1.4.3 exempts from contrast.
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -26,8 +26,25 @@ test("idea step", async ({ page }) => {
   await noSeriousIssues(page);
 });
 
+test("outline step", async ({ page }) => {
+  await toOutline(page);
+  await noSeriousIssues(page);
+});
+
+test("cover step", async ({ page }) => {
+  await toOutline(page);
+  await page.getByRole("button", { name: "Write my book" }).click();
+  await expect(page.getByRole("heading", { name: "Choose your cover" })).toBeVisible();
+  await noSeriousIssues(page);
+});
+
 test("book screen", async ({ page }) => {
   await toBook(page);
+  await noSeriousIssues(page);
+});
+
+test("done screen", async ({ page }) => {
+  await toDone(page);
   await noSeriousIssues(page);
 });
 
