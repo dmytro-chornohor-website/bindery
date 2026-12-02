@@ -16,12 +16,13 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 | Day 2 · Dec 1 | Straight to code: the full flow from idea to PDF and share link; a responsive pass; a new home page built from my reference; large-screen scaling for large desktop monitors; an animated background; smooth scrolling |
 | Day 2 · Dec 1 | My walkthrough of every studio step → three rounds of fixes: interface, illustrations and content, live interactions (dictation, chat, editing) |
 | Day 2 · Dec 1 | Four reviews in a hiring reviewer's shoes (brief fit, UX, code, QA) → bug fixes, docs made to match the product, and a stronger path for a topic of your own |
+| Day 3 · Dec 2 | A senior-level code review, then four phases: bugs, architecture (domain layer with named actions, split engine and screens), the design system in code with a live `/system` page, and quality (strict types, accessible radio groups, axe on every screen, no fixed waits in tests) |
 | Day 2 · Dec 1 | Five usability sessions with people new to Bindery: everyone found their way; the main friction was English, so localisation became the first post-launch priority |
 
 ## Where AI made the biggest difference
 
 - **Speed from decision to working screen.** A direction I chose in the morning was a tested, working screen the same day: the home page, the large-screen scaling and the studio fixes each took hours, not days.
-- **Breadth I couldn't cover alone.** Accessibility checks (axe), 36 browser tests, a PDF generator, a share link that carries the whole book with no server.
+- **Breadth I couldn't cover alone.** Accessibility checks (axe), 44 browser tests, a PDF generator, a share link that carries the whole book with no server.
 - **Assets.** 33 cover illustrations (15 for the examples, 18 by mood for any topic), 10 chapter illustrations and 4 portraits generated in one consistent style, sized and checked for stray text.
 
 ## Where AI got it wrong, and how we caught it
@@ -45,4 +46,4 @@ Built over two days (November 30 – December 1, 2026) by one product designer (
 
 ## Quality
 
-TypeScript strict, ESLint and Prettier; 43 unit tests and 36 browser tests (happy path, errors, autosave, accessibility, responsive from 375 to 3440 px, smooth scroll, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Usability sessions with five people: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).
+TypeScript strict (including unchecked index access), ESLint with zero warnings and Prettier; 145 unit tests and 44 browser tests (happy path, errors, autosave, accessibility, responsive from 375 to 3440 px, smooth scroll, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Usability sessions with five people: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).

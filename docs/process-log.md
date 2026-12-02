@@ -590,3 +590,23 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - Cancelling speech in Chrome fires the "phrase ended" event, which would jump one paragraph ahead after every pause or skip. Each reading run has its own id, and a test with a stand-in voice that behaves like Chrome checks it.
+
+### Senior-level code review and four phases of fixes
+
+**My decisions**
+- The most important criteria are product thinking, usability, development architecture and code quality, so the code has to read like a senior engineer wrote it. Figma isn't part of the submission: the design system lives in the code.
+- After an independent review scored architecture 6/10 and code quality 6.5/10, I approved all four phases: bugs, architecture, design system in code, quality.
+
+**What Claude did**
+- **Bugs.** Autosave wrote the whole draft, photo included, five times a second; it now writes at most once a second and flushes when the tab hides. A damaged saved draft starts a fresh book instead of breaking the page. Screen readers no longer hear "Saved" every 1.5 s. A reply timer that outlived its screen could crash a new book.
+- **Architecture.** Three layers: `src/design` (icons, motion, tokens) ← `src/lib/book` and `src/lib/draft` (pure domain) ← components. The simulated AI is split into ten modules; every change to a draft is a named, pure, tested action that components only dispatch. The 843-line Book screen became eight focused parts; duplicated page maths, PDF download and cover wiring now live in one place each.
+- **Design system in code.** Every off-scale size, duration and repeated width is a named token; the PDF and the app read colours from one source, with a test that stops them drifting. A living style guide at `/system` renders the real tokens and components in every state.
+- **Quality.** Strict index checks (213 places fixed without `!`), one accessible radio-group primitive on Radix (arrow keys, single tab stop) for all five choice groups, axe on every screen, and no fixed waits left in the browser tests.
+- Before and after each phase: all checks, unit and browser tests, CI, and screenshots compared screen by screen.
+
+**Corrections**
+- CI caught `/system` scrolling sideways by 1 px on Linux fonts: grid items default to their content width, so long token names pushed out. One-column grids now use `minmax(0, 1fr)`.
+- A screenshot diff caught `cn()` dropping the text colour next to the new type-size classes, which blanked large button labels; `cn()` now knows every size token and a test checks it.
+
+**Learned**
+- A senior reviewer reads the shape of the code first: where logic lives, what depends on what, and how big things are. That is worth a day even when every screen already works.
