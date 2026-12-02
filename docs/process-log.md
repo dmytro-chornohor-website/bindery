@@ -619,3 +619,12 @@ A note on Figma: the day-1 drafts (research boards, variables, components, scree
 
 **Learned**
 - A senior reviewer reads the shape of the code first: where logic lives, what depends on what, and how big things are. That is worth a day even when every screen already works.
+
+### Private things stay private
+
+**My decisions**
+- Private correspondence and working conversations don't belong in a public repository. This reverses my earlier "keep the history as it is".
+
+**What Claude did**
+- Removed the stakeholder's message and the assignment text from the repository, stopped naming private individuals, and paraphrased quotes from working conversations. Then rewrote the git history so none of it remains in old commits either, and set commit authorship to a GitHub no-reply address.
+- Checked the result by searching every commit for the removed strings, and kept a local backup of the old history.
