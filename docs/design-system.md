@@ -1,83 +1,103 @@
 # Design system — Bindery
 
-Source of truth: the code. Tokens live in `src/app/globals.css` (primitives → semantic tokens → Tailwind theme); UI primitives in `src/components/ui`. Built from the owner's reference (calm canvas, large rounded panels, generous consistent spacing, black pill for the main action).
+The code is the design system. There is no separate design file to keep in sync.
 
-## Colour (variables, Light mode)
+- **Live reference:** [`/system`](https://bindery-flax.vercel.app/system) renders every token and primitive from the code (it reads `globals.css` at build time, so it can't go stale).
+- **Tokens:** [`src/app/globals.css`](../src/app/globals.css).
+- **Values for non-CSS code** (PDF, canvas, `<meta theme-color>`): [`src/design/tokens.ts`](../src/design/tokens.ts). `tests/unit/tokens.test.ts` fails if it and the CSS disagree.
+- **Primitives:** [`src/components/ui`](../src/components/ui).
 
-Primitives (hidden from pickers): warm neutral scale `neutral/0–900`, a cool `sky` scale for surfaces, borders and focus, one accent `orange/50–700`, tints (`peach`, `mint`, `lilac`, `butter`), status `red`, `green`, `amber`.
-Semantic tokens alias primitives: `color/bg/*` (canvas, surface, subtle, muted, inverse, accent, accent-subtle, status-subtle), `color/text/*` (primary, secondary, tertiary, disabled, inverse, accent, danger, success, warning), `color/border/*`, `color/icon/*`. Web names: `var(--color-bg-canvas)` etc.
+## Layers
 
-Rules:
-- The interface is calm: neutrals plus black for the main action. Colour lives in the book (covers, chapter openers).
-- Orange is the single accent: progress and small highlights. Focus rings are sky blue (`border/focus`). It is never a background for white text (contrast too low); accent text uses `orange/700`.
-- Text tokens meet WCAG AA on white: tertiary is `#65655F` (darker than `neutral/500`, so it also passes 4.5:1 on sky tints); `neutral/400` is for disabled only.
-- Light mode only — a desktop creation tool; dark mode is a deliberate cut.
+```
+src/design/      icons.ts, motion.ts, tokens.ts   — design values, imports nothing from the app
+src/lib/         book/, draft/ …                  — domain; may import design/
+src/components/  ui/ (primitives) → studio/, book/, reader/, welcome/, system/
+```
 
-## Spacing and radius
+A component imports design values from `src/design/`, never the other way round.
 
-Scale: 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80.
-Relationship tokens (from the reference's rhythm): `layout/panel-gap` 16 (panel ↔ panel), `layout/panel-padding` 24 (inside a panel), `layout/block-gap` 32 (blocks inside a screen area), `layout/section-gap` 48.
-Radius: sm 8, md 12, lg 16 (fields), xl 24 (panels), 2xl 32, full (pills, chips, icon buttons).
+## Token tiers
 
-### The spacing rule (owner's rule — the most important one)
+1. **Primitives** (`:root`, top): the raw palette — `neutral-*`, `sky-*`, `orange-*`, tints (`peach`, `mint`, `lilac`, `butter`, `paper`, `sand`), status `green`, `amber`, `red`. Components never use them.
+2. **Semantic tokens** (`:root`): named for a role — `--bg-*`, `--tint-*`, `--text-*`, `--border-*`, `--icon-*`, `--focus-halo`, plus spacing, layout, radius, shadow and motion.
+3. **Theme** (`@theme inline`): turns semantic tokens into Tailwind utilities. Components write utilities; where a utility can't reach (SVG `stroke`, inline gradients), they use the semantic variable, e.g. `var(--bg-accent)`.
 
-Elements that belong to one unit sit visibly closer than elements of the next unit. Each level is about **twice** the previous one, because a small difference (12 vs 16) exists technically but the eye doesn't see it — so different relationships never use neighbouring values.
+### Naming
 
-| Level | Token | Value | Relationship |
-|---|---|---|---|
-| Tight | `gap/tight` | 4 | Parts of one phrase: step ↔ question, chapter name ↔ status |
-| Close | `gap/close` | 8 | One text block: question ↔ description; label ↔ field ↔ hint; chip ↔ chip |
-| Related | `gap/related` | 16 | An element and its helpers: field ↔ example chips |
-| Panel edge | `layout/panel-padding` | 24 | Content ↔ panel edge |
-| Group | `gap/group` | 32 | Separate groups inside a panel: question ↔ answer ↔ action |
+| Role | CSS token | Utility |
+|---|---|---|
+| Background | `--bg-surface`, `--bg-inverse-hover` | `bg-surface`, `bg-inverse-hover` |
+| Tint (soft hue fill) | `--tint-mint`, `--tint-mint-hover` | `bg-tint-mint`, `hover:bg-tint-mint-hover` |
+| Text | `--text-primary`, `--text-secondary` | `text-ink`, `text-ink-2` |
+| Border | `--border-default`, `--border-focus` | `border-line`, `border-line-focus` |
+| Icon | `--icon-secondary`, `--icon-sky` | `text-icon-2`, `text-icon-sky` |
 
-Every group is its own flex/grid wrapper with its own gap token — no one-off margins.
+Text is `ink`, borders are `line`, so a colour utility never reads like a type size (`text-ink` vs `text-body`).
+
+## Colour rules
+
+- The interface is calm: neutrals, black for the one main action. Colour lives in the book (covers, chapter art).
+- Orange is the single accent (progress, small highlights). It is never a background for body-size white text (contrast too low); accent text is `text-ink-accent` (orange-700).
+- Every text token passes WCAG AA on white (ratios on `/system`); `text-ink-disabled` is for disabled states only.
+- **Tinted blocks** (owner's rule): a tint fill always has a 1 px border one step darker in the same hue (`border-line-mint` with `bg-tint-mint`) and an icon in that hue — never grey.
+- Light mode only: a desktop creation tool; dark mode is a deliberate cut.
+- Mood palettes for covers (`src/content/catalog.ts`) and cover-art ink (`coverArt` in tokens.ts) are content, not interface colour.
 
 ## Type
 
-Chosen: **Plus Jakarta Sans** (interface) + **Newsreader** (the book). Owner's pick, 2026-11-30 — closer to the reference's rounded sans, warmer for beginners.
+Plus Jakarta Sans for the interface, Newsreader for the book. Every size carries its line height and tracking, so components write one class (`text-h2`). Sizes are in rem: `html` font-size grows from the 1440×900 reference up to 1.375× on large screens, scaling everything at once.
 
-| Style | Font | Size / line | Use |
+| Group | Tokens |
+|---|---|
+| Marketing (fluid) | `hero`, `section` |
+| Interface headings | `display` 56, `h1` 32, `h2` 24, `title-s` 19 (bold), `h3` 18 |
+| Interface text | `lead` 18, `body-l` 17, `body` 15, `body-s` 13 |
+| Labels | `label-l` 16 (large buttons), `label` 15, `label-s` 13, `caption` 12, `overline` 11 caps, `micro` 10 |
+| Book (serif) | `book-title` 40, `book-chapter` 28, `book-title-s` 22, `book-quote` 22/32, `book-heading` 20, `book-subtitle` 19, `book-body` 17/28 |
+
+No arbitrary `text-[…rem]` sizes. The exception is the landing page's mock-up (`welcome/edit-showcase.tsx`) and covers, which use container units (`cqw`) so they scale as one picture. A new size goes into `@theme` **and** `src/lib/cn.ts` (tailwind-merge must know it; a unit test checks).
+
+## Spacing, radius, layout
+
+**The spacing rule (owner's rule, the most important one):** things that belong together sit visibly closer than the next unit, and each level is about twice the previous — neighbouring values (12 vs 16) are never used for different relationships. The ladder is Tailwind's 0.25rem scale:
+
+| Level | Step | Value | Between |
 |---|---|---|---|
-| UI/Display | Plus Jakarta Sans SemiBold | 40/48, −2% | Start screen headline |
-| UI/H1 | SemiBold | 32/40, −1.5% | Screen titles |
-| UI/H2 | SemiBold | 24/30, −1.5% | Interview question |
-| UI/H3 | SemiBold | 18/24, −1% | Panel titles |
-| UI/Body L / M / S | Regular | 17/26 · 15/22 · 13/18 | Text |
-| UI/Label M / S | Medium | 15/20 · 13/16 | Buttons, chips, field labels |
-| UI/Caption | Medium | 12/16 | Statuses, meta |
-| UI/Overline | SemiBold, caps +10% | 11/14 | Small section labels |
-| Book/Title | Newsreader SemiBold | 40/46 | Cover / title page |
-| Book/Chapter | SemiBold | 28/34 | Chapter heading |
-| Book/Subtitle | Italic | 17/26 | Subtitles, standfirst |
-| Book/Body | Regular | 17/28 | Chapter text (~65 characters per line) |
-| Book/Small | Regular | 14/22 | Notes, captions |
+| Tight | `1` | 4 | icon and its label, step and question |
+| Close | `2` | 8 | title and its line, label and field, chip and chip |
+| Related | `4` | 16 | items of one group, a field and its example chips |
+| Panel edge | `p-panel` | 24 | content and a studio panel's edge (from `sm`) |
+| Group | `8` | 32 | separate groups inside a panel |
+
+Named values: `gap-gutter` (16, between studio panels), `p-panel` (24), `h-panel` / `min-h-panel` (a studio panel fills the screen under the header), `max-w-reading` (38.75rem, one column of book text), `max-w-column` (55rem), `max-w-studio` (96rem).
+
+Radius: `rounded-sm` 8, `md` 12, `lg` 16 (fields, cards), `xl` 24 (panels), `2xl` 32, `full` (pills, chips, icon buttons).
+Shadow: `shadow-soft`, `shadow-card` (panels), `shadow-raised` (popovers, hover), `shadow-cover` (books), `shadow-focus` (the halo around a focused field).
+
+## Motion
+
+`duration-fast` 140 ms (colour, small state changes), `duration-base` 220 ms (most transitions), `duration-slow` 420 ms (content entering). Curve: `ease-out` — in this theme it is our `cubic-bezier(0.22, 1, 0.36, 1)`, not Tailwind's default. Motion (the library) uses the same values from `src/design/motion.ts` (`DUR`, `EASE_OUT`, `SPRING`); a unit test keeps them equal to the CSS.
+Rules: animate transform and opacity; with `prefers-reduced-motion` every transition is cut to ~0 (globals.css) and scroll scenes start finished.
 
 ## Components
 
-The coded components keep these roles with the colours above.
-
-| Component | Variants | Notes |
+| Component | Use it for | Notes |
 |---|---|---|
-| Button | Style (Primary, Secondary, Ghost) × State (Default, Hover, Focus, Disabled, Loading) | One Primary per view (black pill). Label + "Show icon" properties |
-| Icon button | Default, Hover, Selected, Disabled | 40 px round; Selected = active nav (black); needs `aria-label` |
-| Chip | Default, Hover, Selected | Examples and choices (audience, theme & mood) |
-| Text field | Default, Focus, Filled, Error, Disabled | Label / hint toggles; error copy coaches, never blames |
-| Chapter status | Waiting, Writing, Ready, Failed | Icon + word, never colour alone; Failed has inline Retry |
-| Banner | Offline, Error, Success, Info | What happened + what to do; Info = AI disclaimer |
+| `Button` | Actions with a label | `primary` — the one main action per view (black pill); `secondary` — alternatives; `ghost` — quiet actions (Skip); `tool` — in-context editing tools (sky pill). No orange button: white on orange is 2.8:1. Sizes `sm` (toolbars), `md` (default), `lg` (landing CTA). `icon` / `iconRight` |
+| `IconButton` | Actions without a label | `label` is required (accessible name + tooltip). Tones `default`, `plain`, `dark`, `accent`; `selected` turns it black |
+| `Chip` | Suggestions that fill a field | `sky` (default) or `white`; `selected` is black |
+| `Banner` | Status and guidance inline | Tones `info`, `tip`, `success`, `warning`, `danger`; say what happened and what to do; optional `action` |
+| `Dialog` | One question that blocks the flow | Focus trap, Esc closes; safe choice secondary, main action primary on the right |
+| `TagList` | Short editable lists (Must include / Leave out) | Tones `mint`, `danger` |
+| `inputCls`, `FieldLabel` (`studio/step-card`) | Text fields | Label above, quiet hint beside it; focus = sky border + halo |
+| `Icon` | Vuesax Bulk icons | Colour from `currentColor`; `soft` lightens the back layer inside buttons (18 % on light, 30 % on dark) |
+| `Cover` (`book/`) | Every book cover | Real type over art or shapes; layouts `art`, `orbit`, `bands`, `type`; one component from thumbnail to full page |
+| `ChapterView` (`book/`) | Chapter text | Blocks `p`, `h`, `list`, `tip`, `quote`, `author`, `image`; styles `rich` (all), `classic` (no tips or quotes), `plain` (text only) |
 
-Icons: Vuesax / Iconsax "Bulk" (owner's choice), 16 / 20 / 24 px, recoloured with semantic icon tokens.
+## Rules for changes
 
-## Tinted blocks: matching stroke + icon (owner's rule, 2026-11-30)
-Every tinted block (stat tiles, tags, tips, expectation notes, From-the-author notes, share / publishing blocks, step tabs that are done) has a **1 px stroke one step darker in the same hue** — `color/border/tint-peach | sky | mint | lilac | butter | danger` — never grey. Stat tiles carry an **icon in the same hue above the value** (pages → book, chapters → checklist, time → timer, offline → cloud), so narrow tiles never break words.
-
-## Buttons — one family per role (2026-11-30)
-| Role | Look | Used for |
-|---|---|---|
-| Primary | Black pill, white label, arrow icon | The one main action per view (Continue, Write my book, Download PDF) |
-| Secondary | White pill, 1 px border | Alternatives (Back, Copy link, Keep original, Download EPUB) |
-| Ghost | No fill | Low emphasis (Skip for now, Start a new book) |
-| Tool pill | Sky tint, sky border, sky icon + label | In-context tools (Edit text, Add chapter, Another outline, 3 more ideas, Copy link, Email) |
-| Icon button | 40 px white circle, 1 px border; Selected = black | Rail, help, menu, chapter navigation, copy |
-
-**Icons inside buttons:** colour from tokens only — `color/icon/primary` on light, `color/icon/inverse` on black; the Bulk back layer at **18 % on light, 30 % on dark** (the library's 40 % made the icons look muddy). The whole Bulk library now binds its fills to `color/icon/primary` (old value `#919EAB`), so a swapped icon never falls back to an off-system grey.
+1. Use a semantic utility; if none fits, add a semantic token (and a theme entry) rather than an arbitrary value or a primitive.
+2. A colour that code outside CSS needs goes into `tokens.ts` too; the unit test tells you if you forget.
+3. A new type size or named spacing/width goes into `@theme` and `src/lib/cn.ts`.
+4. Check `/system` after a token change, and keep it passing axe and fitting at 375 px (both are in the e2e suite).
