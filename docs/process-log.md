@@ -9,6 +9,8 @@ A running log, kept from day one, of how this project moved from brief to workin
 
 Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own Claude Code plugin that encodes how I work: stages (research → strategy → design → build → QA), design and quality checklists, and independent review agents (product designer, product critic, QA) · Figma for research boards and UI · Next.js + TypeScript on Vercel.
 
+A note on Figma: the day-1 drafts (research boards, variables, components, screens) lived in a private Figma working file that is not part of the submission. Exported screens are in [`design-history/screens/`](design-history/screens/); from day 2 the code is the source of truth, including the design system.
+
 ---
 
 ## Day 1 — 2026-11-30
@@ -25,12 +27,6 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 - Read the brief, set up the project folder and the Figma file structure.
 - Proposed the rule set and stack with pros and cons; I picked from the options.
 
-**Corrections**
-- —
-
-**Learned**
-- —
-
 ### Scope decisions (answered myself instead of asking the stakeholder)
 
 **My decisions**
@@ -41,7 +37,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 - **Public repo:** reviewers get read access with no friction.
 
 **What Claude did**
-- Drafted six clarifying questions for the stakeholder; I turned them into decisions instead (`docs/questions-for-stakeholder.md`).
+- Drafted six clarifying questions for the stakeholder; I turned them into decisions instead ([`design-history/questions-for-stakeholder.md`](design-history/questions-for-stakeholder.md)).
 
 **Corrections**
 - Claude assumed a typical lead-magnet length; I widened it to any length, including fiction — this means the flow must handle both a novel (characters, plot) and a practical guide (chapters, how-to).
@@ -79,7 +75,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 - The primary user is the beginner the brief describes. I asked whether we still serve people who've done this before — yes, through shortcuts in the same flow (progressive disclosure), not a separate expert mode.
 
 **What Claude did**
-- Wrote proto-personas (two primary archetypes: non-fiction "I know something worth sharing" and fiction "I've always wanted to write a story", plus a secondary experienced creator), 7 job stories, and three different flow approaches with a recommendation (`docs/personas.md`, `docs/product.md`, Figma page "02 Flow & IA").
+- Wrote proto-personas (two primary archetypes: non-fiction "I know something worth sharing" and fiction "I've always wanted to write a story", plus a secondary experienced creator), 7 job stories, and three different flow approaches with a recommendation ([`personas.md`](personas.md), [`design-history/product.md`](design-history/product.md), Figma page "02 Flow & IA").
 
 **Corrections**
 - Two primary archetypes instead of one: my "any length, up to a novel" decision means a guide and a novel need different questions, so the flow branches early.
@@ -94,17 +90,17 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 - Asked a basic scoping question — is this a website, web app or mobile app? Answer from the brief: a desktop web app; only the shared book page must work on phones.
 
 **What Claude did**
-- Mapped the full flow: 13 steps, branches, shortcuts, and an error table where every failure has a way forward (`docs/flow.md`, Figma "02 Flow & IA").
+- Mapped the full flow: 13 steps, branches, shortcuts, and an error table where every failure has a way forward ([`design-history/flow.md`](design-history/flow.md), Figma "02 Flow & IA").
 - Proposed a clearly labelled demo panel so reviewers can trigger failures on demand.
 - Sent the flow to an independent product-designer review agent (fresh context, no access to my reasoning).
 
 ### Independent review → flow v2
 
 **What Claude did**
-- An independent `product-designer` agent reviewed the flow with fresh context: 1 Critical, 2 High, 6 Medium, 3 Low findings (full list in `docs/flow.md`, "Review log").
+- An independent `product-designer` agent reviewed the flow with fresh context: 1 Critical, 2 High, 6 Medium, 3 Low findings (full list in [`design-history/flow.md`](design-history/flow.md), "Review log").
 
 **My decisions**
-- **Critical — share link:** with no server, a link to browser-only data would open as "not available" for anyone else — exactly where reviewers would test it. I chose to encode the book in the link itself; the shared page rebuilds it on any device.
+- **Critical — share link:** with no server, a link to browser-only data would open as "not available" for anyone else — exactly when an author shares the book with someone. I chose to encode the book in the link itself; the shared page rebuilds it on any device.
 - **High — too many screens:** cut 7 screens before the book to 5 (book type moves to the Start screen; theme, mood and length go into one Details step, Short by default).
 - Approved the rest: "Theme & mood" named in the UI (the brief asks for theme), Writing and Review merged into one Book screen, Finish became a confirmation panel, one rollback mechanism, simulation timing, memoir hint, small contradictions removed.
 
@@ -114,7 +110,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 ### How the "AI" answers any topic without an API
 
 **My decisions**
-- I asked the key question myself: if the reviewer types their own topic, does the tool simulate *that* book — and doesn't that require an API? Yes: either pre-written text (no API) or a real AI (API). I chose simulation: 4 fully written books for the example chips, and the user's own words in the title, cover, chapter names and introduction for any other topic. We say so honestly in the video.
+- I asked the key question myself: if someone types their own topic, does the tool simulate *that* book — and doesn't that require an API? Yes: either pre-written text (no API) or a real AI (API). I chose simulation: 4 fully written books for the example chips, and the user's own words in the title, cover, chapter names and introduction for any other topic. We say so honestly in the video.
 
 **What Claude did**
 - Explained the trade-off (real AI = key, costs, abuse protection, timeline risk) and recommended simulation.
@@ -126,7 +122,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 - References: a dashboard shot for its spacing and clarity; Linear for product craft (though its look is too plain — no colour, no visual elements); Animate UI as the component base.
 
 **What Claude did**
-- Proposed three directions built from product facts (`docs/direction.md`), analysed my references into "take / don't take" (`docs/references.md`), checked the component library's licence and requirements on npm and GitHub, and checked the name.
+- Proposed three directions built from product facts ([`design-history/direction.md`](design-history/direction.md)), analysed my references into "take / don't take" ([`design-history/references.md`](design-history/references.md)), checked the component library's licence and requirements on npm and GitHub, and checked the name.
 
 **Corrections**
 - Claude called my dashboard reference a generic "Dribbble" look; I disagreed — its spacing and clarity are exactly what I want, and we follow it. My Linear critique set the rule: the interface stays calm, colour lives in the book (covers, spine, chapter openers).
@@ -161,7 +157,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 - Icon set: Vuesax / Iconsax "Bulk" (two-tone). Claude swapped every icon in the components to it.
 
 **What Claude did**
-- Built the main Studio screen (Step 2 — Details) entirely from components and tokens: interview panel on the left, live book on the right with the cover reacting to the chosen mood (`docs/screens.md`).
+- Built the main Studio screen (Step 2 — Details) entirely from components and tokens: interview panel on the left, live book on the right with the cover reacting to the chosen mood ([`design-history/screens.md`](design-history/screens.md)).
 - Checked the icon licence (free for commercial use, no resale).
 
 **Corrections**
@@ -171,7 +167,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 ### Key screens and covers
 
 **What Claude did**
-- Built Start, Book (writing + review as one screen), Book — compare before/after, and Done, all from components; four cover components, one per mood, used on Start and Done (`docs/screens.md`, PNG exports in `docs/screens/`).
+- Built Start, Book (writing + review as one screen), Book — compare before/after, and Done, all from components; four cover components, one per mood, used on Start and Done ([`design-history/screens.md`](design-history/screens.md), PNG exports in [`design-history/screens/`](design-history/screens/)).
 - Sent the screens to an independent product-designer review.
 
 **Corrections (Claude's own checks)**
@@ -197,7 +193,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 - I allowed Claude to spend Figma AI credits on generated illustrations.
 
 **What Claude did**
-- Archived v1 screens (Figma "Archive" page + PNGs in `docs/screens/`).
+- Archived v1 screens (Figma "Archive" page + PNGs in [`design-history/screens/v1/`](design-history/screens/v1/)).
 - System: canvas gradient style, grey surfaces repointed to light sky tones, five accent tint families, new components — Mood card (palette swatches instead of text chips) and Stat tile (big number on a tinted tile, like my reference).
 - Generated 8 illustrations in one consistent style (editorial, risograph grain, warm peach + sky palette): Start hero, four example-cover artworks, a "your reader" step banner, a Done illustration, a chapter opener. Originals saved in `assets/generated/`.
 - Rebuilt the Studio screen as a v2 sample: icon rail, illustrated step header, mood swatches, tinted stat tiles next to an illustrated cover — before redoing the rest.
@@ -298,7 +294,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 ### Stakeholder reply and a product-thinking audit
 
 **Context**
-- The stakeholder confirmed: treat the submission as the final product — design quality, micro-interactions and animations included; priorities are ours (`docs/brief/client-messages.md`).
+- The stakeholder confirmed: treat the submission as the final product — design quality, micro-interactions and animations included; priorities are ours. (The stakeholder's message is summarised here rather than published, to keep a private conversation private.)
 
 **My decisions**
 - I wasn't sure our research and product thinking were strong enough and asked Claude for an honest check.
@@ -307,18 +303,18 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **What Claude did**
 - Named three gaps: research was desk-only with no visible line from insight to decision; the focus on a primary user looked blurry; no problem statement, success metrics, assumptions or explicit prioritisation.
-- Wrote `docs/product-strategy.md` (problem statement, user, six success metrics with events the prototype will log, seven assumptions with cheap tests, prioritisation table, ethics) and `docs/insights-to-decisions.md` (18 rows: insight → decision → screen, plus research limitations). Russian board in Figma.
+- Wrote [`product-strategy.md`](product-strategy.md) (problem statement, user, six success metrics with events the prototype will log, seven assumptions with cheap tests, prioritisation table, ethics) and [`insights-to-decisions.md`](insights-to-decisions.md) (insight → decision → screen, plus research limitations; 18 rows at the time, 19 after the hands-on teardown on day 2). Russian board in Figma.
 
 **Corrections**
 - Claude recommended making the guide the primary scenario; I kept the brief's definition of the user — the product serves anyone without the skills, whatever they write.
 
 **Learned**
-- Where AI fell short: it couldn't do a hands-on competitor teardown in this session (the browser extension wasn't connected), so that evidence stays second-hand.
+- Where AI fell short: it couldn't do a hands-on competitor teardown in this session (the browser extension wasn't connected), so on day 1 that evidence was second-hand. The hands-on run came on day 2 (see "Hands-on competitor teardown" below).
 
 ### Product v3 — my walkthrough found the holes
 
 **My decisions**
-- I walked through every screen as a first-time user and dictated what didn't work (`docs/product-v3.md`): no welcome; a Guide/Story choice before I'd said anything; "Continue" a book that doesn't exist; dishonest "5 minutes" and a weak "No sign-up"; the live book panel stealing attention and showing a cover long before it's chosen; abstract colour moods; dictated text hard to reread; a weak title selector; the cover repeated on the Book screen; duplicated progress; "Finish" before anything is finished; a chat that must be the main editing tool; no control over how rich the book is.
+- I walked through every screen as a first-time user and dictated what didn't work ([`design-history/product-v3.md`](design-history/product-v3.md)): no welcome; a Guide/Story choice before I'd said anything; "Continue" a book that doesn't exist; dishonest "5 minutes" and a weak "No sign-up"; the live book panel stealing attention and showing a cover long before it's chosen; abstract colour moods; dictated text hard to reread; a weak title selector; the cover repeated on the Book screen; duplicated progress; "Finish" before anything is finished; a chat that must be the main editing tool; no control over how rich the book is.
 - New ideas of mine: the author's signature and photo, a cover step with a chat to describe the cover, and a "book style" choice (rich / classic / plain).
 - Accepted three of Claude's proposals: detect guide vs story from the idea, one focused column for the interview, book style on the Outline step.
 
@@ -365,7 +361,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 ### Responsive pass
 
 **My decisions**
-- I opened the prototype and said it simply: there is no responsiveness. The brief asks for desktop, but reviewers will open the link on a laptop or a phone.
+- I opened the prototype and said it simply: there is no responsiveness. The brief asks for desktop, but people will open the link on a laptop or a phone.
 
 **What Claude did**
 - Measured first: every screen at 375, 390, 834 and 1024 px. Found sideways scrolling on three phone screens, a header that content slid under, the chapter chat stranded below a long chapter, full-screen-height blocks leaving empty space, and two-column layouts squeezed at 1024 (truncated chapter names, style cards breaking letter by letter, a thin hero picture).
@@ -479,7 +475,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **My decisions**
 - Walked through the studio and listed what was wrong: cropped faces in the step art, error-looking orange focus, a stray tip, a Mac-only ⌘↵ hint, no progress near the button, an unreadable mic icon, an unexplained "Leave out", titles that could overflow the cover, no pages per chapter, Rich and Classic looking the same, no pictures in the book, a share link invisible until clicked, chat text spilling out, dictation that should work as a demo.
-- Asked for whatever is typed to become "Dinner in 20 minutes…". Claude pushed back (reviewers would think the field was broken; it breaks paste and screen readers) and I chose a ghost hint plus "Type it for me" instead.
+- Starting has to be effortless, especially in a demo, so my first idea was to turn whatever is typed into "Dinner in 20 minutes…". Claude pointed out the cost: anyone typing their own idea would think the field was broken, and it breaks paste and screen readers. Together we landed on a better answer: a ghost hint that shows the example, plus a "Type it for me" button that fills it in on request.
 - Mood stays visual; length changes the chapters and the honest page count. All three phases first, then deploy.
 
 **What Claude did**
@@ -531,11 +527,11 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 **Learned**
 - canvas-confetti reads the reduced-motion setting once when it loads; the test sets the preference before the page runs.
 
-### Reviewed as a hiring reviewer would
+### Independent reviews from four points of view
 
 **My decisions**
-- Run checks from different points of view, as the person grading this assignment would, and give an honest score.
-- Order of work after the score (about 7/10): bugs and docs first, then the path for a topic of your own. Smooth scroll and the hidden scrollbar stay on the home page only; the studio scrolls normally. Step pictures lose their caption and get shorter.
+- Get independent checks from four points of view (fit to the brief, UX, code, QA), including the role of someone evaluating this assignment, with an honest overall rating.
+- Order of work after the reviews (about 7/10 overall): bugs and docs first, then the path for a topic of your own, because that is where a first-time user with their own idea lands. Smooth scroll and the hidden scrollbar stay on the home page only; the studio scrolls normally. Step pictures lose their caption and get shorter.
 
 **What Claude did**
 - Four reviews: fit to the brief, UX, code and QA. The weakest areas: a custom topic felt like a template, the docs promised more than the product did, and a few real bugs.
@@ -548,7 +544,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 - A story beginning "My grandma…" was read as a command, because "grandma" is also a trigger word for adding the author's story. While the editor waits for a story, that word no longer counts as a command; a test covers it.
 
 **Learned**
-- A reviewer tries their own topic first, not the example. The path with no prepared content has to hold up on its own.
+- A first-time user with an idea of their own doesn't pick the example; they type their idea. The path with no prepared content is what most people see first, so it has to hold up on its own.
 
 ### Usability sessions
 
@@ -580,7 +576,7 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 ### Drawn covers for any topic, and Listen
 
 **My decisions**
-- Two things to raise the score: drawn covers for a topic of your own, so a reviewer typing their own idea doesn't get circles and stripes; and a way to listen to the finished book. I allowed spending Figma credits on the pictures.
+- Two things for people who bring their own idea: drawn covers for a topic of your own, so someone typing their own idea gets a picture, not circles and stripes; and a way to listen to the finished book. I allowed spending Figma credits on the pictures.
 
 **What Claude did**
 - 18 cover illustrations, three per mood, in the same gouache style as the example covers. None shows a subject, so they suit any topic: a kitchen table at golden hour, seedlings on a window sill, a summit flag, a misty lake, kites over a hill, a lantern in a night forest. A topic of your own now opens with the three pictures for its mood; "3 new covers" brings pictures from other moods, and the one you pick sets the book's colours.
@@ -590,6 +586,19 @@ Tools: Claude Code (Opus) as a design/engineering partner · `studio` — my own
 
 **Learned**
 - Cancelling speech in Chrome fires the "phrase ended" event, which would jump one paragraph ahead after every pause or skip. Each reading run has its own id, and a test with a stand-in voice that behaves like Chrome checks it.
+
+### Hands-on competitor teardown (December 1, late evening)
+
+**My decisions**
+- Connected my browser to Claude and asked for hands-on research: the competitor evidence so far came from public pages and reviews, and I wanted to see the first run myself.
+
+**What Claude did**
+- Ran Squibler, Automateed and Designrr with the same test idea, *"A beginner's guide to sourdough baking at home"*, as far as each goes without an account, and saved screenshots ([`research.md` §1.3](research.md#13-hands-on-first-run-december-1-2026), [`research-teardown/`](research-teardown/)).
+- Visme and Gamma could not be reached: the browser's site permissions blocked them in this session.
+- Added the findings to `research.md` and a row to `insights-to-decisions.md`.
+
+**Learned**
+- All three tools ask for an account or payment before showing anything. That confirmed the no-sign-up decision I had made on November 30 during the v3 walkthrough; the teardown didn't create the decision, it checked it.
 
 ### Senior-level code review and four phases of fixes
 

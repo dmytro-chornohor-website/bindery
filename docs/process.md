@@ -14,8 +14,16 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 
 ## Roles
 
-- **I decided:** who the product is for, the flow, every visual direction, what to keep and what to cut. I walked through every screen myself and sent back concrete feedback, then ran the usability sessions.
-- **Claude researched, built and checked:** desk research with sources, early design drafts, all of the code, the tests and screenshot checks after every change, plus the independent reviews I commissioned.
+- **What I owned and did myself:**
+  - Product direction and scope: who it's for, any length up to a novel, PDF first, no sign-up, what to cut.
+  - The flow: I chose "interview + live book" from three options; when my own walkthrough showed the live panel distracting, I agreed to replace it with one focused column.
+  - The visual direction: I rejected the v1 look as monotone and generic and set the bar with my own references, including the reference for the home page.
+  - Critique of every screen: the v1 rejection, the walkthrough of every screen as a first-time user that became v3 (17 numbered changes), and the studio walkthrough that produced three rounds of fixes.
+  - Art direction: I asked for illustrations instead of a text-heavy interface, approved the illustrated v2 direction, rejected the first example covers as weak, and approved the cost of generating the pictures.
+  - The five usability sessions, which I ran and translated myself.
+  - The decision to commission independent reviews, and what to act on from them.
+  - Cutting my own idea: the card-stack animation, once it made *Continue* harder to press.
+- **What Claude did:** desk research with sources, design drafts in Figma from my direction, all of the code, the tests and screenshot checks after every change, the hands-on competitor run, and the independent reviews I commissioned. Every step and who decided it is in [`process-log.md`](process-log.md).
 
 ## Timeline
 
@@ -24,7 +32,8 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 | Day 1 · Nov 30 | Brief → desk research ([`research.md`](research.md)) → product strategy and the insight map → three flow options (I picked "interview + live book") → design drafts v1–v3 after my reviews |
 | Day 2 · Dec 1 | Straight to code: the full flow from idea to PDF and share link; a new home page from my reference; scaling up to large desktop monitors; my walkthrough of every studio step → three rounds of fixes |
 | Day 2 · Dec 1 | Four reviews in a hiring reviewer's shoes → bug fixes, docs made to match the product, a stronger path for a topic of your own; five usability sessions; drawn covers for any topic; *Listen* |
-| Day 3 · Dec 2 | Hands-on competitor teardown; a senior-level code review, then four phases: bugs, architecture, the design system in code (`/system`), quality and accessibility |
+| Day 2 · Dec 1, late | Hands-on competitor teardown: it confirmed the no-sign-up decision made on day 1 |
+| Day 3 · Dec 2 | A senior-level code review, then four phases: bugs, architecture, the design system in code (`/system`), quality and accessibility |
 
 ## Where AI accelerated the work
 
@@ -35,7 +44,7 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 
 ## Where AI fell short, and how I caught it
 
-- **It overrated its own work.** Its readiness estimate said 88%. Four independent reviews said about 70%: it had tested mostly the guided example it built, while a reviewer types their own topic first. That gap set the next day's priorities.
+- **It overrated its own work.** Its readiness estimate said 88%; four independent reviews said about 70%. It had tested mostly the guided example it built, while a first-time user who brings their own topic gets the weaker path, the one with no prepared content. That gap set the next priorities.
 - **It misread my feedback.** My note about responsiveness meant large desktop monitors; it fixed phones first. I repeated it; the real fix was making the whole interface scale with the screen.
 - **It trusted one green test.** It removed a safeguard because one run passed. Repeating the test 60 times showed a failure about 1 run in 9, so the safeguard went back.
 - **Claims that weren't true.** The length picker promised "~60" and "~200" pages; measuring the real text showed 21 / 28 / 28. The labels now show real counts.
@@ -45,23 +54,23 @@ Built over three days (November 30 – December 2, 2026) by one product designer
 
 - **Holding the visual bar.** I rejected the first design as monotone and generic and drove it to its current look from my own reference.
 - **Choosing honesty over a good-looking number.** When the reviews came back at 70%, I chose to fix the bugs and the overclaiming docs before adding anything new.
-- **Following the reviewer's path.** Of the improvements on the table, I chose drawn covers for a topic of your own first, because that is the first thing a reviewer tries.
+- **Starting from what a person with their own idea sees.** Of the improvements on the table, I chose drawn covers for a topic of your own first: a cover is the first thing someone with their own idea sees, and it was the weakest part of that path.
 - **Cutting my own idea.** I had asked for a card-stack animation between steps. When it made *Continue* harder to press, I took it out.
 - **Turning findings into decisions.** My usability participants didn't speak English and I had to translate. That made the interface in the user's own language the first post-launch priority.
 - **Raising the engineering bar.** Working screens weren't enough: I asked for a senior-level code review and approved a day of restructuring based on it.
 
 ## Where we disagreed
 
-- **I asked** for whatever a visitor types to turn into the demo idea. **Claude pushed back:** reviewers would think the field was broken, and it breaks paste and screen readers. We shipped a ghost hint plus a *Type it for me* button instead.
+- **Making the start effortless.** We shared the goal of a start that takes no effort, especially in a demo. My first idea was to turn whatever a visitor types into the demo idea; Claude pointed out that someone typing their own idea would think the field was broken, and that it breaks paste and screen readers. Together we reached a better answer: a ghost hint that shows the example, plus a *Type it for me* button that fills it in on request.
 - **My reference** for the home page had a made-up counter ("322,572 frames") and invented creators. We kept its motion and composition and replaced every number and name with real ones from the product.
 - **Claude proposed** writing a separate book for every mood and length (18 versions). I agreed it was the wrong cost: mood is visual, length changes the chapters.
 
 ## What is simulated, honestly
 
-- There is no AI model and no backend. Four example books are written in full; for a topic of your own, your words go into the title, cover, chapter titles, summaries and your own story, while the chapter text comes from a guide or story template, and the covers are drawn per mood, not per topic.
+- There is no AI model and no backend. Four example books are written in full; for a topic of your own, your words go into the title, cover, chapter titles, summaries and your own story, while the chapter text comes from a guide or story template, and the covers match a broad subject (food, money, the sea, bedtime) or the mood, not the exact topic.
 - *Dinner in Twenty* is the fully illustrated guided path (chapter art, six covers, a longer Long).
 - Dictation is the browser's real speech recognition where available; where it isn't, or the microphone is blocked, a clearly labelled demo dictation plays.
 
 ## Quality
 
-TypeScript strict (including unchecked index access), ESLint with zero warnings and Prettier; 145 unit tests and 44 browser tests (happy path, every error path, autosave, accessibility on every main screen, responsive from 375 to 3440 px, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere; CI on every push. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Usability results: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).
+TypeScript strict (including unchecked index access), ESLint with zero warnings and Prettier; 148 unit tests (76 behavioural, plus 72 generated checks that keep colour tokens and type sizes in sync) and 44 browser tests (happy path, every error path, autosave, accessibility on every main screen, responsive from 375 to 3440 px, dictation, PDF output, a custom topic end to end); reduced motion respected everywhere; CI on every push. Success metrics and the events behind them: [`product-strategy.md`](product-strategy.md#measuring-success-after-launch). Usability results: [`usability-test-plan.md`](usability-test-plan.md#results--december-1-2026).

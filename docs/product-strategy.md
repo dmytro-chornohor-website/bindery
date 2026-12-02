@@ -119,6 +119,6 @@ Scored on how directly an item serves the brief's requirements and our problem s
 
 ## Ethics and trust
 
-- AI involvement is visible: "AI can make mistakes — check facts" at review and finish; KDP's AI-disclosure rule shown in the "Publishing on Kindle or Apple Books?" panel.
+- AI involvement is visible: "AI can make mistakes — check facts before you share" in the chapter editor (review) and on the Done screen (finish); KDP's AI-disclosure rule shown in the "Publishing on Kindle or Apple Books?" panel.
 - Nothing is recorded: dictation uses the browser's speech recognition; the note says Chrome uses Google's servers.
 - The author's own words are never rewritten without a before / after and "Keep original".

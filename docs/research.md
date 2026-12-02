@@ -1,6 +1,6 @@
 # Research: AI eBook creation for first-time creators
 
-Desk research for the Contrast UX home assignment. Compiled 2026-11-30.
+Desk research for the Contrast UX home assignment. Compiled 2026-11-30, hands-on section added 2026-12-01.
 
 **How to read this document**
 - **Fact** means I read it on the linked page. Every fact has a link next to it.
@@ -60,7 +60,7 @@ Not reached: Visme and Gamma (my browser setup didn't allow those sites during t
 
 **Implications for our design** *(inference)*
 - Every tool I could reach asks for an account or payment **before showing anything**. Bindery shows the outline, the cover and the first chapter with no account. That is our clearest difference, so the "no sign-up" decision stays and is worth protecting if accounts are added later (ask at save or share, not at the start).
-- A pre-ticked consent box and a countdown are pressure, not help. Bindery never pre-ticks consent and never uses urgency to sell.
+- A pre-ticked consent box and a countdown are pressure, not help. Bindery has no consent step to pre-tick, and it uses no countdowns or other urgency to sell.
 - The mixed-language form is a small version of what our usability sessions showed: language has to be handled as a whole, not field by field.
 
 ---

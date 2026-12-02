@@ -4,12 +4,15 @@ Five short sessions with people who have never seen Bindery. Goal: find where a 
 
 ## Results — December 1, 2026
 
+These were **informal sessions**, not a formal study: a mix of moderated and remote, and I translated the interface live because the participants didn't speak English. No task success rates, times or ease scores are reported, so the findings below are qualitative.
+
 - **Five people** took part. Some sessions were moderated (I sat next to them); others were remote: they got the link, went through Bindery on their own and told me about it afterwards.
 - None of them knew the subject or was planning to write a book. All of them found their way through the flow, and none found it hard.
 - **The main friction was language.** The participants didn't speak English, so I translated the interface for them as they went. This means the sessions tested the flow, not the English copy.
 - **Takeaway:** a real product needs the interface, and the books, in the user's own language. It is the first thing I would build after launch (`product-strategy.md`, priorities).
+- **Not re-scored:** the assumptions table in `product-strategy.md` (A1–A7) was not updated from these sessions, because they were qualitative and didn't measure what each assumption needs.
 
-The plan below is what the sessions followed.
+The plan below is what the sessions were based on.
 
 ## Who
 

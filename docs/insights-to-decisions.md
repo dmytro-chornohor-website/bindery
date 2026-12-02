@@ -22,11 +22,11 @@ Every major design decision, the evidence behind it, and where it lives. "Owner"
 | 16 | *Owner:* the flow felt like a constructor — "every book would look the same" | *Your touch* step and the chapter editor, with voice | Your touch, Book |
 | 17 | *Owner:* a first-timer knows PDF, not EPUB | PDF is the main download; "Publishing on Kindle?" explains EPUB, which the prototype doesn't build | Done |
 | 18 | *Owner:* the user chooses length, up to a novel | Length options with honest page counts from the text each length produces | Details, Outline |
-| 19 | Hands-on: Squibler, Automateed and Designrr all ask for an account or payment before showing anything; one pre-ticks consent ([research §1.3](research.md#13-hands-on-first-run-december-1-2026)) | No sign-up: outline, cover and first chapter with no account; consent is never pre-ticked; no countdowns | Whole flow |
+| 19 | Hands-on (Dec 1): Squibler, Automateed and Designrr all ask for an account or payment before showing anything ([research §1.3](research.md#13-hands-on-first-run-december-1-2026)) | *Confirmed* an earlier decision: no sign-up was decided on Nov 30 in the v3 walkthrough. Outline, cover and first chapter with no account, and no pressure tactics such as countdowns | Whole flow |
 
 ## Research limitations (stated openly)
 
 - **No interviews** were possible within the timeline. The decisions rest on desk research (reviews, published studies, platform guidelines) and independent expert reviews (two product-design reviews of the flow and screens). After the build, **five usability sessions** checked the flow with real people: [results](usability-test-plan.md#results--december-1-2026).
-- **Competitors were reviewed from public pages and reviews**, not with paid accounts.
+- **Competitors were reviewed from public pages and reviews**, plus a hands-on first run of three tools up to their sign-up walls (no accounts or paid plans).
 - The owner is a member of the target audience (not a writer) and walked through the design as a first-time user; his critiques are logged in `process-log.md`.
-- What we would do next with real users: a 5-person walkthrough of the prototype against the assumptions in `product-strategy.md`.
+- What we would do next with real users: the five sessions were informal and qualitative, so the next step is a structured round that records task success and time for each task and re-scores the assumptions in `product-strategy.md`, ideally with the interface in the participants' own language.

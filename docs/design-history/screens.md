@@ -2,7 +2,7 @@
 
 > **Design-stage draft.** Kept to show how the product evolved. The final product is the live prototype, described in the [README](../../README.md); where this page disagrees with it, the README and the code win.
 
-Figma page "04 Screens". Desktop 1440 × 900. Built from design-system components, variables and text styles. v2 followed the owner's critique of v1 (monotone and colourless); **v3** (below) is the last Figma version, and the coded prototype went further (new home page, interview polish). v1 is on the "Archive" page and in `docs/screens/v1/`.
+Figma page "04 Screens". Desktop 1440 × 900. Built from design-system components, variables and text styles. v2 followed the owner's critique of v1 (monotone and colourless); **v3** (below) is the last Figma version, and the coded prototype went further (new home page, interview polish). v1 is on the "Archive" page and in [`screens/v1/`](screens/v1/). The Figma file is a private working file and is not part of the submission; the PNG exports here are the record.
 
 | # | Screen | Figma node | Local export |
 |---|---|---|---|
@@ -91,7 +91,7 @@ Decision (owner, after review): a free topic never borrows an example book's art
 - New components: Chat bubble, Mic button, Tag, plus three effect styles.
 
 ## v3 (current) — after the owner's product walkthrough
-Figma page "🖥️ 04 Screens v3" (the v2 page is kept as history). Changes and reasons: `docs/product-v3.md`. Local exports: `docs/screens/v3/`.
+Figma page "🖥️ 04 Screens v3" (the v2 page is kept as history). Changes and reasons: [`product-v3.md`](product-v3.md). Local exports: [`screens/v3/`](screens/v3/).
 
 | # | Screen | Figma node |
 |---|---|---|
