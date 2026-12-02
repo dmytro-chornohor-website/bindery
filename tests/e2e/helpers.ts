@@ -41,6 +41,10 @@ export async function toDone(page: Page) {
  * Motion's (it runs them as Web Animations). Endless ones, like a loading shimmer, are ignored.
  */
 export async function animationsDone(page: Page) {
+  // On a slow machine nothing is animating yet before React hydrates: elements still sit at their
+  // server-rendered start (often faded), so wait for hydration and two frames before trusting "no animations".
+  await page.waitForFunction(() => Object.keys(document.body).some((k) => k.startsWith("__reactFiber")));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.waitForFunction(() =>
     document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity),
   );
